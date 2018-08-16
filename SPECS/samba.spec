@@ -6,7 +6,7 @@
 # ctdb is enabled by default, you can disable it with: --without clustering
 %bcond_without clustering
 
-%define main_release 6
+%define main_release 9
 
 %define samba_version 4.7.1
 %define talloc_version 2.1.9
@@ -104,7 +104,7 @@ Summary:        Server and Client software to interoperate with Windows machines
 License:        GPLv3+ and LGPLv3+
 URL:            http://www.samba.org/
 
-# This is a xz recompressed file of https://ftp.samba.org/pub/samba/samba-%{version}%{pre_release}.tar.gz
+# This is a xz recompressed file of https://ftp.samba.org/pub/samba/samba-%%{version}%%{pre_release}.tar.gz
 Source0:        samba-%{version}%{pre_release}.tar.xz
 Source1:        https://ftp.samba.org/pub/samba/samba-%{version}%{pre_release}.tar.asc
 Source2:        gpgkey-52FBC0B86D954B0843324CDC6F33915B6568B7EA.gpg
@@ -127,6 +127,11 @@ Patch4:   samba-4.7-net_ads_keytab_list.patch
 Patch5:   samba-4.7-fix_aesni_intel_support.patch
 Patch6:   samba-4.7-handle_smb_echo_gracefully.patch
 Patch7:   samba-4.7-fix_smb2_client_read_after_free.patch
+Patch8:   samba-4.7-fix_dns_segfault_during_net_ads_join.patch
+Patch9:   samba-4.7-fix_segfault_in_NT1_connection_setup.patch
+Patch10:  samba-4.7-fix_segfault_in_keytab_handling.patch
+Patch11:  samba-4.7-fix_segfault_in_smbclient_dfsgetinfo.patch
+Patch12:  samba-4.7-fix_smb2_anonymous_connections.patch
 
 Requires(pre): /usr/sbin/groupadd
 Requires(post): systemd
@@ -3040,6 +3045,18 @@ rm -rf %{buildroot}
 %endif # with_clustering_support
 
 %changelog
+* Wed Jul 04 2018 Andreas Schneider <asn@redhat.com> - 4.7.1-9
+- related: #1581375 - Remove patch which doesn't fully work
+
+* Mon May 28 2018 Andreas Schneider <asn@redhat.com> - 4.7.1-8
+- resolves: #1582541 - Fix anyoumous and guest handling of SMB2/3
+
+* Wed May 23 2018 Andreas Schneider <asn@redhat.com> - 4.7.1-7
+- resolves: #1581369 - Fix segfault updating dns during 'net ads join'
+- resolves: #1581373 - Fix segfault during NT1 session setup
+- resolves: #1581376 - Fix segfault in keytab handling
+- resolves: #1581377 - Fix segfault in smbclient dfsgetinfo
+
 * Wed Dec 20 2017 Andreas Schneider <asn@redhat.com> - 4.7.1-6
 - resolves: #1476153 - Handle SMB echo responses more gracefully
 - resolves: #1523212 - Fix SMB2 client read-after-free issue
