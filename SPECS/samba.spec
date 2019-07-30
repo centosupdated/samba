@@ -19,7 +19,7 @@
 %if "x%{?pre_release}" != "x"
 %define samba_release 0.%{main_release}.%{pre_release}%{?dist}
 %else
-%define samba_release %{main_release}%{?dist}
+%define samba_release %{main_release}%{?dist}.0.1
 %endif
 
 # This is a network daemon, do a hardened build
@@ -135,6 +135,8 @@ Patch4:        CVE-2018-10858.patch
 Patch5:        samba-4.8-fix_smbspool_as_cups_backend.patch
 Patch6:        samba-4.8-fix_cups_smbspool_backend.part1.patch
 Patch7:        samba-4.8-fix_cups_smbspool_backend.part2.patch
+
+Patch10000:   samba-4.8.3-get_real_filename_empty_path.patch
 
 Requires(pre): /usr/sbin/groupadd
 Requires(post): systemd
@@ -3123,6 +3125,9 @@ rm -rf %{buildroot}
 %endif # with_clustering_support
 
 %changelog
+* Tue Jul 30 2019 Pablo Greco <pablo@fliagreco.com.ar> - 4.8.3-6.0.1
+- Backport fix from https://bugzilla.samba.org/show_bug.cgi?id=13585
+
 * Tue May 28 2019 Andreas Schneider <asn@redhat.com> - 4.8.3-6
 - resolves: #1713637 - Fix smbspool with krb5 as CUPS backend
 
