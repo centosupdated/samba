@@ -1,4 +1,4 @@
-From 56fb8aec557bb5b7264df2713b85b282e1c81f84 Mon Sep 17 00:00:00 2001
+From be97b5934ca163259676be27d5c254da30080fbe Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Thu, 9 May 2019 16:18:51 +0200
 Subject: [PATCH] s3:smbspool: Fix regression printing with Kerberos
@@ -16,7 +16,7 @@ Reviewed-by: Guenther Deschner <gd@samba.org>
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/source3/client/smbspool.c b/source3/client/smbspool.c
-index 8be1009c0a8..ecaaf3c3f22 100644
+index 97d00bdd011..c404b3a3f69 100644
 --- a/source3/client/smbspool.c
 +++ b/source3/client/smbspool.c
 @@ -660,7 +660,7 @@ smb_connect(const char *workgroup,	/* I - Workgroup */

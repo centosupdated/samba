@@ -1,4 +1,4 @@
-From ab9266a2907fe523937d8576f6de7313d577c2e8 Mon Sep 17 00:00:00 2001
+From 1f64c74fec614bde510411b339e731f53b4707dd Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Mon, 13 May 2019 16:55:49 +0200
 Subject: [PATCH 1/9] s3:smbspool: Add the 'lp' group to the users groups
@@ -66,7 +66,7 @@ index 5c4da33238b..e6684fc0d0c 100644
 2.21.0
 
 
-From d3ab97ba608b0c3000e733e3e56dd7da7bae617a Mon Sep 17 00:00:00 2001
+From e634ee57d57cf4e5e2c8922f27576d402c6f06af Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Thu, 16 May 2019 13:41:02 +0200
 Subject: [PATCH 2/9] s3:smbspool: Print the principal we use to authenticate
@@ -82,7 +82,7 @@ Reviewed-by: Guenther Deschner <gd@samba.org>
  1 file changed, 11 insertions(+)
 
 diff --git a/source3/client/smbspool.c b/source3/client/smbspool.c
-index ecaaf3c3f22..98959bb677b 100644
+index c404b3a3f69..78c13b9ebdb 100644
 --- a/source3/client/smbspool.c
 +++ b/source3/client/smbspool.c
 @@ -612,6 +612,7 @@ static bool kerberos_ccache_is_valid(void) {
@@ -114,7 +114,7 @@ index ecaaf3c3f22..98959bb677b 100644
 2.21.0
 
 
-From b8588870940e282aa2d5f9d553771fcba91681c7 Mon Sep 17 00:00:00 2001
+From 997a9c4e9eed11d5c9e1635db3fe402c3c686989 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Thu, 16 May 2019 14:25:00 +0200
 Subject: [PATCH 3/9] s3:smbspool: Add debug for finding KRB5CCNAME
@@ -151,7 +151,7 @@ index e6684fc0d0c..2cdcd372ec6 100644
 2.21.0
 
 
-From 30feae8f20fb60999727cc4a6777b2823db46a64 Mon Sep 17 00:00:00 2001
+From 793b16c22b0732a48de9bc927aab012bab87e8e4 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Thu, 16 May 2019 17:10:57 +0200
 Subject: [PATCH 4/9] s3:smbspool: Use %u format specifier to print uid
@@ -190,7 +190,7 @@ index 2cdcd372ec6..3266b90ec1a 100644
 2.21.0
 
 
-From 98b782f300a899ad39fe17fa62ccbe4932e8cd29 Mon Sep 17 00:00:00 2001
+From a2eb883469617688bef4f5c5dbbb1fc916299923 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Thu, 16 May 2019 17:40:43 +0200
 Subject: [PATCH 5/9] s3:smbspool: Fallback to default ccache if KRB5CCNAME is
@@ -329,10 +329,10 @@ index 3266b90ec1a..bff1df417e8 100644
  	/*
  	 * Make sure we do not have LD_PRELOAD or other security relevant
 diff --git a/source3/wscript_build b/source3/wscript_build
-index 15c93e46bc3..694acbfa754 100644
+index bbcfc72a714..a601ab4e9b1 100644
 --- a/source3/wscript_build
 +++ b/source3/wscript_build
-@@ -1120,6 +1120,7 @@ bld.SAMBA3_BINARY('smbspool_krb5_wrapper',
+@@ -1137,6 +1137,7 @@ bld.SAMBA3_BINARY('smbspool_krb5_wrapper',
                   deps='''
                        DYNCONFIG
                        cups
@@ -344,7 +344,7 @@ index 15c93e46bc3..694acbfa754 100644
 2.21.0
 
 
-From 0ffe2ecb356780264b157a03157875758431102f Mon Sep 17 00:00:00 2001
+From ec526ef97fc6edf0342dea9ee82ecc14433cc063 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Mon, 13 May 2019 16:48:31 +0200
 Subject: [PATCH 6/9] s3:smbspool: Print the filename we failed to open
@@ -359,7 +359,7 @@ Reviewed-by: Guenther Deschner <gd@samba.org>
  1 file changed, 3 insertions(+), 1 deletion(-)
 
 diff --git a/source3/client/smbspool.c b/source3/client/smbspool.c
-index 98959bb677b..43f0cbc04e1 100644
+index 78c13b9ebdb..805ad88b88d 100644
 --- a/source3/client/smbspool.c
 +++ b/source3/client/smbspool.c
 @@ -223,7 +223,9 @@ main(int argc,			/* I - Number of command-line arguments */
@@ -377,7 +377,7 @@ index 98959bb677b..43f0cbc04e1 100644
 2.21.0
 
 
-From 9d662cda9def334de3a27cab7d77ab6c9deb3f16 Mon Sep 17 00:00:00 2001
+From cd9e3a2a7666dfe545a8d0e9a68def6aa536641b Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Mon, 13 May 2019 18:54:02 +0200
 Subject: [PATCH 7/9] s3:smbspool: Always try to authenticate using Kerberos
@@ -396,7 +396,7 @@ Reviewed-by: Guenther Deschner <gd@samba.org>
  1 file changed, 51 insertions(+), 39 deletions(-)
 
 diff --git a/source3/client/smbspool.c b/source3/client/smbspool.c
-index 43f0cbc04e1..f8e6a76ba11 100644
+index 805ad88b88d..d336cd08209 100644
 --- a/source3/client/smbspool.c
 +++ b/source3/client/smbspool.c
 @@ -87,8 +87,8 @@ main(int argc,			/* I - Number of command-line arguments */
@@ -572,7 +572,7 @@ index 43f0cbc04e1..f8e6a76ba11 100644
 2.21.0
 
 
-From 56f58726a1f3b98e64e9f6b27c275cc0044e2a9f Mon Sep 17 00:00:00 2001
+From f470477d71214b00a4b33f6934d7dbef3b3fce1d Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Thu, 16 May 2019 18:24:32 +0200
 Subject: [PATCH 8/9] s3:smbspool: Add debug messages to
@@ -588,7 +588,7 @@ Reviewed-by: Guenther Deschner <gd@samba.org>
  1 file changed, 7 insertions(+)
 
 diff --git a/source3/client/smbspool.c b/source3/client/smbspool.c
-index f8e6a76ba11..ed5837daa0d 100644
+index d336cd08209..221c50af196 100644
 --- a/source3/client/smbspool.c
 +++ b/source3/client/smbspool.c
 @@ -599,11 +599,15 @@ static bool kerberos_ccache_is_valid(void) {
@@ -621,7 +621,7 @@ index f8e6a76ba11..ed5837daa0d 100644
 2.21.0
 
 
-From cec536a0437b28e207cb69c318cb5769575d1761 Mon Sep 17 00:00:00 2001
+From 27511ca2bbb05134681714475c634473b5125503 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Tue, 14 May 2019 11:35:46 +0200
 Subject: [PATCH 9/9] s3:smbspool: Use NTSTATUS return codes
@@ -638,7 +638,7 @@ Reviewed-by: Guenther Deschner <gd@samba.org>
  1 file changed, 145 insertions(+), 105 deletions(-)
 
 diff --git a/source3/client/smbspool.c b/source3/client/smbspool.c
-index ed5837daa0d..1c09ca0826d 100644
+index 221c50af196..5ab286cd3e9 100644
 --- a/source3/client/smbspool.c
 +++ b/source3/client/smbspool.c
 @@ -60,12 +60,27 @@

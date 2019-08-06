@@ -1,4 +1,4 @@
-From c4c36c2ecc0ed1254e02f046ce08b4937fe26ee6 Mon Sep 17 00:00:00 2001
+From 7c0a36d527800cd9d148c64b24371c76ac73db63 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Tue, 12 Mar 2019 10:15:05 +0100
 Subject: [PATCH 1/5] s3:script: Fix jobid check in test_smbspool.sh
@@ -32,7 +32,7 @@ index d95ed064634..f28c0909334 100755
 2.20.1
 
 
-From 72f86fe6f41bbe7891fe81811b3234b6662de8da Mon Sep 17 00:00:00 2001
+From 3cce23b5b863abf2c2352f5a066dc005d9728b18 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Tue, 12 Mar 2019 09:40:58 +0100
 Subject: [PATCH 2/5] s3:client: Pass DEVICE_URI and AUTH_INFO_REQUIRED env to
@@ -115,7 +115,7 @@ index dee3b4c54be..5c4da33238b 100644
 2.20.1
 
 
-From 47771d9ceff2771b5fda430e1836237d85300407 Mon Sep 17 00:00:00 2001
+From 0c03a0baf57ef4503e98b9e2ddd5695e6c8dd3fd Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Fri, 4 Jan 2019 09:21:24 +0100
 Subject: [PATCH 3/5] s3:client: Evaluate the AUTH_INFO_REQUIRED variable set
@@ -131,11 +131,11 @@ Reviewed-by: Bryan Mason <bmason@redhat.com>
 Signed-off-by: Guenther Deschner <gd@samba.org>
 (cherry picked from commit 5274b09fbaa5e45cc58f3301818d4e9f6a402845)
 ---
- source3/client/smbspool.c | 42 ++++++++++++++++++++++-----------------
- 1 file changed, 24 insertions(+), 18 deletions(-)
+ source3/client/smbspool.c | 32 ++++++++++++++++++++------------
+ 1 file changed, 20 insertions(+), 12 deletions(-)
 
 diff --git a/source3/client/smbspool.c b/source3/client/smbspool.c
-index d6e944d547c..e94d5b33324 100644
+index 389e4ea553f..3dbf6be014b 100644
 --- a/source3/client/smbspool.c
 +++ b/source3/client/smbspool.c
 @@ -60,7 +60,7 @@
@@ -156,25 +156,7 @@ index d6e944d547c..e94d5b33324 100644
  /*
   * 'main()' - Main entry for SMB backend.
   */
-@@ -94,7 +96,7 @@ main(int argc,			/* I - Number of command-line arguments */
- 	FILE           *fp;	/* File to print */
- 	int             status = 1;	/* Status of LPD job */
- 	struct cli_state *cli;	/* SMB interface */
--	char            null_str[1];
-+	char            empty_str[] = "";
- 	int             tries = 0;
- 	bool		need_auth = true;
- 	const char     *dev_uri;
-@@ -106,8 +108,6 @@ main(int argc,			/* I - Number of command-line arguments */
- 	int cmp;
- 	int len;
- 
--	null_str[0] = '\0';
--
- 	if (argc == 1) {
- 		/*
- 	         * NEW!  In CUPS 1.1 the backends are run with no arguments
-@@ -187,6 +187,11 @@ main(int argc,			/* I - Number of command-line arguments */
+@@ -185,6 +187,11 @@ main(int argc,			/* I - Number of command-line arguments */
  		}
  	}
  
@@ -186,25 +168,7 @@ index d6e944d547c..e94d5b33324 100644
  	cmp = strncmp(dev_uri, "smb://", 6);
  	if (cmp != 0) {
  		fprintf(stderr,
-@@ -220,21 +225,25 @@ main(int argc,			/* I - Number of command-line arguments */
- 			*tmp2++ = '\0';
- 			password = uri_unescape_alloc(tmp2);
- 		} else {
--			password = null_str;
-+			password = empty_str;
- 		}
- 		username = uri_unescape_alloc(tmp);
- 	} else {
- 		if ((username = getenv("AUTH_USERNAME")) == NULL) {
--			username = null_str;
-+			username = empty_str;
- 		}
- 
- 		if ((password = getenv("AUTH_PASSWORD")) == NULL) {
--			password = null_str;
-+			password = empty_str;
- 		}
- 
+@@ -233,6 +240,10 @@ main(int argc,			/* I - Number of command-line arguments */
  		server = uri + 6;
  	}
  
@@ -215,7 +179,7 @@ index d6e944d547c..e94d5b33324 100644
  	tmp = server;
  
  	if ((sep = strchr_m(tmp, '/')) == NULL) {
-@@ -354,8 +363,7 @@ done:
+@@ -352,8 +363,7 @@ done:
  
  static int
  get_exit_code(struct cli_state * cli,
@@ -225,7 +189,7 @@ index d6e944d547c..e94d5b33324 100644
  {
  	int i;
  
-@@ -382,10 +390,7 @@ get_exit_code(struct cli_state * cli,
+@@ -380,10 +390,7 @@ get_exit_code(struct cli_state * cli,
  		}
  
  		if (cli) {
@@ -237,7 +201,7 @@ index d6e944d547c..e94d5b33324 100644
  		}
  
  		/*
-@@ -454,6 +459,7 @@ smb_complete_connection(const char *myname,
+@@ -452,6 +459,7 @@ smb_complete_connection(const char *myname,
  	}
  
  	if (flags & CLI_FULL_CONNECTION_USE_KERBEROS) {
@@ -245,7 +209,7 @@ index d6e944d547c..e94d5b33324 100644
  		use_kerberos = true;
  	}
  
-@@ -476,7 +482,7 @@ smb_complete_connection(const char *myname,
+@@ -474,7 +482,7 @@ smb_complete_connection(const char *myname,
  	if (!NT_STATUS_IS_OK(nt_status)) {
  		fprintf(stderr, "ERROR: Session setup failed: %s\n", nt_errstr(nt_status));
  
@@ -254,7 +218,7 @@ index d6e944d547c..e94d5b33324 100644
  			*need_auth = true;
  		}
  
-@@ -490,7 +496,7 @@ smb_complete_connection(const char *myname,
+@@ -488,7 +496,7 @@ smb_complete_connection(const char *myname,
  		fprintf(stderr, "ERROR: Tree connect failed (%s)\n",
  			nt_errstr(nt_status));
  
@@ -263,7 +227,7 @@ index d6e944d547c..e94d5b33324 100644
  			*need_auth = true;
  		}
  
-@@ -679,7 +685,7 @@ smb_print(struct cli_state * cli,	/* I - SMB connection */
+@@ -677,7 +685,7 @@ smb_print(struct cli_state * cli,	/* I - SMB connection */
  	if (!NT_STATUS_IS_OK(nt_status)) {
  		fprintf(stderr, "ERROR: %s opening remote spool %s\n",
  			nt_errstr(nt_status), title);
@@ -272,7 +236,7 @@ index d6e944d547c..e94d5b33324 100644
  	}
  
  	/*
-@@ -697,7 +703,7 @@ smb_print(struct cli_state * cli,	/* I - SMB connection */
+@@ -695,7 +703,7 @@ smb_print(struct cli_state * cli,	/* I - SMB connection */
  		status = cli_writeall(cli, fnum, 0, (uint8_t *)buffer,
  				      tbytes, nbytes, NULL);
  		if (!NT_STATUS_IS_OK(status)) {
@@ -281,7 +245,7 @@ index d6e944d547c..e94d5b33324 100644
  			fprintf(stderr, "ERROR: Error writing spool: %s\n",
  				nt_errstr(status));
  			fprintf(stderr, "DEBUG: Returning status %d...\n",
-@@ -713,7 +719,7 @@ smb_print(struct cli_state * cli,	/* I - SMB connection */
+@@ -711,7 +719,7 @@ smb_print(struct cli_state * cli,	/* I - SMB connection */
  	if (!NT_STATUS_IS_OK(nt_status)) {
  		fprintf(stderr, "ERROR: %s closing remote spool %s\n",
  			nt_errstr(nt_status), title);
@@ -294,7 +258,7 @@ index d6e944d547c..e94d5b33324 100644
 2.20.1
 
 
-From 6e83c1c9c02889bf9b7d42366ae25cd7b8738810 Mon Sep 17 00:00:00 2001
+From 59c5b1c6bad46ac523504120833080836cdc19a1 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Tue, 12 Mar 2019 10:09:14 +0100
 Subject: [PATCH 4/5] s3:client: Make sure we work on a copy of the title
@@ -312,7 +276,7 @@ Signed-off-by: Guenther Deschner <gd@samba.org>
  1 file changed, 10 insertions(+), 4 deletions(-)
 
 diff --git a/source3/client/smbspool.c b/source3/client/smbspool.c
-index e94d5b33324..4d78db7f77c 100644
+index 3dbf6be014b..94c7ea368a2 100644
 --- a/source3/client/smbspool.c
 +++ b/source3/client/smbspool.c
 @@ -66,7 +66,7 @@ static struct cli_state *smb_complete_connection(const char *, const char *,
@@ -358,7 +322,7 @@ index e94d5b33324..4d78db7f77c 100644
 2.20.1
 
 
-From 5a17e86e0dde91b52afd4a192fd5a635a83b412d Mon Sep 17 00:00:00 2001
+From 912e8b22b3b35c17bce35d10d543cc1505a15c46 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Tue, 12 Mar 2019 11:40:30 +0100
 Subject: [PATCH 5/5] s3:client: Fix smbspool device uri handling
@@ -377,7 +341,7 @@ Signed-off-by: Guenther Deschner <gd@samba.org>
  1 file changed, 96 insertions(+), 24 deletions(-)
 
 diff --git a/source3/client/smbspool.c b/source3/client/smbspool.c
-index 4d78db7f77c..8be1009c0a8 100644
+index 94c7ea368a2..97d00bdd011 100644
 --- a/source3/client/smbspool.c
 +++ b/source3/client/smbspool.c
 @@ -99,10 +99,12 @@ main(int argc,			/* I - Number of command-line arguments */
