@@ -6,7 +6,7 @@
 # ctdb is enabled by default, you can disable it with: --without clustering
 %bcond_without clustering
 
-%define main_release 1
+%define main_release 101
 
 %define samba_version 4.10.4
 %define talloc_version 2.1.16
@@ -119,6 +119,11 @@ Source14:       samba.pamd
 Source201:      README.downgrade
 
 Patch0:         samba-4.10-fix_smbspool.patch
+Patch1:         samba-4.10-avoid_overlinking_with_librt_and_libpthread.patch
+Patch2:         samba-4.10-Fix_forest_trust_with_additional_attrs.patch
+Patch3:         samba-4.10-fix_smbspool_device_uri.patch
+Patch4:         samba-4.10-Remove_shm_get_configure_check.patch
+Patch5:         samba-4.10-fix_linking_nsl_socket.patch
 
 Requires(pre): /usr/sbin/groupadd
 Requires(post): systemd
@@ -864,7 +869,7 @@ export LDFLAGS="%{__global_ldflags} -fuse-ld=gold"
         --systemd-winbind-extra=%{_systemd_extra} \
         --systemd-samba-extra=%{_systemd_extra}
 
-make %{?_smp_mflags}
+make %{?_smp_mflags} V=1
 
 %install
 rm -rf %{buildroot}
@@ -3433,6 +3438,14 @@ fi
 %endif # with_clustering_support
 
 %changelog
+* Wed Oct 23 2019 Andreas Schneider <asn@redhat.com> - 4.10.4-101
+- related: #1760824 - Removed additional issues with overlinking
+
+* Fri Oct 11 2019 Andreas Schneider <asn@redhat.com> - 4.10.4-100
+- resolves: #1760824 - Avoid overlinking with librt and libpthread
+- resolves: #1759236 - Fix forest trusts enumeration
+- resolves: #1761719 - Fix CUPS username/password authentication with smbspool
+
 * Wed Jun 19 2019 Andreas Schneider <asn@redhat.com> - 4.10.4-1
 - resolves: #1712378 - Fix smbspool CUPS backend
 - resolves: #1696612 - Fix 'net ads join -U admin@parentdomain'
