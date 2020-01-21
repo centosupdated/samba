@@ -1,0 +1,30 @@
+From fb7713126043eaa2bffcf4b73d63fe371781cc1c Mon Sep 17 00:00:00 2001
+From: Andrew Bartlett <abartlet@samba.org>
+Date: Fri, 16 Aug 2019 13:52:36 +1200
+Subject: [PATCH 093/187] crypto: Update REQUIREMENTS file with new minimum
+ version
+
+Signed-off-by: Andrew Bartlett <abartlet@samba.org>
+Reviewed-by: Andreas Schneider <asn@samba.org>
+(cherry picked from commit 5ae119e7e9ddcfb3473e14585ba6079147a307bd)
+---
+ lib/crypto/REQUIREMENTS | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/lib/crypto/REQUIREMENTS b/lib/crypto/REQUIREMENTS
+index ff91a2f9174..5ebf3ba0e05 100644
+--- a/lib/crypto/REQUIREMENTS
++++ b/lib/crypto/REQUIREMENTS
+@@ -4,8 +4,7 @@ This list is to allow research into using external crypto libraries.
+ Those possibly supported in the git version of GnuTLS are indicated as '# GNUTLS'
+ Those possibly supported in the git version of nettle are indicated as '# NETTLE'
+ 
+-For Samba AD with Heimdal gnutls >= 3.0.0 is required
+-For Samba AD with MIT kerberos gnutls >= 3.4.7 is required
++Samba in general gnutls >= 3.4.7 is required
+ Samba FS with MS Catalog support will require gnutls >= 3.5.6
+ 
+ GnuTLS Milestone for Samba support:
+-- 
+2.23.0
+

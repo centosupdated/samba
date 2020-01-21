@@ -6,13 +6,13 @@
 # ctdb is enabled by default, you can disable it with: --without clustering
 %bcond_without clustering
 
-%define main_release 0
+%define main_release 7
 
-%define samba_version 4.10.4
-%define talloc_version 2.1.16
-%define tdb_version 1.3.18
-%define tevent_version 0.9.39
-%define ldb_version 1.5.4
+%define samba_version 4.11.2
+%define talloc_version 2.2.0
+%define tdb_version 1.4.2
+%define tevent_version 0.10.0
+%define ldb_version 2.0.7
 # This should be rc1 or nil
 %define pre_release %nil
 
@@ -41,7 +41,9 @@
 %if 0%{?fedora}
 %ifarch aarch64 ppc64le s390x x86_64
 %global with_vfs_cephfs 1
+#endifarch
 %endif
+#endif fedora
 %endif
 
 %global with_vfs_glusterfs 1
@@ -50,12 +52,9 @@
 # Only enable on x86_64
 %ifarch x86_64
 %global with_vfs_glusterfs 1
+#endif arch
 %endif
-%endif
-
-%global with_intel_aes_accel 0
-%ifarch x86_64
-%global with_intel_aes_accel 1
+#endif rhel
 %endif
 
 %global libwbc_alternatives_version 0.15
@@ -102,21 +101,232 @@ Epoch:          2
 
 Summary:        Server and Client software to interoperate with Windows machines
 License:        GPLv3+ and LGPLv3+
-URL:            http://www.samba.org/
+URL:            https://www.samba.org
 
 # This is a xz recompressed file of https://ftp.samba.org/pub/samba/samba-%%{version}%%{pre_release}.tar.gz
-Source0:        samba-%{version}%{pre_release}.tar.xz
+Source0:        https://ftp.samba.org/pub/samba/samba-%{version}%{pre_release}.tar.gz#/samba-%{version}%{pre_release}.tar.xz
 Source1:        https://ftp.samba.org/pub/samba/samba-%{version}%{pre_release}.tar.asc
 Source2:        gpgkey-52FBC0B86D954B0843324CDC6F33915B6568B7EA.gpg
 
 # Red Hat specific replacement-files
-Source10:       samba.log
+Source10:       samba.logrotate
 Source11:       smb.conf.vendor
 Source12:       smb.conf.example
 Source13:       pam_winbind.conf
 Source14:       samba.pamd
 
 Source201:      README.downgrade
+
+Patch0001:      0001-s3-profile-Use-SHA1-for-hashing-in-profiling-functio.patch
+Patch0002:      0002-lib-crypto-Fix-path-to-header-file-in-gnutls_helpers.patch
+Patch0003:      0003-lib-crypto-Add-GNUTLS_FIPS140_SET_-LAX-STRICT-_MODE-.patch
+Patch0004:      0004-s3-profile-Allow-profile-subsystem-to-use-SHA1-in-FI.patch
+Patch0005:      0005-lib-util-Use-GnuTLS-random-number-generator-in-genra.patch
+Patch0006:      0006-lib-crypto-Document-gnutls_error_to_werror.patch
+Patch0007:      0007-lib-crypto-Document-samba_gnutls_arcfour_confounded_.patch
+Patch0008:      0008-s3-rpc_client-Return-NTSTATUS-for-init_samr_CryptPas.patch
+Patch0009:      0009-s3-rpc_client-Return-NTSTATUS-for-init_samr_CryptPas.patch
+Patch0010:      0010-libcli-auth-Return-NTSTATUS-for-encode_or_decode_arc.patch
+Patch0011:      0011-libcli-auth-Add-test-for-decoding-an-RC4-password-bu.patch
+Patch0012:      0012-s3-rpc_client-Use-samba_gnutls_arcfour_confounded_md.patch
+Patch0013:      0013-s3-rpc_client-Use-GnuTLS-RC4-in-init_samr_CryptPassw.patch
+Patch0014:      0014-libcli-auth-Use-samba_gnutls_arcfour_confounded_md5-.patch
+Patch0015:      0015-libcli-auth-Rename-encode_or_decode_arc4_passwd_buff.patch
+Patch0016:      0016-libcli-auth-Pass-samr_CryptPasswordEx-to-decode_rc4_.patch
+Patch0017:      0017-libcli-auth-Add-encode_rc4_passwd_buffer.patch
+Patch0018:      0018-libcli-auth-Add-test-for-encode_rc4_passwd_buffer.patch
+Patch0019:      0019-s3-rpc_client-Use-encode_rc4_passwd_buffer-in-init_s.patch
+Patch0020:      0020-s4-libnet-Use-encode_rc4_passwd_buffer-in-libnet_Set.patch
+Patch0021:      0021-s4-libnet-Use-encode_rc4_passwd_buffer-in-libnet_Set.patch
+Patch0022:      0022-s4-libnet-Use-GnuTLS-RC4-in-libnet_SetPassword_samr_.patch
+Patch0023:      0023-s4-libnet-Use-GnuTLS-RC4-in-libnet_SetPassword_samr_.patch
+Patch0024:      0024-s4-libnet-Use-GnuTLS-RC4-in-libnet_ChangePassword_sa.patch
+Patch0025:      0025-libcli-auth-Return-WERROR-for-encode_wkssvc_join_pas.patch
+Patch0026:      0026-libcli-auth-Add-test-for-encode-decode-_wkssvc_join_.patch
+Patch0027:      0027-libcli-auth-Use-samba_gnutls_arcfour_confounded_md5-.patch
+Patch0028:      0028-libcli-auth-Use-samba_gnutls_arcfour_confounded_md5-.patch
+Patch0029:      0029-auth-ntlmssp-Use-GnuTLS-RC4-in-ntlmssp-client.patch
+Patch0030:      0030-auth-ntlmssp-Use-GnuTLS-RC4-for-ntlmssp-signing.patch
+Patch0031:      0031-s3-libsmb-Use-GnuTLS-RC4-in-clirap.patch
+Patch0032:      0032-s3-rpc_client-Use-init_samr_CryptPassword-in-cli_sam.patch
+Patch0033:      0033-s3-rpc_server-Use-GnuTLS-RC4-in-samr-password-check.patch
+Patch0034:      0034-s3-rpc_server-Use-GnuTLS-RC4-to-decrypt-samr-passwor.patch
+Patch0035:      0035-s3-utils-Use-GnuTLS-RC4-in-ntlm_auth.patch
+Patch0036:      0036-s4-rpc_server-Use-samba_gnutls_arcfour_confounded_md.patch
+Patch0037:      0037-s4-rpc_server-Use-GnuTLS-RC4-for-samr-password.patch
+Patch0038:      0038-s4-torture-Use-GnuTLS-RC4-for-RAP-SAM-test.patch
+Patch0039:      0039-s4-torture-Use-init_samr_CryptPassword-Ex-in-samba3r.patch
+Patch0040:      0040-s4-torture-Use-init_samr_CryptPassword-in-test_SetUs.patch
+Patch0041:      0041-s4-torture-Use-init_samr_CryptPassword-in-test_SetUs.patch
+Patch0042:      0042-s4-torture-Use-init_samr_CryptPassword-in-test_SetUs.patch
+Patch0043:      0043-s4-torture-Use-init_samr_CryptPassword-in-test_SetUs.patch
+Patch0044:      0044-s4-torture-Use-init_samr_CryptPassword-in-test_SetUs.patch
+Patch0045:      0045-s4-torture-Use-GnuTLS-RC4-in-test_OemChangePasswordU.patch
+Patch0046:      0046-s4-torture-Use-init_samr_CryptPassword-in-test_Chang.patch
+Patch0047:      0047-s4-torture-Use-init_samr_CryptPassword-in-test_Chang.patch
+Patch0048:      0048-s4_torture-Use-GnuTLS-RC4-in-test_ChangePasswordUser.patch
+Patch0049:      0049-s4-torture-Use-GnuTLS-RC4-in-test_ChangePasswordUser.patch
+Patch0050:      0050-s4-torture-Use-init_samr_CryptPassword-in-test_Chang.patch
+Patch0051:      0051-s4-torture-clarify-comments-and-variable-names-in-Ch.patch
+Patch0052:      0052-s4-torture-Use-init_samr_CryptPassword-in-test_Chang.patch
+Patch0053:      0053-s4-torture-Use-GnuTLS-RC4-in-test_ChangePasswordRand.patch
+Patch0054:      0054-s4-torture-Use-samba_gnutls_arcfour_confounded_md5-i.patch
+Patch0055:      0055-s4-torture-Use-init_samr_CryptPassword-in-testjoin-R.patch
+Patch0056:      0056-lib-crypto-Use-GnuTLS-RC4-in-py_crypto.patch
+Patch0057:      0057-lib-crypto-Remove-arcfour.h-from-crypto.h.patch
+Patch0058:      0058-lib-crypto-Don-t-build-RC4-if-we-have-GnuTLS-3.4.7.patch
+Patch0059:      0059-s3-lib-Use-the-passed-mem_ctx-instead-of-talloc_tos.patch
+Patch0060:      0060-s3-rpcclient-Use-a-stackframe-for-temporary-memory.patch
+Patch0061:      0061-s3-utils-Use-a-stackframe-for-temporary-memory.patch
+Patch0062:      0062-s3-rpc_server-Use-a-stackframe-for-temporary-memory.patch
+Patch0063:      0063-netlogon-Fix-potential-use-of-uninitialized-variable.patch
+Patch0064:      0064-s3-rpc_server-Only-dump-passwords-in-developer-build.patch
+Patch0065:      0065-libcli-smb-Add-forward-declaration-for-gnutls_hmac_h.patch
+Patch0066:      0066-s3-modules-Link-vfs_acl_common-against-gnutls.patch
+Patch0067:      0067-lib-util-Add-generate_nonce_buffer.patch
+Patch0068:      0068-libcli-smb-Use-generate_nonce_buffer-for-AES-CCM-and.patch
+Patch0069:      0069-s3-smbd-Use-generate_nonce_buffer-for-AES-CCM-and-AE.patch
+Patch0070:      0070-lib-util-Add-better-documentation-for-generate_secre.patch
+Patch0071:      0071-s4-rpc_server-Use-generate_secret_buffer-to-create-a.patch
+Patch0072:      0072-s4-rpc_server-Use-generate_secret_buffer-for-backupk.patch
+Patch0073:      0073-s4-rpc_server-Use-generate_secret_buffer-for-netlogo.patch
+Patch0074:      0074-libcli-auth-Use-generate_secret_buffer-for-netlogon-.patch
+Patch0075:      0075-lib-util-Fix-documentation-for-random-number-functio.patch
+Patch0076:      0076-Revert-libcli-auth-Use-generate_secret_buffer-for-ne.patch
+Patch0077:      0077-Revert-s4-rpc_server-Use-generate_secret_buffer-for-.patch
+Patch0078:      0078-Revert-s4-rpc_server-Use-generate_secret_buffer-for-.patch
+Patch0079:      0079-Revert-s4-rpc_server-Use-generate_secret_buffer-to-c.patch
+Patch0080:      0080-lib-util-Use-generate_secret_buffer-for-long-term-pa.patch
+Patch0081:      0081-s4-samdb-Use-generate_nonce_buffer-for-AEC-GCM-nonce.patch
+Patch0082:      0082-s3-passdb-Use-generate_secret_buffer-for-generating-.patch
+Patch0083:      0083-auth-ntlmssp-Use-generate_random_buffer-for-session-.patch
+Patch0084:      0084-encrypted_secrets-Add-known-and-expected-value-test.patch
+Patch0085:      0085-s4-samdb-Remove-dual-stack-mode-from-test_-encrypted.patch
+Patch0086:      0086-s4-samdb-Only-include-necessary-header-files-in-encr.patch
+Patch0087:      0087-waf-Check-for-GNUTLS-AES-CFB-support.patch
+Patch0088:      0088-libcli-auth-Use-netlogon_creds_aes_encrypt-in-netlog.patch
+Patch0089:      0089-libcli-auth-Use-GnuTLS-AES128-CFB-for-netlogon_creds.patch
+Patch0090:      0090-libcli-auth-Return-NTSTATUS-for-netlogon_creds_aes_e.patch
+Patch0091:      0091-libcli-auth-Use-GnuTLS-AES128-CFB-for-netlogon_creds.patch
+Patch0092:      0092-libcli-auth-Return-NTSTATUS-from-netlogon_creds_aes_.patch
+Patch0093:      0093-crypto-Update-REQUIREMENTS-file-with-new-minimum-ver.patch
+Patch0094:      0094-libcli-auth-Check-NTSTATUS-from-netlogon_creds_aes_-.patch
+Patch0095:      0095-s3-rpc_server-Check-NTSTATUS-return-value-from-netlo.patch
+Patch0096:      0096-s4-rpc_server-Check-NTSTATUS-return-value-from-netlo.patch
+Patch0097:      0097-s3-librpc-Remove-unused-init_netr_CryptPassword.patch
+Patch0098:      0098-auth-credentials-Check-NTSTATUS-return-from-netlogon.patch
+Patch0099:      0099-auth-gensec-Use-GnuTLS-AES128-CFB8-in-netsec_do_seq_.patch
+Patch0100:      0100-auth-gensec-Use-gnutls_error_to_ntstatus-consistentl.patch
+Patch0101:      0101-auth-gensec-Use-GnuTLS-AES-CFB8-in-netsec_do_seal.patch
+Patch0102:      0102-auth-gensec-Use-gnutls_error_to_ntstatus-in-netsec_d.patch
+Patch0103:      0103-lib-crypto-Prepare-not-to-build-AES-or-AES-CMAC-if-w.patch
+Patch0104:      0104-build-Set-minimum-GnuTLS-version-at-3.4.7.patch
+Patch0105:      0105-s4-rpc_server-Remove-Heimdal-based-BackupKey-server.patch
+Patch0106:      0106-s4-rpc_server-backupkey-consistently-check-error-cod.patch
+Patch0107:      0107-lib-crypto-Remove-unused-RC4-code-from-Samba.patch
+Patch0108:      0108-s4-samdb-Remove-duplicate-encrypted_secrets-code-usi.patch
+Patch0109:      0109-build-Remove-explicit-check-for-HAVE_GNUTLS_AEAD-as-.patch
+Patch0110:      0110-libcli-smb-Define-SMB2_AES_128_CCM_NONCE_SIZE.patch
+Patch0111:      0111-libcli-smb-Use-GnuTLS-for-AES-constants.patch
+Patch0112:      0112-libcli-smb-Add-gnutls_aead_cipher_hd_t-to-smb2_signi.patch
+Patch0113:      0113-libcli-smb-Use-a-smb2_signing_key-for-storing-the-en.patch
+Patch0114:      0114-libcli-smb-Use-a-smb2_signing_key-for-storing-the-de.patch
+Patch0115:      0115-s3-smbd-Use-smb2_signing_key-structure-for-the-encry.patch
+Patch0116:      0116-s3-smbd-Use-smb2_signing_key-structure-for-the-decry.patch
+Patch0117:      0117-s3-smbd-Use-GnuTLS-for-AES-constants.patch
+Patch0118:      0118-waf-Check-for-AES128-CMAC-support-in-GnuTLS.patch
+Patch0119:      0119-libcli-smb-Use-GnuTLS-AES128-CMAC-in-smb2_signing_si.patch
+Patch0120:      0120-libcli-smb-Use-gnutls_error_to_ntstatus-in-smb2_sign.patch
+Patch0121:      0121-libcli-smb-Use-GnuTLS-AES128-CMAC-in-smb2_signing_ch.patch
+Patch0122:      0122-libcli-smb-Use-gnutls_error_to_ntstatus-in-smb2_sign.patch
+Patch0123:      0123-lib-crypto-Do-not-build-AES-CMAC-if-we-use-GnuTLS-th.patch
+Patch0124:      0124-libcli-smb-Support-GnuTLS-AES-CCM-and-GCM-in-smb2_si.patch
+Patch0125:      0125-libcli-smb-Support-GnuTLS-AES-CCM-and-GCM-in-smb2_si.patch
+Patch0126:      0126-libcli-smb-Use-smb2_signing_key-in-smb2_signing_decr.patch
+Patch0127:      0127-libcli-smb-Use-gnutls_error_to_ntstatus-in-smb2_sign.patch
+Patch0128:      0128-libcli-smb-Use-smb2_signing_key-in-smb2_signing_encr.patch
+Patch0129:      0129-libcli-smb-Use-gnutls_error_to_ntstatus-in-smb2_sign.patch
+Patch0130:      0130-libcli-smb-Prefer-AES-GCM-over-AES-CCM-with-GnuTLS.patch
+Patch0131:      0131-s3-smbd-Prefer-AES-GCM-over-AES-CCM-with-GnuTLS.patch
+Patch0132:      0132-auth-gensec-fix-non-AES-schannel-seal.patch
+Patch0133:      0133-auth-gensec-fix-AES-schannel-seal-and-unseal.patch
+Patch0134:      0134-libcli-auth-add-gnutls-test-for-aes-128-cfb8-cipher-.patch
+Patch0135:      0135-waf-Check-for-gnutls_aead_cipher_encryptv2.patch
+Patch0136:      0136-libcli-smb-Use-gnutls_aead_cipher_encryptv2-for-AES-.patch
+Patch0137:      0137-libcli-smb-Use-gnutls_aead_cipher_decryptv2-for-AES-.patch
+Patch0138:      0138-libcli-smb-Do-not-use-gnutls_aead_cipher_encryptv2-w.patch
+Patch0139:      0139-libcli-auth-Return-NTSTATUS-for-SMBOWFencrypt_ntv2.patch
+Patch0140:      0140-libcli-auth-Check-return-codes-of-SMBsesskeygen_ntv2.patch
+Patch0141:      0141-libcli-auth-Return-NTSTATUS-for-SMBOWFencrypt_ntv2.patch
+Patch0142:      0142-libcli-auth-Check-return-code-of-SMBOWFencrypt_ntv2.patch
+Patch0143:      0143-s4-rpc_server-Remove-gnutls_global_-de-init.patch
+Patch0144:      0144-s4-lib-Remove-gnutls_global_-de-init-from-libtls.patch
+Patch0145:      0145-s4-torture-Remove-calls-to-gnutls_global_-de-init-in.patch
+Patch0146:      0146-libcli-auth-Check-return-value-of-netlogon_creds_ini.patch
+Patch0147:      0147-libcli-auth-Check-return-status-of-netlogon_creds_in.patch
+Patch0148:      0148-libcli-auth-Check-return-status-of-netlogon_creds_fi.patch
+Patch0149:      0149-libcli-auth-Return-NTSTATUS-for-netlogon_creds_clien.patch
+Patch0150:      0150-auth-pycreds-Check-return-code-of-netlogon_creds_cli.patch
+Patch0151:      0151-libcli-auth-Check-return-code-of-netlogon_creds_clie.patch
+Patch0152:      0152-s4-librpc-Check-return-code-of-netlogon_creds_client.patch
+Patch0153:      0153-libcli-auth-Check-return-code-of-netlogon_creds_step.patch
+Patch0154:      0154-libcli-auth-Check-return-code-of-netlogon_creds_step.patch
+Patch0155:      0155-libcli-auth-Check-return-code-of-netlogon_creds_aes_.patch
+Patch0156:      0156-s3-rpc_server-Replace-E_md5hash-with-GnuTLS-calls.patch
+Patch0157:      0157-s3-winbindd-Replace-E_md5hash-with-GnuTLS-calls.patch
+Patch0158:      0158-s3-winbind-Replace-E_md5hash-with-GnuTLS-calls.patch
+Patch0159:      0159-libcli-auth-Remove-unused-E_md5hash.patch
+Patch0160:      0160-s4-lib-tls-Fix-cert-and-privkey-types.patch
+Patch0161:      0161-winbind-Fix-CID-1455915-Resource-leak.patch
+Patch0162:      0162-auth-tests-Improve-debug-output-of-test_gnutls.patch
+Patch0163:      0163-auth-tests-Only-enable-torture_gnutls_aes_128_cfb-on.patch
+Patch0164:      0164-libcli-auth-test-des_crypt56-and-add-test_gnutls-to-.patch
+Patch0165:      0165-selftest-test-E_P16.patch
+Patch0166:      0166-selftest-test-sam_rid_crypt.patch
+Patch0167:      0167-selftest-test-E_P24-and-SMBOWFencrypt.patch
+Patch0168:      0168-selftest-test-E_old_pw_hash.patch
+Patch0169:      0169-selftest-test-des_crypt128.patch
+Patch0170:      0170-selftest-test-des_crypt112-and-fix-unused-decryption.patch
+Patch0171:      0171-selftest-test-des_crypt112_16.patch
+Patch0172:      0172-selftest-test-SMBsesskeygen_lm_sess_key.patch
+Patch0173:      0173-selftest-test-sess_crypt_blob.patch
+Patch0174:      0174-smbdes-add-des_crypt56_gnutls-using-DES-CBC-with-zer.patch
+Patch0175:      0175-netlogon_creds_des_encrypt-decrypt_LMKey-use-gnutls-.patch
+Patch0176:      0176-SMBsesskeygen_lm_sess_key-use-gnutls-and-return-NTST.patch
+Patch0177:      0177-smbdes-convert-sam_rid_crypt-to-use-gnutls.patch
+Patch0178:      0178-smbdes-convert-E_P16-to-use-gnutls.patch
+Patch0179:      0179-smbdes-remove-D_P16-not-used.patch
+Patch0180:      0180-smbdes-convert-E_P24-and-SMBOWFencrypt-to-use-gnutls.patch
+Patch0181:      0181-smbdes-convert-des_crypt128-to-use-gnutls.patch
+Patch0182:      0182-smbdes-convert-E_old_pw_hash-to-use-gnutls.patch
+Patch0183:      0183-smbdes-convert-des_crypt112-to-use-gnutls.patch
+Patch0184:      0184-smbdes-convert-des_crypt112_16-to-use-gnutls.patch
+Patch0185:      0185-session-convert-sess_crypt_blob-to-use-gnutls.patch
+Patch0186:      0186-sess_crypt_blob-can-only-crypt-blobs-whose-size-divi.patch
+Patch0187:      0187-smbdes-remove-old-unused-DES-builtin-crypto.patch
+Patch0188:      0188-lib-crypto-Remove-our-implementation-of-AES-CCM.patch
+Patch0189:      0189-lib-crypto-Remove-our-implementation-of-AES-GCM.patch
+Patch0190:      0190-lib-crypto-Only-build-AES-code-if-we-need-AES-CMAC.patch
+Patch0191:      0191-lib-crypto-Build-intel-aes-ni-only-if-GnuTLS-doesn-t.patch
+Patch0192:      0192-lib-crypto-Add-samba_gnutls_weak_crypto.patch
+Patch0193:      0193-s3-utils-Add-weak-crypto-information-to-testparm.patch
+Patch0194:      0194-lib-param-Add-lp-cfg-_weak_crypto.patch
+Patch0195:      0195-gensec-Add-a-check-if-a-gensec-module-implements-wea.patch
+Patch0196:      0196-auth-ntlmssp-Mark-as-weak_crypto.patch
+Patch0197:      0197-s3-param-Force-SMB-encryption-for-DECRPC-over-named-.patch
+Patch0198:      0198-s3-param-Only-allow-SMB-3.0-for-DCERPC-client-connec.patch
+Patch0199:      0199-s3-rpc_server-Allow-RC4-encrypted-buffers-in-samr_Se.patch
+Patch0200:      0200-s4-rpc_server-Allow-to-use-RC4-for-setting-passwords.patch
+Patch0201:      0201-s3-rpc_server-Only-announce-RC4-in-netlogon-server-i.patch
+Patch0202:      0202-s4-rpc_server-Only-announce-RC4-in-netlogon-server-i.patch
+Patch0203:      0203-s4-samdb-Allow-to-hash-password-using-MD5-in-samdb.patch
+Patch0204:      0204-lib-crypto-Allow-py_crypto-to-use-RC4-in-FIPS-mode.patch
+Patch0205:      0205-param-Do-not-use-weak-crypto-for-kerberos-if-disallo.patch
+Patch0206:      0206-param-Do-not-use-weak-crypto-in-ldap-server-if-disal.patch
+Patch0207:      0207-libcli-auth-If-weak-crypto-is-disallowed-reject-md5-.patch
+Patch0208:      0208-s3-librpc-Only-use-RC4-if-our-systems-supports-it.patch
+
+Patch1000:      samba-4.11.3-only_link_libnsl_libsocket_if_needed.patch
 
 Requires(pre): /usr/sbin/groupadd
 Requires(post): systemd
@@ -161,6 +371,7 @@ BuildRequires: docbook-style-xsl
 BuildRequires: e2fsprogs-devel
 BuildRequires: gawk
 BuildRequires: gnupg2
+BuildRequires: gnutls-devel >= 3.4.7
 BuildRequires: gpgme-devel
 BuildRequires: jansson-devel
 BuildRequires: krb5-devel >= %{required_mit_krb5}
@@ -181,17 +392,9 @@ BuildRequires: pam-devel
 BuildRequires: perl-interpreter
 BuildRequires: perl-generators
 BuildRequires: perl(Archive::Tar)
-BuildRequires: perl(ExtUtils::MakeMaker)
-BuildRequires: perl(Parse::Yapp)
 BuildRequires: perl(Test::More)
 BuildRequires: popt-devel
 BuildRequires: python3-devel
-%if %{with_dc}
-# Add python3-iso8601 to avoid that the
-# version in Samba is being packaged
-BuildRequires: python3-iso8601
-BuildRequires: python3-subunit-test
-%endif # with_dc
 BuildRequires: quota-devel
 BuildRequires: readline-devel
 BuildRequires: rpcgen
@@ -216,17 +419,20 @@ BuildRequires: libcephfs-devel
 %endif
 
 %if %{with_dc}
-BuildRequires: bind
-BuildRequires: gnutls-devel >= 3.4.7
-BuildRequires: krb5-server >= %{required_mit_krb5}
-
+# Add python3-iso8601 to avoid that the
+# version in Samba is being packaged
+BuildRequires: python3-iso8601
+BuildRequires: python3-subunit-test
 # Required by samba-tool to run tests
 BuildRequires: python3-crypto
-%else
-BuildRequires: gnutls-devel >= 3.2.0
+
+BuildRequires: bind
+BuildRequires: krb5-server >= %{required_mit_krb5}
+#endif with_dc
 %endif
 
 # pidl requirements
+BuildRequires: perl(ExtUtils::MakeMaker)
 BuildRequires: perl(Parse::Yapp)
 
 BuildRequires: libtalloc-devel >= %{talloc_version}
@@ -241,7 +447,7 @@ BuildRequires: python3-tdb >= %{tdb_version}
 BuildRequires: libldb-devel >= %{ldb_version}
 BuildRequires: python3-ldb-devel >= %{ldb_version}
 
-%if %{with testsuite}
+%if %{with testsuite} || %{with_dc}
 BuildRequires: ldb-tools
 BuildRequires: tdb-tools
 BuildRequires: python3-gpg
@@ -308,6 +514,7 @@ Summary: Files used by both Samba servers and clients
 BuildArch: noarch
 
 Requires(post): systemd
+Recommends:     logrotate
 
 Provides: samba4-common = %{samba_depver}
 Obsoletes: samba4-common < %{samba_depver}
@@ -356,6 +563,7 @@ SMB/CIFS clients.
 Summary: Samba AD Domain Controller
 Requires: %{name} = %{samba_depver}
 Requires: %{name}-libs = %{samba_depver}
+Requires: %{name}-dc-provision = %{samba_depver}
 Requires: %{name}-dc-libs = %{samba_depver}
 Requires: %{name}-winbind = %{samba_depver}
 # samba-tool needs tdbbackup
@@ -378,6 +586,14 @@ Obsoletes: samba4-dc < %{samba_depver}
 
 %description dc
 The samba-dc package provides AD Domain Controller functionality
+
+### DC-PROVISION
+%package dc-provision
+Summary: Samba AD files to provision a DC
+BuildArch: noarch
+
+%description dc-provision
+The samba-dc-provision package provides files to setup a domoin controller
 
 ### DC-LIBS
 %package dc-libs
@@ -403,7 +619,8 @@ Requires: bind
 %description dc-bind-dlz
 The %{name}-dc-bind-dlz package contains the libraries for bind to manage all
 name server related details of Samba AD.
-%endif # with_dc
+#endif with_dc
+%endif
 
 ### DEVEL
 %package devel
@@ -428,6 +645,7 @@ Requires: %{name}-libs = %{samba_depver}
 
 %description vfs-cephfs
 Samba VFS module for Ceph distributed storage system integration.
+#endif with_vfs_cephfs
 %endif
 
 ### GLUSTER
@@ -505,7 +723,8 @@ Requires: libsmbclient = %{samba_depver}
 The libsmbclient-devel package contains the header files and libraries needed
 to develop programs that link against the SMB client library in the Samba
 suite.
-%endif # with_libsmbclient
+#endif with_libsmbclient
+%endif
 
 ### LIBWBCLIENT
 %if %with_libwbclient
@@ -527,7 +746,8 @@ Obsoletes: samba-winbind-devel < %{samba_depver}
 %description -n libwbclient-devel
 The libwbclient-devel package provides developer tools for the wbclient
 library.
-%endif # with_libwbclient
+#endif with_libwbclient
+%endif
 
 ### PYTHON3
 %package -n python3-%{name}
@@ -608,7 +828,7 @@ Requires: libsmbclient = %{samba_depver}
 %if %with_libwbclient
 Requires: libwbclient = %{samba_depver}
 %endif
-Requires: python3-%{name} = %{version}-%{release}
+Requires: python3-%{name} = %{samba_depver}
 Requires: perl(Archive::Tar)
 
 Provides: samba4-test = %{samba_depver}
@@ -648,6 +868,9 @@ Requires: libwbclient = %{samba_depver}
 
 Provides: samba4-winbind = %{samba_depver}
 Obsoletes: samba4-winbind < %{samba_depver}
+
+# Old NetworkManager expects the dispatcher scripts in a different place
+Conflicts: NetworkManager < 1.20
 
 %description winbind
 The samba-winbind package provides the winbind NSS library, and some client
@@ -768,7 +991,8 @@ CTDB is a cluster implementation of the TDB database used by Samba and other
 projects to store temporary data. If an application is already using TDB for
 temporary data it is very easy to convert that application to be cluster aware
 and use CTDB instead.
-%endif # with_clustering_support
+#endif with_clustering_support
+%endif
 
 
 
@@ -835,7 +1059,7 @@ export LDFLAGS="%{__global_ldflags} -fuse-ld=gold"
         --private-libraries=%{_samba_private_libraries} \
 %endif
         --with-system-mitkrb5 \
-	--with-experimental-mit-ad-dc \
+        --with-experimental-mit-ad-dc \
 %if ! %with_dc
         --without-ad-dc \
 %endif
@@ -851,9 +1075,6 @@ export LDFLAGS="%{__global_ldflags} -fuse-ld=gold"
 %if %{with testsuite}
         --enable-selftest \
 %endif
-%if %with_intel_aes_accel
-        --accel-aes=intelaesni \
-%endif
         --with-systemd \
         --systemd-install-services \
         --with-systemddir=/usr/lib/systemd/system \
@@ -863,6 +1084,12 @@ export LDFLAGS="%{__global_ldflags} -fuse-ld=gold"
         --systemd-samba-extra=%{_systemd_extra}
 
 make %{?_smp_mflags}
+
+pushd pidl
+%__perl Makefile.PL PREFIX=%{_prefix}
+
+make %{?_smp_mflags}
+popd
 
 %install
 rm -rf %{buildroot}
@@ -931,7 +1158,7 @@ install -d -m 0755 %{buildroot}%{_sysconfdir}/sysconfig
 install -m 0644 packaging/systemd/samba.sysconfig %{buildroot}%{_sysconfdir}/sysconfig/samba
 %if %with_clustering_support
 cat > %{buildroot}%{_sysconfdir}/sysconfig/ctdb <<EOF
-# CTDB configuration is now in %{_sysconfdir}/ctdb/ctdb.conf
+# CTDB configuration is now in %%{_sysconfdir}/ctdb/ctdb.conf
 EOF
 
 install -d -m 0755 %{buildroot}%{_sysconfdir}/ctdb
@@ -945,9 +1172,9 @@ install -m 0644 ctdb/config/ctdb.service %{buildroot}%{_unitdir}
 %endif
 
 # NetworkManager online/offline script
-install -d -m 0755 %{buildroot}%{_sysconfdir}/NetworkManager/dispatcher.d/
+install -d -m 0755 %{buildroot}%{_prefix}/lib/NetworkManager/dispatcher.d/
 install -m 0755 packaging/NetworkManager/30-winbind-systemd \
-            %{buildroot}%{_sysconfdir}/NetworkManager/dispatcher.d/30-winbind
+            %{buildroot}%{_prefix}/lib/NetworkManager/dispatcher.d/30-winbind
 
 # winbind krb5 plugins
 install -d -m 0755 %{buildroot}%{_libdir}/krb5/plugins/libkrb5
@@ -960,6 +1187,7 @@ for i in \
     %{_libdir}/samba/libdsdb-garbage-collect-tombstones-samba4.so \
     %{_libdir}/samba/libscavenge-dns-records-samba4.so \
     %{_mandir}/man8/samba.8 \
+    %{_mandir}/man8/samba_downgrade_db.8 \
     %{_mandir}/man8/samba-tool.8 \
     %{_mandir}/man8/samba-gpupdate.8 \
     %{_libdir}/samba/ldb/ildap.so \
@@ -1029,12 +1257,24 @@ for f in samba/libsamba-net-samba4.so \
          pkgconfig/samba-policy.pc ; do
     rm -f %{buildroot}%{_libdir}/$f
 done
-%endif # ! with_dc
+#endif ! with_dc
+%endif
+
+pushd pidl
+make DESTDIR=%{buildroot} install_vendor
+
+rm -f %{buildroot}%{perl_archlib}/perllocal.pod
+rm -f %{buildroot}%{perl_archlib}/vendor_perl/auto/Parse/Pidl/.packlist
+
+# Already packaged by perl Parse:Yapp
+rm -rf %{buildroot}%{perl_vendorlib}/Parse/Yapp
+popd
 
 %if %{with testsuite}
 %check
 TDB_NO_FSYNC=1 make %{?_smp_mflags} test
-%endif # with testsuite
+#endif with testsuite
+%endif
 
 %post
 %systemd_post smb.service
@@ -1086,7 +1326,8 @@ fi
 
 %postun dc
 %systemd_postun_with_restart samba.service
-%endif # with_dc
+#endif with_dc
+%endif
 
 %post krb5-printing
 %{_sbindir}/update-alternatives --install %{_libexecdir}/samba/cups_backend_smb \
@@ -1142,7 +1383,8 @@ else
     %{_sbindir}/update-alternatives --remove libwbclient.so%{libwbc_alternatives_suffix} %{_libdir}/samba/wbclient/libwbclient.so
 fi
 
-%endif # with_libwbclient
+#endif with_libwbclient
+%endif
 
 %ldconfig_scriptlets test
 
@@ -1156,8 +1398,7 @@ fi
 %systemd_preun winbind.service
 
 %postun winbind
-%systemd_postun_with_restart smb.service
-%systemd_postun_with_restart nmb.service
+%systemd_postun_with_restart winbind.service
 
 %postun winbind-krb5-locator
 if [ "$1" -ge "1" ]; then
@@ -1230,6 +1471,7 @@ fi
 %{_libdir}/samba/vfs/fileid.so
 %{_libdir}/samba/vfs/fruit.so
 %{_libdir}/samba/vfs/full_audit.so
+%{_libdir}/samba/vfs/gpfs.so
 %{_libdir}/samba/vfs/glusterfs_fuse.so
 %{_libdir}/samba/vfs/linux_xfs_sgid.so
 %{_libdir}/samba/vfs/media_harmony.so
@@ -1279,6 +1521,7 @@ fi
 %{_mandir}/man8/vfs_fileid.8*
 %{_mandir}/man8/vfs_fruit.8*
 %{_mandir}/man8/vfs_full_audit.8*
+%{_mandir}/man8/vfs_gpfs.8*
 %{_mandir}/man8/vfs_glusterfs_fuse.8*
 %{_mandir}/man8/vfs_linux_xfs_sgid.8*
 %{_mandir}/man8/vfs_media_harmony.8*
@@ -1307,12 +1550,14 @@ fi
 
 %if ! %{with_vfs_cephfs}
 %exclude %{_mandir}/man8/vfs_ceph.8*
+%exclude %{_mandir}/man8/vfs_ceph_snapshots.8*
 %endif
 
 %attr(775,root,printadmin) %dir /var/lib/samba/drivers
 
 ### CLIENT
 %files client
+%doc source3/client/README.smbspool
 %{_bindir}/cifsdd
 %{_bindir}/dbwrap_tool
 %{_bindir}/dumpmscat
@@ -1384,6 +1629,7 @@ fi
 %dir %{_libdir}/samba
 %{_libdir}/samba/libCHARSET3-samba4.so
 %{_libdir}/samba/libMESSAGING-SEND-samba4.so
+%{_libdir}/samba/libMESSAGING-samba4.so
 %{_libdir}/samba/libaddns-samba4.so
 %{_libdir}/samba/libads-samba4.so
 %{_libdir}/samba/libasn1util-samba4.so
@@ -1409,6 +1655,7 @@ fi
 %{_libdir}/samba/libgenrand-samba4.so
 %{_libdir}/samba/libgensec-samba4.so
 %{_libdir}/samba/libgpext-samba4.so
+%{_libdir}/samba/libgpo-samba4.so
 %{_libdir}/samba/libgse-samba4.so
 %{_libdir}/samba/libhttp-samba4.so
 %{_libdir}/samba/libinterfaces-samba4.so
@@ -1429,6 +1676,7 @@ fi
 %{_libdir}/samba/libnetif-samba4.so
 %{_libdir}/samba/libnpa-tstream-samba4.so
 %{_libdir}/samba/libposix-eadb-samba4.so
+%{_libdir}/samba/libprinter-driver-samba4.so
 %{_libdir}/samba/libprinting-migrate-samba4.so
 %{_libdir}/samba/libreplace-samba4.so
 %{_libdir}/samba/libregistry-samba4.so
@@ -1463,12 +1711,14 @@ fi
 %if ! %with_libwbclient
 %{_libdir}/samba/libwbclient.so.*
 %{_libdir}/samba/libwinbind-client-samba4.so
-%endif # ! with_libwbclient
+#endif ! with_libwbclient
+%endif
 
 %if ! %with_libsmbclient
 %{_libdir}/samba/libsmbclient.so.*
 %{_mandir}/man7/libsmbclient.7*
-%endif # ! with_libsmbclient
+#endif ! with_libsmbclient
+%endif
 
 ### COMMON
 %files common
@@ -1497,9 +1747,6 @@ fi
 # common libraries
 %{_libdir}/samba/libpopt-samba3-cmdline-samba4.so
 %{_libdir}/samba/libpopt-samba3-samba4.so
-%if %{with_intel_aes_accel}
-%{_libdir}/samba/libaesni-intel-samba4.so
-%endif
 
 %dir %{_libdir}/samba/ldb
 
@@ -1528,9 +1775,10 @@ fi
 %{_unitdir}/samba.service
 %{_bindir}/samba-tool
 %{_sbindir}/samba
-%{_sbindir}/samba_kcc
 %{_sbindir}/samba_dnsupdate
+%{_sbindir}/samba_downgrade_db
 %{_sbindir}/samba-gpupdate
+%{_sbindir}/samba_kcc
 %{_sbindir}/samba_spnupdate
 %{_sbindir}/samba_upgradedns
 
@@ -1544,6 +1792,7 @@ fi
 %{_libdir}/samba/ldb/aclread.so
 %{_libdir}/samba/ldb/anr.so
 %{_libdir}/samba/ldb/audit_log.so
+%{_libdir}/samba/ldb/count_attrs.so
 %{_libdir}/samba/ldb/descriptor.so
 %{_libdir}/samba/ldb/dirsync.so
 %{_libdir}/samba/ldb/dns_notify.so
@@ -1591,10 +1840,13 @@ fi
 %{_libdir}/samba/ldb/wins_ldb.so
 %{_libdir}/samba/vfs/posix_eadb.so
 %dir /var/lib/samba/sysvol
-%{_datadir}/samba/setup
 %{_mandir}/man8/samba.8*
+%{_mandir}/man8/samba_downgrade_db.8*
 %{_mandir}/man8/samba-gpupdate.8*
 %{_mandir}/man8/samba-tool.8*
+
+%files dc-provision
+%{_datadir}/samba/setup
 
 ### DC-LIBS
 %files dc-libs
@@ -1616,7 +1868,6 @@ fi
 %{_libdir}/samba/service/nbtd.so
 %{_libdir}/samba/service/ntp_signd.so
 %{_libdir}/samba/service/s3fs.so
-%{_libdir}/samba/service/web.so
 %{_libdir}/samba/service/winbindd.so
 %{_libdir}/samba/service/wrepl.so
 %{_libdir}/libdcerpc-server.so.*
@@ -1634,7 +1885,8 @@ fi
 %{_libdir}/samba/bind9/dlz_bind9_10.so
 %{_libdir}/samba/bind9/dlz_bind9_11.so
 %{_libdir}/samba/bind9/dlz_bind9_12.so
-%endif # with_dc
+#endif with_dc
+%endif
 
 ### DEVEL
 %files devel
@@ -1757,17 +2009,21 @@ fi
 
 %if ! %with_libsmbclient
 %{_includedir}/samba-4.0/libsmbclient.h
-%endif # ! with_libsmbclient
+#endif ! with_libsmbclient
+%endif
 
 %if ! %with_libwbclient
 %{_includedir}/samba-4.0/wbclient.h
-%endif # ! with_libwbclient
+#endif ! with_libwbclient
+%endif
 
 ### VFS-CEPHFS
 %if %{with_vfs_cephfs}
 %files vfs-cephfs
 %{_libdir}/samba/vfs/ceph.so
+%{_libdir}/samba/vfs/ceph_snapshots.so
 %{_mandir}/man8/vfs_ceph.8*
+%{_mandir}/man8/vfs_ceph_snapshots.8*
 %endif
 
 ### VFS-GLUSTERFS
@@ -1786,12 +2042,10 @@ fi
 %files libs
 %{_libdir}/libdcerpc-samr.so.*
 
-%{_libdir}/samba/libMESSAGING-samba4.so
 %{_libdir}/samba/libLIBWBCLIENT-OLD-samba4.so
 %{_libdir}/samba/libauth4-samba4.so
 %{_libdir}/samba/libauth-unix-token-samba4.so
 %{_libdir}/samba/libdcerpc-samba4.so
-%{_libdir}/samba/libnon-posix-acls-samba4.so
 %{_libdir}/samba/libshares-samba4.so
 %{_libdir}/samba/libsmbpasswdparser-samba4.so
 %{_libdir}/samba/libxattr-tdb-samba4.so
@@ -1807,7 +2061,8 @@ fi
 %{_libdir}/libsmbclient.so
 %{_libdir}/pkgconfig/smbclient.pc
 %{_mandir}/man7/libsmbclient.7*
-%endif # with_libsmbclient
+#endif with_libsmbclient
+%endif
 
 ### LIBWBCLIENT
 %if %with_libwbclient
@@ -1820,45 +2075,52 @@ fi
 %{_includedir}/samba-4.0/wbclient.h
 %{_libdir}/samba/wbclient/libwbclient.so
 %{_libdir}/pkgconfig/wbclient.pc
-%endif # with_libwbclient
+#endif with_libwbclient
+%endif
 
 ### PIDL
 %files pidl
+%doc pidl/README
 %attr(755,root,root) %{_bindir}/pidl
 %dir %{perl_vendorlib}/Parse
-%{perl_vendorlib}/Parse/Pidl.pm
+%attr(644,root,root) %{perl_vendorlib}/Parse/Pidl.pm
 %dir %{perl_vendorlib}/Parse/Pidl
-%{perl_vendorlib}/Parse/Pidl/CUtil.pm
-%{perl_vendorlib}/Parse/Pidl/Samba4.pm
-%{perl_vendorlib}/Parse/Pidl/Expr.pm
-%{perl_vendorlib}/Parse/Pidl/ODL.pm
-%{perl_vendorlib}/Parse/Pidl/Typelist.pm
-%{perl_vendorlib}/Parse/Pidl/IDL.pm
-%{perl_vendorlib}/Parse/Pidl/Compat.pm
+%attr(644,root,root) %{perl_vendorlib}/Parse/Pidl/CUtil.pm
+%attr(644,root,root) %{perl_vendorlib}/Parse/Pidl/Samba4.pm
+%attr(644,root,root) %{perl_vendorlib}/Parse/Pidl/Expr.pm
+%attr(644,root,root) %{perl_vendorlib}/Parse/Pidl/ODL.pm
+%attr(644,root,root) %{perl_vendorlib}/Parse/Pidl/Typelist.pm
+%attr(644,root,root) %{perl_vendorlib}/Parse/Pidl/IDL.pm
+%attr(644,root,root) %{perl_vendorlib}/Parse/Pidl/Compat.pm
 %dir %{perl_vendorlib}/Parse/Pidl/Wireshark
-%{perl_vendorlib}/Parse/Pidl/Wireshark/Conformance.pm
-%{perl_vendorlib}/Parse/Pidl/Wireshark/NDR.pm
-%{perl_vendorlib}/Parse/Pidl/Dump.pm
+%attr(644,root,root) %{perl_vendorlib}/Parse/Pidl/Wireshark/Conformance.pm
+%attr(644,root,root) %{perl_vendorlib}/Parse/Pidl/Wireshark/NDR.pm
+%attr(644,root,root) %{perl_vendorlib}/Parse/Pidl/Dump.pm
 %dir %{perl_vendorlib}/Parse/Pidl/Samba3
-%{perl_vendorlib}/Parse/Pidl/Samba3/ServerNDR.pm
-%{perl_vendorlib}/Parse/Pidl/Samba3/ClientNDR.pm
+%attr(644,root,root) %{perl_vendorlib}/Parse/Pidl/Samba3/ServerNDR.pm
+%attr(644,root,root) %{perl_vendorlib}/Parse/Pidl/Samba3/ClientNDR.pm
+%attr(644,root,root) %{perl_vendorlib}/Parse/Pidl/Samba3/Template.pm
 %dir %{perl_vendorlib}/Parse/Pidl/Samba4
-%{perl_vendorlib}/Parse/Pidl/Samba4/Header.pm
+%attr(644,root,root) %{perl_vendorlib}/Parse/Pidl/Samba4/Header.pm
 %dir %{perl_vendorlib}/Parse/Pidl/Samba4/COM
-%{perl_vendorlib}/Parse/Pidl/Samba4/COM/Header.pm
-%{perl_vendorlib}/Parse/Pidl/Samba4/COM/Proxy.pm
-%{perl_vendorlib}/Parse/Pidl/Samba4/COM/Stub.pm
-%{perl_vendorlib}/Parse/Pidl/Samba4/Python.pm
-%{perl_vendorlib}/Parse/Pidl/Samba4/Template.pm
+%attr(644,root,root) %{perl_vendorlib}/Parse/Pidl/Samba4/COM/Header.pm
+%attr(644,root,root) %{perl_vendorlib}/Parse/Pidl/Samba4/COM/Proxy.pm
+%attr(644,root,root) %{perl_vendorlib}/Parse/Pidl/Samba4/COM/Stub.pm
+%attr(644,root,root) %{perl_vendorlib}/Parse/Pidl/Samba4/Python.pm
+%attr(644,root,root) %{perl_vendorlib}/Parse/Pidl/Samba4/Template.pm
 %dir %{perl_vendorlib}/Parse/Pidl/Samba4/NDR
-%{perl_vendorlib}/Parse/Pidl/Samba4/NDR/Server.pm
-%{perl_vendorlib}/Parse/Pidl/Samba4/NDR/Client.pm
-%{perl_vendorlib}/Parse/Pidl/Samba4/NDR/Parser.pm
-%{perl_vendorlib}/Parse/Pidl/Samba4/TDR.pm
-%{perl_vendorlib}/Parse/Pidl/NDR.pm
-%{perl_vendorlib}/Parse/Pidl/Util.pm
-%{_mandir}/man1/pidl*
-%{_mandir}/man3/Parse::Pidl*
+%attr(644,root,root) %{perl_vendorlib}/Parse/Pidl/Samba4/NDR/Server.pm
+%attr(644,root,root) %{perl_vendorlib}/Parse/Pidl/Samba4/NDR/Client.pm
+%attr(644,root,root) %{perl_vendorlib}/Parse/Pidl/Samba4/NDR/Parser.pm
+%attr(644,root,root) %{perl_vendorlib}/Parse/Pidl/Samba4/TDR.pm
+%attr(644,root,root) %{perl_vendorlib}/Parse/Pidl/NDR.pm
+%attr(644,root,root) %{perl_vendorlib}/Parse/Pidl/Util.pm
+%attr(644,root,root) %{_mandir}/man1/pidl.1*
+%attr(644,root,root) %{_mandir}/man3/Parse::Pidl::Dump.3pm*
+%attr(644,root,root) %{_mandir}/man3/Parse::Pidl::NDR.3pm*
+%attr(644,root,root) %{_mandir}/man3/Parse::Pidl::Util.3pm*
+%attr(644,root,root) %{_mandir}/man3/Parse::Pidl::Wireshark::Conformance.3pm*
+%attr(644,root,root) %{_mandir}/man3/Parse::Pidl::Wireshark::NDR.3pm*
 
 ### PYTHON3
 %files -n python3-%{name}
@@ -1994,6 +2256,7 @@ fi
 %{python3_sitearch}/samba/netcmd/__pycache__/__init__.*.pyc
 %{python3_sitearch}/samba/netcmd/__pycache__/common.*.pyc
 %{python3_sitearch}/samba/netcmd/__pycache__/computer.*.pyc
+%{python3_sitearch}/samba/netcmd/__pycache__/contact.*.pyc
 %{python3_sitearch}/samba/netcmd/__pycache__/dbcheck.*.pyc
 %{python3_sitearch}/samba/netcmd/__pycache__/delegation.*.pyc
 %{python3_sitearch}/samba/netcmd/__pycache__/dns.*.pyc
@@ -2021,6 +2284,7 @@ fi
 %{python3_sitearch}/samba/netcmd/__pycache__/visualize.*.pyc
 %{python3_sitearch}/samba/netcmd/common.py
 %{python3_sitearch}/samba/netcmd/computer.py
+%{python3_sitearch}/samba/netcmd/contact.py
 %{python3_sitearch}/samba/netcmd/dbcheck.py
 %{python3_sitearch}/samba/netcmd/delegation.py
 %{python3_sitearch}/samba/netcmd/dns.py
@@ -2061,7 +2325,6 @@ fi
 %{python3_sitearch}/samba/samba3/smbd.*.so
 %{python3_sitearch}/samba/sd_utils.py
 %{python3_sitearch}/samba/sites.py
-%{python3_sitearch}/samba/smb.*.so
 %{python3_sitearch}/samba/subnets.py
 %dir %{python3_sitearch}/samba/subunit
 %{python3_sitearch}/samba/subunit/__init__.py
@@ -2076,10 +2339,6 @@ fi
 %{python3_sitearch}/samba/third_party/__pycache__/__init__.*.pyc
 %{python3_sitearch}/samba/upgrade.py
 %{python3_sitearch}/samba/upgradehelpers.py
-%dir %{python3_sitearch}/samba/web_server
-%{python3_sitearch}/samba/web_server/__init__.py
-%dir %{python3_sitearch}/samba/web_server/__pycache__
-%{python3_sitearch}/samba/web_server/__pycache__/__init__.*.pyc
 %{python3_sitearch}/samba/werror.*.so
 %{python3_sitearch}/samba/xattr.py
 %{python3_sitearch}/samba/xattr_native.*.so
@@ -2175,6 +2434,7 @@ fi
 %{python3_sitearch}/samba/tests/__pycache__/auth_log_netlogon.*.pyc
 %{python3_sitearch}/samba/tests/__pycache__/auth_log_netlogon_bad_creds.*.pyc
 %{python3_sitearch}/samba/tests/__pycache__/auth_log_samlogon.*.pyc
+%{python3_sitearch}/samba/tests/__pycache__/auth_log_winbind.*.pyc
 %{python3_sitearch}/samba/tests/__pycache__/common.*.pyc
 %{python3_sitearch}/samba/tests/__pycache__/complex_expressions.*.pyc
 %{python3_sitearch}/samba/tests/__pycache__/core.*.pyc
@@ -2203,6 +2463,7 @@ fi
 %{python3_sitearch}/samba/tests/__pycache__/hostconfig.*.pyc
 %{python3_sitearch}/samba/tests/__pycache__/join.*.pyc
 %{python3_sitearch}/samba/tests/__pycache__/krb5_credentials.*.pyc
+%{python3_sitearch}/samba/tests/__pycache__/ldap_referrals.*.pyc
 %{python3_sitearch}/samba/tests/__pycache__/loadparm.*.pyc
 %{python3_sitearch}/samba/tests/__pycache__/libsmb.*.pyc
 %{python3_sitearch}/samba/tests/__pycache__/lsa_string.*.pyc
@@ -2246,6 +2507,7 @@ fi
 %{python3_sitearch}/samba/tests/__pycache__/samdb.*.pyc
 %{python3_sitearch}/samba/tests/__pycache__/samdb_api.*.pyc
 %{python3_sitearch}/samba/tests/__pycache__/security.*.pyc
+%{python3_sitearch}/samba/tests/__pycache__/segfault.*.pyc
 %{python3_sitearch}/samba/tests/__pycache__/smb.*.pyc
 %{python3_sitearch}/samba/tests/__pycache__/smbd_base.*.pyc
 %{python3_sitearch}/samba/tests/__pycache__/source.*.pyc
@@ -2255,6 +2517,7 @@ fi
 %{python3_sitearch}/samba/tests/__pycache__/upgrade.*.pyc
 %{python3_sitearch}/samba/tests/__pycache__/upgradeprovision.*.pyc
 %{python3_sitearch}/samba/tests/__pycache__/upgradeprovisionneeddc.*.pyc
+%{python3_sitearch}/samba/tests/__pycache__/usage.*.pyc
 %{python3_sitearch}/samba/tests/__pycache__/xattr.*.pyc
 %{python3_sitearch}/samba/tests/audit_log_base.py
 %{python3_sitearch}/samba/tests/audit_log_dsdb.py
@@ -2267,12 +2530,14 @@ fi
 %{python3_sitearch}/samba/tests/auth_log_netlogon.py
 %{python3_sitearch}/samba/tests/auth_log_pass_change.py
 %{python3_sitearch}/samba/tests/auth_log_samlogon.py
+%{python3_sitearch}/samba/tests/auth_log_winbind.py
 %dir %{python3_sitearch}/samba/tests/blackbox
 %{python3_sitearch}/samba/tests/blackbox/__init__.py
 %dir %{python3_sitearch}/samba/tests/blackbox/__pycache__
 %{python3_sitearch}/samba/tests/blackbox/__pycache__/__init__.*.pyc
 %{python3_sitearch}/samba/tests/blackbox/__pycache__/bug13653.*.pyc
 %{python3_sitearch}/samba/tests/blackbox/__pycache__/check_output.*.pyc
+%{python3_sitearch}/samba/tests/blackbox/__pycache__/downgradedatabase.*.pyc
 %{python3_sitearch}/samba/tests/blackbox/__pycache__/ndrdump.*.pyc
 %{python3_sitearch}/samba/tests/blackbox/__pycache__/netads_json.*.pyc
 %{python3_sitearch}/samba/tests/blackbox/__pycache__/samba_dnsupdate.*.pyc
@@ -2283,6 +2548,7 @@ fi
 %{python3_sitearch}/samba/tests/blackbox/__pycache__/traffic_summary.*.pyc
 %{python3_sitearch}/samba/tests/blackbox/bug13653.py
 %{python3_sitearch}/samba/tests/blackbox/check_output.py
+%{python3_sitearch}/samba/tests/blackbox/downgradedatabase.py
 %{python3_sitearch}/samba/tests/blackbox/ndrdump.py
 %{python3_sitearch}/samba/tests/blackbox/netads_json.py
 %{python3_sitearch}/samba/tests/blackbox/samba_dnsupdate.py
@@ -2334,9 +2600,7 @@ fi
 %{python3_sitearch}/samba/tests/dns_base.py
 %{python3_sitearch}/samba/tests/dns_forwarder.py
 %dir %{python3_sitearch}/samba/tests/dns_forwarder_helpers
-%{python3_sitearch}/samba/tests/dns_forwarder_helpers/__pycache__/dns_hub.*.pyc
 %{python3_sitearch}/samba/tests/dns_forwarder_helpers/__pycache__/server.*.pyc
-%{python3_sitearch}/samba/tests/dns_forwarder_helpers/dns_hub.py
 %{python3_sitearch}/samba/tests/dns_forwarder_helpers/server.py
 %{python3_sitearch}/samba/tests/dns_invalid.py
 %{python3_sitearch}/samba/tests/dns_tkey.py
@@ -2378,6 +2642,7 @@ fi
 %{python3_sitearch}/samba/tests/kcc/kcc_utils.py
 %{python3_sitearch}/samba/tests/kcc/ldif_import_export.py
 %{python3_sitearch}/samba/tests/krb5_credentials.py
+%{python3_sitearch}/samba/tests/ldap_referrals.py
 %{python3_sitearch}/samba/tests/libsmb.py
 %{python3_sitearch}/samba/tests/loadparm.py
 %{python3_sitearch}/samba/tests/lsa_string.py
@@ -2424,18 +2689,24 @@ fi
 %{python3_sitearch}/samba/tests/samba_tool/__pycache__/__init__.*.pyc
 %{python3_sitearch}/samba/tests/samba_tool/__pycache__/base.*.pyc
 %{python3_sitearch}/samba/tests/samba_tool/__pycache__/computer.*.pyc
+%{python3_sitearch}/samba/tests/samba_tool/__pycache__/contact.*.pyc
 %{python3_sitearch}/samba/tests/samba_tool/__pycache__/demote.*.pyc
 %{python3_sitearch}/samba/tests/samba_tool/__pycache__/dnscmd.*.pyc
+%{python3_sitearch}/samba/tests/samba_tool/__pycache__/drs_clone_dc_data_lmdb_size.*.pyc
+%{python3_sitearch}/samba/tests/samba_tool/__pycache__/dsacl.*.pyc
 %{python3_sitearch}/samba/tests/samba_tool/__pycache__/forest.*.pyc
 %{python3_sitearch}/samba/tests/samba_tool/__pycache__/fsmo.*.pyc
 %{python3_sitearch}/samba/tests/samba_tool/__pycache__/gpo.*.pyc
 %{python3_sitearch}/samba/tests/samba_tool/__pycache__/group.*.pyc
 %{python3_sitearch}/samba/tests/samba_tool/__pycache__/help.*.pyc
 %{python3_sitearch}/samba/tests/samba_tool/__pycache__/join.*.pyc
+%{python3_sitearch}/samba/tests/samba_tool/__pycache__/join_lmdb_size.*.pyc
 %{python3_sitearch}/samba/tests/samba_tool/__pycache__/ntacl.*.pyc
 %{python3_sitearch}/samba/tests/samba_tool/__pycache__/ou.*.pyc
 %{python3_sitearch}/samba/tests/samba_tool/__pycache__/passwordsettings.*.pyc
 %{python3_sitearch}/samba/tests/samba_tool/__pycache__/processes.*.pyc
+%{python3_sitearch}/samba/tests/samba_tool/__pycache__/promote_dc_lmdb_size.*.pyc
+%{python3_sitearch}/samba/tests/samba_tool/__pycache__/provision_lmdb_size.*.pyc
 %{python3_sitearch}/samba/tests/samba_tool/__pycache__/provision_password_check.*.pyc
 %{python3_sitearch}/samba/tests/samba_tool/__pycache__/rodc.*.pyc
 %{python3_sitearch}/samba/tests/samba_tool/__pycache__/schema.*.pyc
@@ -2449,18 +2720,24 @@ fi
 %{python3_sitearch}/samba/tests/samba_tool/__pycache__/visualize_drs.*.pyc
 %{python3_sitearch}/samba/tests/samba_tool/base.py
 %{python3_sitearch}/samba/tests/samba_tool/computer.py
+%{python3_sitearch}/samba/tests/samba_tool/contact.py
 %{python3_sitearch}/samba/tests/samba_tool/demote.py
 %{python3_sitearch}/samba/tests/samba_tool/dnscmd.py
+%{python3_sitearch}/samba/tests/samba_tool/drs_clone_dc_data_lmdb_size.py
+%{python3_sitearch}/samba/tests/samba_tool/dsacl.py
 %{python3_sitearch}/samba/tests/samba_tool/forest.py
 %{python3_sitearch}/samba/tests/samba_tool/fsmo.py
 %{python3_sitearch}/samba/tests/samba_tool/gpo.py
 %{python3_sitearch}/samba/tests/samba_tool/group.py
 %{python3_sitearch}/samba/tests/samba_tool/help.py
 %{python3_sitearch}/samba/tests/samba_tool/join.py
+%{python3_sitearch}/samba/tests/samba_tool/join_lmdb_size.py
 %{python3_sitearch}/samba/tests/samba_tool/ntacl.py
 %{python3_sitearch}/samba/tests/samba_tool/ou.py
 %{python3_sitearch}/samba/tests/samba_tool/passwordsettings.py
 %{python3_sitearch}/samba/tests/samba_tool/processes.py
+%{python3_sitearch}/samba/tests/samba_tool/promote_dc_lmdb_size.py
+%{python3_sitearch}/samba/tests/samba_tool/provision_lmdb_size.py
 %{python3_sitearch}/samba/tests/samba_tool/provision_password_check.py
 %{python3_sitearch}/samba/tests/samba_tool/rodc.py
 %{python3_sitearch}/samba/tests/samba_tool/schema.py
@@ -2475,6 +2752,7 @@ fi
 %{python3_sitearch}/samba/tests/samdb.py
 %{python3_sitearch}/samba/tests/samdb_api.py
 %{python3_sitearch}/samba/tests/security.py
+%{python3_sitearch}/samba/tests/segfault.py
 %{python3_sitearch}/samba/tests/smb.py
 %{python3_sitearch}/samba/tests/smbd_base.py
 %{python3_sitearch}/samba/tests/source.py
@@ -2484,6 +2762,7 @@ fi
 %{python3_sitearch}/samba/tests/upgrade.py
 %{python3_sitearch}/samba/tests/upgradeprovision.py
 %{python3_sitearch}/samba/tests/upgradeprovisionneeddc.py
+%{python3_sitearch}/samba/tests/usage.py
 %{python3_sitearch}/samba/tests/xattr.py
 
 ### TEST
@@ -2524,7 +2803,7 @@ fi
 %{_sbindir}/winbindd
 %attr(750,root,wbpriv) %dir /var/lib/samba/winbindd_privileged
 %{_unitdir}/winbind.service
-%{_sysconfdir}/NetworkManager/dispatcher.d/30-winbind
+%{_prefix}/lib/NetworkManager
 %{_mandir}/man8/winbindd.8*
 %{_mandir}/man8/idmap_*.8*
 
@@ -2574,6 +2853,7 @@ fi
 # CTDB scripts, no config files
 # script with executable bit means activated
 %dir %{_sysconfdir}/ctdb/events
+%dir %{_sysconfdir}/ctdb/events/legacy
 %dir %{_sysconfdir}/ctdb/events/notification
 %{_sysconfdir}/ctdb/events/notification/README
 
@@ -2612,6 +2892,9 @@ fi
 %{_libexecdir}/ctdb/smnotify
 
 %dir %{_localstatedir}/lib/ctdb/
+%dir %{_localstatedir}/lib/ctdb/persistent
+%dir %{_localstatedir}/lib/ctdb/state
+%dir %{_localstatedir}/lib/ctdb/volatile
 
 %{_mandir}/man1/ctdb.1.gz
 %{_mandir}/man1/ctdb_diagnostics.1.gz
@@ -2702,7 +2985,6 @@ fi
 %{_libexecdir}/ctdb/tests/sock_io_test
 %{_libexecdir}/ctdb/tests/srvid_test
 %{_libexecdir}/ctdb/tests/system_socket_test
-%{_libexecdir}/ctdb/tests/test_mutex_raw
 %{_libexecdir}/ctdb/tests/transaction_loop
 %{_libexecdir}/ctdb/tests/tunnel_cmd
 %{_libexecdir}/ctdb/tests/tunnel_test
@@ -2864,10 +3146,8 @@ fi
 %{_datadir}/ctdb/tests/eventscripts/05.system.monitor.007.sh
 %{_datadir}/ctdb/tests/eventscripts/05.system.monitor.011.sh
 %{_datadir}/ctdb/tests/eventscripts/05.system.monitor.012.sh
-%{_datadir}/ctdb/tests/eventscripts/05.system.monitor.013.sh
 %{_datadir}/ctdb/tests/eventscripts/05.system.monitor.014.sh
 %{_datadir}/ctdb/tests/eventscripts/05.system.monitor.015.sh
-%{_datadir}/ctdb/tests/eventscripts/05.system.monitor.016.sh
 %{_datadir}/ctdb/tests/eventscripts/05.system.monitor.017.sh
 %{_datadir}/ctdb/tests/eventscripts/05.system.monitor.018.sh
 %{_datadir}/ctdb/tests/eventscripts/06.nfs.releaseip.001.sh
@@ -3203,6 +3483,7 @@ fi
 %{_datadir}/ctdb/tests/simple/80_ctdb_traverse.sh
 %{_datadir}/ctdb/tests/simple/81_tunnel_ring.sh
 %{_datadir}/ctdb/tests/simple/90_debug_hung_script.sh
+%{_datadir}/ctdb/tests/simple/91_version_check.sh
 
 
 %dir %{_datadir}/ctdb/tests/simple/scripts
@@ -3428,9 +3709,44 @@ fi
 %dir %{_datadir}/ctdb/tests/tool/scripts
 %{_datadir}/ctdb/tests/tool/scripts/local.sh
 
-%endif # with_clustering_support
+#endif with_clustering_support
+%endif
 
 %changelog
+* Thu Dec 12 2019 Andreas Schneider <asn@redhat.com> - 4.11.2-7
+- related: #1637861 - Fix trust creation if weak crypto is disallowed
+
+* Tue Dec 10 2019 Andreas Schneider <asn@redhat.com> - 4.11.2-6
+- resolves: #1637861 - Use GnuTLS for crypto
+
+* Thu Dec 05 2019 Andreas Schneider <asn@redhat.com> - 4.11.2-4
+- related: #1754409 - Add patch to avoid overlinking with libnsl and libsocket
+- related: #1754409 - Fix permissions for pidl
+- related: #1754409 - Fix logrotate script
+- related: #1754409 - Add missing README files
+
+* Mon Dec 02 2019 Andreas Schneider <asn@redhat.com> - 4.11.2-3
+- related: #1754409 - Fix pidl packaging
+
+* Fri Nov 29 2019 Andreas Schneider <asn@redhat.com> - 4.11.2-1
+- resolves: #1754409 - Rebase to Samba version 4.11.2
+- resolves: #1776312 - Winbind is not restarted on upgrade
+- resolves: #1764469 - Fix CVE-2019-10218
+- resolves: #1746241 - Fix CVE-2019-10197
+- resolves: #1710980 - Add support for KCM ccache in pam_winbind
+
+* Wed Oct 23 2019 Andreas Schneider <asn@redhat.com> - 4.10.4-101
+- related: #1760824 - Removed additional issues with overlinking
+
+* Fri Oct 11 2019 Andreas Schneider <asn@redhat.com> - 4.10.4-100
+- resolves: #1754575 - Avoid overlinking with librt and libpthread
+- resolves: #1755440 - Fix forest trusts enumeration
+- resolves: #1755445 - Fix CUPS username/password authentication with smbspool
+
+* Wed Jun 19 2019 Andreas Schneider <asn@redhat.com> - 4.10.4-1
+- resolves: #1712378 - Fix smbspool CUPS backend
+- resolves: #1696612 - Fix 'net ads join -U admin@parentdomain'
+
 * Thu May 23 2019 Andreas Schneider <asn@redhat.com> - 4.10.4-0
 - related: #1638001 - Rebase to Samba version 4.10.4
 - resolves: #1597298 - Build Samba with python3

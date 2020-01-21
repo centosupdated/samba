@@ -1,0 +1,46 @@
+From fdbe1754e49e1820976ce24707d60e10c9745552 Mon Sep 17 00:00:00 2001
+From: Andreas Schneider <asn@samba.org>
+Date: Mon, 11 Nov 2019 16:39:24 +0100
+Subject: [PATCH 196/208] auth:ntlmssp: Mark as weak_crypto
+
+Signed-off-by: Andreas Schneider <asn@samba.org>
+---
+ auth/gensec/gensec_start.c | 1 +
+ auth/ntlmssp/ntlmssp.c     | 2 ++
+ 2 files changed, 3 insertions(+)
+
+diff --git a/auth/gensec/gensec_start.c b/auth/gensec/gensec_start.c
+index 860c974f056..d2d62d6652e 100644
+--- a/auth/gensec/gensec_start.c
++++ b/auth/gensec/gensec_start.c
+@@ -32,6 +32,7 @@
+ #include "lib/util/tsort.h"
+ #include "lib/util/samba_modules.h"
+ #include "lib/util/base64.h"
++#include "lib/crypto/gnutls_helpers.h"
+ 
+ #undef DBGC_CLASS
+ #define DBGC_CLASS DBGC_AUTH
+diff --git a/auth/ntlmssp/ntlmssp.c b/auth/ntlmssp/ntlmssp.c
+index 37434fbb0c2..745f2628d21 100644
+--- a/auth/ntlmssp/ntlmssp.c
++++ b/auth/ntlmssp/ntlmssp.c
+@@ -305,6 +305,7 @@ static const struct gensec_security_ops gensec_ntlmssp_security_ops = {
+ 	.name		= "ntlmssp",
+ 	.sasl_name	= GENSEC_SASL_NAME_NTLMSSP, /* "NTLM" */
+ 	.auth_type	= DCERPC_AUTH_TYPE_NTLMSSP,
++	.weak_crypto    = true,
+ 	.oid            = gensec_ntlmssp_oids,
+ 	.client_start   = gensec_ntlmssp_client_start,
+ 	.server_start   = gensec_ntlmssp_server_start,
+@@ -329,6 +330,7 @@ static const struct gensec_security_ops gensec_ntlmssp_security_ops = {
+ 
+ static const struct gensec_security_ops gensec_ntlmssp_resume_ccache_ops = {
+ 	.name		= "ntlmssp_resume_ccache",
++	.weak_crypto    = true,
+ 	.client_start   = gensec_ntlmssp_resume_ccache_start,
+ 	.update_send	= gensec_ntlmssp_update_send,
+ 	.update_recv	= gensec_ntlmssp_update_recv,
+-- 
+2.23.0
+
