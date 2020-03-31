@@ -1,4 +1,4 @@
-From 1f64c74fec614bde510411b339e731f53b4707dd Mon Sep 17 00:00:00 2001
+From 16056895403f3c673dc5adc531b7e739d46292fb Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Mon, 13 May 2019 16:55:49 +0200
 Subject: [PATCH 1/9] s3:smbspool: Add the 'lp' group to the users groups
@@ -66,7 +66,7 @@ index 5c4da33238b..e6684fc0d0c 100644
 2.21.0
 
 
-From e634ee57d57cf4e5e2c8922f27576d402c6f06af Mon Sep 17 00:00:00 2001
+From a6b29458e833db85057ef1b7c0403e90f76adfa4 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Thu, 16 May 2019 13:41:02 +0200
 Subject: [PATCH 2/9] s3:smbspool: Print the principal we use to authenticate
@@ -82,10 +82,10 @@ Reviewed-by: Guenther Deschner <gd@samba.org>
  1 file changed, 11 insertions(+)
 
 diff --git a/source3/client/smbspool.c b/source3/client/smbspool.c
-index c404b3a3f69..78c13b9ebdb 100644
+index 22071613677..efbdd418fdb 100644
 --- a/source3/client/smbspool.c
 +++ b/source3/client/smbspool.c
-@@ -612,6 +612,7 @@ static bool kerberos_ccache_is_valid(void) {
+@@ -616,6 +616,7 @@ static bool kerberos_ccache_is_valid(void) {
  		return false;
  	} else {
  		krb5_principal default_princ = NULL;
@@ -93,7 +93,7 @@ index c404b3a3f69..78c13b9ebdb 100644
  
  		code = krb5_cc_get_principal(ctx,
  					     ccache,
-@@ -621,6 +622,16 @@ static bool kerberos_ccache_is_valid(void) {
+@@ -625,6 +626,16 @@ static bool kerberos_ccache_is_valid(void) {
  			krb5_free_context(ctx);
  			return false;
  		}
@@ -114,7 +114,7 @@ index c404b3a3f69..78c13b9ebdb 100644
 2.21.0
 
 
-From 997a9c4e9eed11d5c9e1635db3fe402c3c686989 Mon Sep 17 00:00:00 2001
+From b64ed8bb51c7c78d757881fc3944f7bc812f5457 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Thu, 16 May 2019 14:25:00 +0200
 Subject: [PATCH 3/9] s3:smbspool: Add debug for finding KRB5CCNAME
@@ -151,7 +151,7 @@ index e6684fc0d0c..2cdcd372ec6 100644
 2.21.0
 
 
-From 793b16c22b0732a48de9bc927aab012bab87e8e4 Mon Sep 17 00:00:00 2001
+From 3b7be905d256955e7e8c056f14626547e08fea2d Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Thu, 16 May 2019 17:10:57 +0200
 Subject: [PATCH 4/9] s3:smbspool: Use %u format specifier to print uid
@@ -190,7 +190,7 @@ index 2cdcd372ec6..3266b90ec1a 100644
 2.21.0
 
 
-From a2eb883469617688bef4f5c5dbbb1fc916299923 Mon Sep 17 00:00:00 2001
+From 6e2069b014358b6f7e04121fa39c5f2750506d78 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Thu, 16 May 2019 17:40:43 +0200
 Subject: [PATCH 5/9] s3:smbspool: Fallback to default ccache if KRB5CCNAME is
@@ -329,10 +329,10 @@ index 3266b90ec1a..bff1df417e8 100644
  	/*
  	 * Make sure we do not have LD_PRELOAD or other security relevant
 diff --git a/source3/wscript_build b/source3/wscript_build
-index bbcfc72a714..a601ab4e9b1 100644
+index f67ce59fe52..8e34b7d0261 100644
 --- a/source3/wscript_build
 +++ b/source3/wscript_build
-@@ -1137,6 +1137,7 @@ bld.SAMBA3_BINARY('smbspool_krb5_wrapper',
+@@ -1134,6 +1134,7 @@ bld.SAMBA3_BINARY('smbspool_krb5_wrapper',
                   deps='''
                        DYNCONFIG
                        cups
@@ -344,7 +344,7 @@ index bbcfc72a714..a601ab4e9b1 100644
 2.21.0
 
 
-From ec526ef97fc6edf0342dea9ee82ecc14433cc063 Mon Sep 17 00:00:00 2001
+From d6673500b639ad1402014aa35113bd395e35d4f5 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Mon, 13 May 2019 16:48:31 +0200
 Subject: [PATCH 6/9] s3:smbspool: Print the filename we failed to open
@@ -359,10 +359,10 @@ Reviewed-by: Guenther Deschner <gd@samba.org>
  1 file changed, 3 insertions(+), 1 deletion(-)
 
 diff --git a/source3/client/smbspool.c b/source3/client/smbspool.c
-index 78c13b9ebdb..805ad88b88d 100644
+index efbdd418fdb..ef16c2bed42 100644
 --- a/source3/client/smbspool.c
 +++ b/source3/client/smbspool.c
-@@ -223,7 +223,9 @@ main(int argc,			/* I - Number of command-line arguments */
+@@ -224,7 +224,9 @@ main(int argc,			/* I - Number of command-line arguments */
  
  		fp = fopen(print_file, "rb");
  		if (fp == NULL) {
@@ -377,7 +377,7 @@ index 78c13b9ebdb..805ad88b88d 100644
 2.21.0
 
 
-From cd9e3a2a7666dfe545a8d0e9a68def6aa536641b Mon Sep 17 00:00:00 2001
+From ea931f33d92506cdab17a7b746e43831d6bf2112 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Mon, 13 May 2019 18:54:02 +0200
 Subject: [PATCH 7/9] s3:smbspool: Always try to authenticate using Kerberos
@@ -396,10 +396,10 @@ Reviewed-by: Guenther Deschner <gd@samba.org>
  1 file changed, 51 insertions(+), 39 deletions(-)
 
 diff --git a/source3/client/smbspool.c b/source3/client/smbspool.c
-index 805ad88b88d..d336cd08209 100644
+index ef16c2bed42..f21aac2ac58 100644
 --- a/source3/client/smbspool.c
 +++ b/source3/client/smbspool.c
-@@ -87,8 +87,8 @@ main(int argc,			/* I - Number of command-line arguments */
+@@ -88,8 +88,8 @@ main(int argc,			/* I - Number of command-line arguments */
  	int             port;	/* Port number */
  	char            uri[1024],	/* URI */
  	               *sep,	/* Pointer to separator */
@@ -410,7 +410,7 @@ index 805ad88b88d..d336cd08209 100644
  	char           *username,	/* Username */
  	               *server,	/* Server name */
  	               *printer;/* Printer name */
-@@ -292,8 +292,6 @@ main(int argc,			/* I - Number of command-line arguments */
+@@ -293,8 +293,6 @@ main(int argc,			/* I - Number of command-line arguments */
  		if ((tmp2 = strchr_m(tmp, ':')) != NULL) {
  			*tmp2++ = '\0';
  			password = uri_unescape_alloc(tmp2);
@@ -419,7 +419,7 @@ index 805ad88b88d..d336cd08209 100644
  		}
  		username = uri_unescape_alloc(tmp);
  	} else {
-@@ -301,14 +299,15 @@ main(int argc,			/* I - Number of command-line arguments */
+@@ -302,14 +300,15 @@ main(int argc,			/* I - Number of command-line arguments */
  			username = empty_str;
  		}
  
@@ -438,7 +438,7 @@ index 805ad88b88d..d336cd08209 100644
  		auth_info_required = "username,password";
  	}
  
-@@ -513,6 +512,7 @@ smb_complete_connection(const char *myname,
+@@ -514,6 +513,7 @@ smb_complete_connection(const char *myname,
  	NTSTATUS        nt_status;
  	struct cli_credentials *creds = NULL;
  	bool use_kerberos = false;
@@ -446,7 +446,7 @@ index 805ad88b88d..d336cd08209 100644
  
  	/* Start the SMB connection */
  	*need_auth = false;
-@@ -523,27 +523,21 @@ smb_complete_connection(const char *myname,
+@@ -524,27 +524,21 @@ smb_complete_connection(const char *myname,
  		return NULL;
  	}
  
@@ -479,7 +479,7 @@ index 805ad88b88d..d336cd08209 100644
  				       false, /* use_ccache */
  				       false); /* password_is_nt_hash */
  	if (creds == NULL) {
-@@ -659,6 +653,10 @@ smb_connect(const char *workgroup,	/* I - Workgroup */
+@@ -663,6 +657,10 @@ smb_connect(const char *workgroup,	/* I - Workgroup */
  	struct cli_state *cli;	/* New connection */
  	char           *myname = NULL;	/* Client name */
  	struct passwd  *pwd;
@@ -490,7 +490,7 @@ index 805ad88b88d..d336cd08209 100644
  
  	/*
           * Get the names and addresses of the client and server...
-@@ -668,42 +666,56 @@ smb_connect(const char *workgroup,	/* I - Workgroup */
+@@ -672,42 +670,56 @@ smb_connect(const char *workgroup,	/* I - Workgroup */
  		return NULL;
  	}
  
@@ -572,7 +572,7 @@ index 805ad88b88d..d336cd08209 100644
 2.21.0
 
 
-From f470477d71214b00a4b33f6934d7dbef3b3fce1d Mon Sep 17 00:00:00 2001
+From 8689e83030160fbdbe9b72ff0c86826b49f707a1 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Thu, 16 May 2019 18:24:32 +0200
 Subject: [PATCH 8/9] s3:smbspool: Add debug messages to
@@ -584,19 +584,19 @@ Signed-off-by: Andreas Schneider <asn@samba.org>
 Reviewed-by: Guenther Deschner <gd@samba.org>
 (cherry picked from commit 93acd880801524c5e621df7b5bf5ad650f93cec3)
 ---
- source3/client/smbspool.c | 7 +++++++
- 1 file changed, 7 insertions(+)
+ source3/client/smbspool.c | 6 ++++++
+ 1 file changed, 6 insertions(+)
 
 diff --git a/source3/client/smbspool.c b/source3/client/smbspool.c
-index d336cd08209..221c50af196 100644
+index f21aac2ac58..79e210dd12e 100644
 --- a/source3/client/smbspool.c
 +++ b/source3/client/smbspool.c
-@@ -599,11 +599,15 @@ static bool kerberos_ccache_is_valid(void) {
+@@ -602,12 +602,15 @@ static bool kerberos_ccache_is_valid(void) {
  
  	ccache_name = krb5_cc_default_name(ctx);
  	if (ccache_name == NULL) {
 +		DBG_ERR("Failed to get default ccache name\n");
-+		krb5_free_context(ctx);
+ 		krb5_free_context(ctx);
  		return false;
  	}
  
@@ -607,7 +607,7 @@ index d336cd08209..221c50af196 100644
  		krb5_free_context(ctx);
  		return false;
  	} else {
-@@ -614,6 +618,9 @@ static bool kerberos_ccache_is_valid(void) {
+@@ -618,6 +621,9 @@ static bool kerberos_ccache_is_valid(void) {
  					     ccache,
  					     &default_princ);
  		if (code != 0) {
@@ -621,7 +621,7 @@ index d336cd08209..221c50af196 100644
 2.21.0
 
 
-From 27511ca2bbb05134681714475c634473b5125503 Mon Sep 17 00:00:00 2001
+From d1cee66a5e66d83b2aee3a803351c51d4f5a8118 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Tue, 14 May 2019 11:35:46 +0200
 Subject: [PATCH 9/9] s3:smbspool: Use NTSTATUS return codes
@@ -638,10 +638,10 @@ Reviewed-by: Guenther Deschner <gd@samba.org>
  1 file changed, 145 insertions(+), 105 deletions(-)
 
 diff --git a/source3/client/smbspool.c b/source3/client/smbspool.c
-index 221c50af196..5ab286cd3e9 100644
+index 79e210dd12e..ad988eb0df9 100644
 --- a/source3/client/smbspool.c
 +++ b/source3/client/smbspool.c
-@@ -60,12 +60,27 @@
+@@ -61,12 +61,27 @@
   * Local functions...
   */
  
@@ -674,7 +674,7 @@ index 221c50af196..5ab286cd3e9 100644
  static int      smb_print(struct cli_state *, const char *, FILE *);
  static char    *uri_unescape_alloc(const char *);
  #if 0
-@@ -89,16 +104,15 @@ main(int argc,			/* I - Number of command-line arguments */
+@@ -90,16 +105,15 @@ main(int argc,			/* I - Number of command-line arguments */
  	               *sep,	/* Pointer to separator */
  	               *tmp, *tmp2;	/* Temp pointers to do escaping */
  	const char     *password = NULL;	/* Password */
@@ -695,7 +695,7 @@ index 221c50af196..5ab286cd3e9 100644
  	const char     *dev_uri = NULL;
  	const char     *env = NULL;
  	const char     *config_file = NULL;
-@@ -295,8 +309,9 @@ main(int argc,			/* I - Number of command-line arguments */
+@@ -296,8 +310,9 @@ main(int argc,			/* I - Number of command-line arguments */
  		}
  		username = uri_unescape_alloc(tmp);
  	} else {
@@ -707,7 +707,7 @@ index 221c50af196..5ab286cd3e9 100644
  		}
  
  		env = getenv("AUTH_PASSWORD");
-@@ -368,27 +383,39 @@ main(int argc,			/* I - Number of command-line arguments */
+@@ -369,27 +384,39 @@ main(int argc,			/* I - Number of command-line arguments */
  	load_interfaces();
  
  	do {
@@ -761,7 +761,7 @@ index 221c50af196..5ab286cd3e9 100644
  
  	if (cli == NULL) {
  		fprintf(stderr, "ERROR: Unable to connect to CIFS host after (tried %d times)\n", tries);
-@@ -435,10 +462,9 @@ done:
+@@ -436,10 +463,9 @@ done:
   */
  
  static int
@@ -774,7 +774,7 @@ index 221c50af196..5ab286cd3e9 100644
  
  	/* List of NTSTATUS errors that are considered
  	 * authentication errors
-@@ -454,17 +480,16 @@ get_exit_code(struct cli_state * cli,
+@@ -455,17 +481,16 @@ get_exit_code(struct cli_state * cli,
  	};
  
  
@@ -796,7 +796,7 @@ index 221c50af196..5ab286cd3e9 100644
  
  		/*
  		 * 2 = authentication required...
-@@ -497,16 +522,16 @@ list_devices(void)
+@@ -498,16 +523,16 @@ list_devices(void)
  }
  
  
@@ -817,7 +817,7 @@ index 221c50af196..5ab286cd3e9 100644
  {
  	struct cli_state *cli;	/* New connection */
  	NTSTATUS        nt_status;
-@@ -515,12 +540,11 @@ smb_complete_connection(const char *myname,
+@@ -516,12 +541,11 @@ smb_complete_connection(const char *myname,
  	bool fallback_after_kerberos = false;
  
  	/* Start the SMB connection */
@@ -831,7 +831,7 @@ index 221c50af196..5ab286cd3e9 100644
  	}
  
  	if (flags & CLI_FULL_CONNECTION_USE_KERBEROS) {
-@@ -543,20 +567,16 @@ smb_complete_connection(const char *myname,
+@@ -544,20 +568,16 @@ smb_complete_connection(const char *myname,
  	if (creds == NULL) {
  		fprintf(stderr, "ERROR: cli_session_creds_init failed\n");
  		cli_shutdown(cli);
@@ -854,7 +854,7 @@ index 221c50af196..5ab286cd3e9 100644
  	}
  
  	nt_status = cli_tree_connect_creds(cli, share, "?????", creds);
-@@ -564,13 +584,9 @@ smb_complete_connection(const char *myname,
+@@ -565,13 +585,9 @@ smb_complete_connection(const char *myname,
  		fprintf(stderr, "ERROR: Tree connect failed (%s)\n",
  			nt_errstr(nt_status));
  
@@ -869,7 +869,7 @@ index 221c50af196..5ab286cd3e9 100644
  	}
  #if 0
  	/* Need to work out how to specify this on the URL. */
-@@ -583,7 +599,8 @@ smb_complete_connection(const char *myname,
+@@ -584,7 +600,8 @@ smb_complete_connection(const char *myname,
  	}
  #endif
  
@@ -879,7 +879,7 @@ index 221c50af196..5ab286cd3e9 100644
  }
  
  static bool kerberos_ccache_is_valid(void) {
-@@ -647,49 +664,48 @@ static bool kerberos_ccache_is_valid(void) {
+@@ -650,49 +667,48 @@ static bool kerberos_ccache_is_valid(void) {
   * 'smb_connect()' - Return a connection to a server.
   */
  
@@ -945,7 +945,7 @@ index 221c50af196..5ab286cd3e9 100644
  		}
  
  		/* Fallback to NTLM */
-@@ -697,59 +713,83 @@ smb_connect(const char *workgroup,	/* I - Workgroup */
+@@ -700,59 +716,83 @@ smb_connect(const char *workgroup,	/* I - Workgroup */
  
  		fprintf(stderr,
  			"DEBUG: Try to connect using username/password ...\n");
@@ -1062,7 +1062,7 @@ index 221c50af196..5ab286cd3e9 100644
  }
  
  
-@@ -795,7 +835,7 @@ smb_print(struct cli_state * cli,	/* I - SMB connection */
+@@ -798,7 +838,7 @@ smb_print(struct cli_state * cli,	/* I - SMB connection */
  	if (!NT_STATUS_IS_OK(nt_status)) {
  		fprintf(stderr, "ERROR: %s opening remote spool %s\n",
  			nt_errstr(nt_status), title);
@@ -1071,7 +1071,7 @@ index 221c50af196..5ab286cd3e9 100644
  	}
  
  	/*
-@@ -813,7 +853,7 @@ smb_print(struct cli_state * cli,	/* I - SMB connection */
+@@ -816,7 +856,7 @@ smb_print(struct cli_state * cli,	/* I - SMB connection */
  		status = cli_writeall(cli, fnum, 0, (uint8_t *)buffer,
  				      tbytes, nbytes, NULL);
  		if (!NT_STATUS_IS_OK(status)) {
@@ -1080,7 +1080,7 @@ index 221c50af196..5ab286cd3e9 100644
  			fprintf(stderr, "ERROR: Error writing spool: %s\n",
  				nt_errstr(status));
  			fprintf(stderr, "DEBUG: Returning status %d...\n",
-@@ -829,7 +869,7 @@ smb_print(struct cli_state * cli,	/* I - SMB connection */
+@@ -832,7 +872,7 @@ smb_print(struct cli_state * cli,	/* I - SMB connection */
  	if (!NT_STATUS_IS_OK(nt_status)) {
  		fprintf(stderr, "ERROR: %s closing remote spool %s\n",
  			nt_errstr(nt_status), title);
@@ -1089,6 +1089,39 @@ index 221c50af196..5ab286cd3e9 100644
  	} else {
  		return (0);
  	}
+-- 
+2.21.0
+
+From ffa5f8b65c662130c2d23e47df6d00fef3b73cc3 Mon Sep 17 00:00:00 2001
+From: Andreas Schneider <asn@samba.org>
+Date: Tue, 18 Jun 2019 14:43:50 +0200
+Subject: [PATCH] s3:client: Link smbspool_krb5_wrapper against krb5samba
+
+Heimdal doesn't provide krb5_free_unparsed_name(), so we need to use the
+function we provide in krb5samba.
+
+BUG: https://bugzilla.samba.org/show_bug.cgi?id=13939
+
+Signed-off-by: Andreas Schneider <asn@samba.org>
+Reviewed-by: Ralph Boehme <slow@samba.org>
+(cherry picked from commit 9268919e046190c7b423133de3f9d0edada3f1b8)
+---
+ source3/wscript_build | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/source3/wscript_build b/source3/wscript_build
+index 1ebb006781a..26e251f442a 100644
+--- a/source3/wscript_build
++++ b/source3/wscript_build
+@@ -1133,7 +1133,7 @@ bld.SAMBA3_BINARY('smbspool_krb5_wrapper',
+                  deps='''
+                       DYNCONFIG
+                       cups
+-                      krb5
++                      krb5samba
+                       ''',
+                  install_path='${LIBEXECDIR}/samba',
+                  enabled=bld.CONFIG_SET('HAVE_CUPS'))
 -- 
 2.21.0
 

@@ -8,11 +8,11 @@
 
 %define main_release 10
 
-%define samba_version 4.9.1
-%define talloc_version 2.1.14
-%define tdb_version 1.3.16
-%define tevent_version 0.9.37
-%define ldb_version 1.4.2
+%define samba_version 4.10.4
+%define talloc_version 2.1.16
+%define tdb_version 1.3.18
+%define tevent_version 0.9.39
+%define ldb_version 1.5.4
 # This should be rc1 or nil
 %define pre_release %nil
 
@@ -63,7 +63,7 @@
 %global with_intel_aes_accel 1
 %endif
 
-%global libwbc_alternatives_version 0.14
+%global libwbc_alternatives_version 0.15
 %global libwbc_alternatives_suffix %nil
 %if 0%{?__isa_bits} == 64
 %global libwbc_alternatives_suffix -64
@@ -127,29 +127,17 @@ Source14: samba.pamd
 Source200: README.dc
 Source201: README.downgrade
 
-Patch0:         samba-4.9.0rc5-stack-protector.patch
-Patch1:         samba-4.9-harden_homes_share.patch
-Patch2:         samba-4.9-static_analysis_fixes.patch
-Patch3:         samba-4.9-fix_debug_segfault.patch
-Patch4:         samba-4.9-fix_winbind_passdb_segfault.patch
-Patch5:         samba-4.9-fix_testparm_crash.patch
-Patch6:         samba-4.9-disable_netbios.patch
-Patch7:         samba-4.9-net_ads_leave_keep_account.patch
-Patch8:         samba-4.9-fix_force_group_panic.patch
-Patch9:         samba-4.10-fix_gencache_debug_message.patch
-Patch10:        samba-4.9-fix_net_ads_krb5.patch
-Patch11:        samba-4.9-add_smbc_setOptionProtocols.patch
-Patch12:        samba-4.9-fix_smbspool_as_cups_backend.patch
-Patch13:        samba-4.9-doc_smbclient_max_protocol.patch
-Patch14:        samba-4.9-fix_net_ads_join_admin_otherdomain.patch
-Patch15:        samba-4.9-CVE-2019-3880.patch
-Patch16:        samba-4.9-fix_smbspool_krb5_auth.patch
-Patch17:        samba-4.9-fix_cups_printing.patch
-Patch18:        samba-4.9-net_ads_join_createcomputer.patch
-Patch19:        samba-4.10-fix_smbspool_username_passwd.patch
-Patch20:        samba-4.9-fix_builtin_groups_creation.patch
-Patch21:        samba-4.10-fix_winbind_trustdom_enum.patch
-Patch22:        samba-4.10-fix_spnego_downgrade.patch
+Patch0:         samba-4.10-fix_smbspool.patch
+Patch1:         samba-4.10.6-fix_idmap_tdb2.patch
+Patch2:         samba-4.10-net_ads_join_createcomputer.patch
+Patch3:         CVE-2019-10197-v4-10-metze03.patches.txt
+Patch4:         samba-4.10-fix_smbspool_username_password.patch
+Patch5:         samba-4.10-fix_winbind_trustdom_enum.patch
+Patch6:         samba-4.10-fix-spnego-downgrade.patch
+Patch7:         samba-4.10-fix_net_ads_join_hardened_env.patch
+Patch8:         samba-4.10-fix-netbios-join.patch
+Patch9:         CVE-2019-10218-4.11.patch
+Patch10:        samba-4.9-s3-rpcserver-fix-security-level-check-for-DsRGetFore.patch
 
 Requires(pre): /usr/sbin/groupadd
 Requires(post): systemd
@@ -223,6 +211,8 @@ BuildRequires: python2-markdown
 BuildRequires: quota-devel
 BuildRequires: readline-devel
 BuildRequires: sed
+BuildRequires: libtasn1-devel
+BuildRequires: libtasn1-tools
 BuildRequires: xfsprogs-devel
 BuildRequires: xz
 BuildRequires: zlib-devel >= 1.2.3
@@ -240,6 +230,8 @@ BuildRequires: libcephfs-devel
 BuildRequires: gnutls-devel >= 3.4.7
 # Required by samba-tool to run tests
 BuildRequires: python2-crypto
+%else
+BuildRequires: gnutls-devel >= 3.2.0
 %endif
 
 # pidl requirements
@@ -814,6 +806,7 @@ xzcat %{SOURCE0} | gpgv2 --quiet --keyring %{SOURCE2} %{SOURCE1} -
 
 %global _samba_private_libraries %{_libsmbclient}%{_libwbclient}
 
+export PYTHON=/usr/bin/python2
 %configure \
         --enable-fhs \
         --with-piddir=/run \
@@ -865,7 +858,7 @@ xzcat %{SOURCE0} | gpgv2 --quiet --keyring %{SOURCE2} %{SOURCE1} -
 make %{?_smp_mflags}
 
 %install
-rm -rf %{buildroot}
+PYTHON=/usr/bin/python2 \
 make %{?_smp_mflags} install DESTDIR=%{buildroot}
 
 export PYTHON=%{__python2}
@@ -1061,7 +1054,7 @@ find %{buildroot}%{python2_sitearch} -name "*.pyc" -print -delete
 
 %if %{with testsuite}
 %check
-TDB_NO_FSYNC=1 make %{?_smp_mflags} test
+PYTHON=/usr/bin/python2 TDB_NO_FSYNC=1 make %{?_smp_mflags} test
 %endif
 
 %post
@@ -1239,7 +1232,7 @@ rm -rf %{buildroot}
 %files
 %defattr(-,root,root,-)
 %license COPYING
-%doc README WHATSNEW.txt
+%doc README.md WHATSNEW.txt
 %doc examples/autofs examples/LDAP examples/misc
 %doc examples/printer-accounting examples/printing
 %doc packaging/README.downgrade
@@ -1276,6 +1269,7 @@ rm -rf %{buildroot}
 %{_libdir}/samba/vfs/fileid.so
 %{_libdir}/samba/vfs/fruit.so
 %{_libdir}/samba/vfs/full_audit.so
+%{_libdir}/samba/vfs/glusterfs_fuse.so
 %{_libdir}/samba/vfs/linux_xfs_sgid.so
 %{_libdir}/samba/vfs/media_harmony.so
 %{_libdir}/samba/vfs/netatalk.so
@@ -1313,7 +1307,6 @@ rm -rf %{buildroot}
 %{_mandir}/man8/vfs_aio_pthread.8*
 %{_mandir}/man8/vfs_audit.8*
 %{_mandir}/man8/vfs_btrfs.8*
-%{_mandir}/man8/vfs_cacheprime.8*
 %{_mandir}/man8/vfs_cap.8*
 %{_mandir}/man8/vfs_catia.8*
 %{_mandir}/man8/vfs_commit.8*
@@ -1325,13 +1318,11 @@ rm -rf %{buildroot}
 %{_mandir}/man8/vfs_fileid.8*
 %{_mandir}/man8/vfs_fruit.8*
 %{_mandir}/man8/vfs_full_audit.8*
-%{_mandir}/man8/vfs_gpfs.8*
+%{_mandir}/man8/vfs_glusterfs_fuse.8*
 %{_mandir}/man8/vfs_linux_xfs_sgid.8*
 %{_mandir}/man8/vfs_media_harmony.8*
 %{_mandir}/man8/vfs_netatalk.8*
-%{_mandir}/man8/vfs_nfs4acl_xattr.8*
 %{_mandir}/man8/vfs_offline.8*
-%{_mandir}/man8/vfs_prealloc.8*
 %{_mandir}/man8/vfs_preopen.8*
 %{_mandir}/man8/vfs_readahead.8*
 %{_mandir}/man8/vfs_readonly.8*
@@ -1344,7 +1335,6 @@ rm -rf %{buildroot}
 %{_mandir}/man8/vfs_streams_xattr.8*
 %{_mandir}/man8/vfs_syncops.8*
 %{_mandir}/man8/vfs_time_audit.8*
-%{_mandir}/man8/vfs_tsmsm.8*
 %{_mandir}/man8/vfs_unityed_media.8*
 %{_mandir}/man8/vfs_virusfilter.8*
 %{_mandir}/man8/vfs_worm.8*
@@ -1352,10 +1342,6 @@ rm -rf %{buildroot}
 
 %if ! %{with_vfs_glusterfs}
 %exclude %{_mandir}/man8/vfs_glusterfs.8*
-%endif
-
-%if ! %{with_vfs_cephfs}
-%exclude %{_mandir}/man8/vfs_ceph.8*
 %endif
 
 %attr(775,root,printadmin) %dir /var/lib/samba/drivers
@@ -1430,8 +1416,11 @@ rm -rf %{buildroot}
 %{_bindir}/ldbrename
 %{_bindir}/ldbsearch
 %{_libdir}/samba/libldb-cmdline-samba4.so
+%{_libdir}/samba/libldb-key-value-samba4.so
+%{_libdir}/samba/libldb-tdb-err-map-samba4.so
+%{_libdir}/samba/libldb-tdb-int-samba4.so
 %{_libdir}/samba/ldb/asq.so
-%{_libdir}/samba/ldb/paged_results.so
+%{_libdir}/samba/ldb/ldb.so
 %{_libdir}/samba/ldb/paged_searches.so
 %{_libdir}/samba/ldb/rdn_name.so
 %{_libdir}/samba/ldb/sample.so
@@ -1481,6 +1470,8 @@ rm -rf %{buildroot}
 %{_libdir}/samba/libcli-smb-common-samba4.so
 %{_libdir}/samba/libcli-spoolss-samba4.so
 %{_libdir}/samba/libcliauth-samba4.so
+%{_libdir}/samba/libclidns-samba4.so
+%{_libdir}/samba/libcmdline-contexts-samba4.so
 %{_libdir}/samba/libcmdline-credentials-samba4.so
 %{_libdir}/samba/libcommon-auth-samba4.so
 %{_libdir}/samba/libctdb-event-client-samba4.so
@@ -1827,16 +1818,14 @@ rm -rf %{buildroot}
 %{_includedir}/samba-4.0/util/byteorder.h
 %{_includedir}/samba-4.0/util/data_blob.h
 %{_includedir}/samba-4.0/util/debug.h
+%{_includedir}/samba-4.0/util/discard.h
 %{_includedir}/samba-4.0/util/fault.h
 %{_includedir}/samba-4.0/util/genrand.h
 %{_includedir}/samba-4.0/util/idtree.h
 %{_includedir}/samba-4.0/util/idtree_random.h
-%{_includedir}/samba-4.0/util/memory.h
-%{_includedir}/samba-4.0/util/safe_string.h
 %{_includedir}/samba-4.0/util/signal.h
 %{_includedir}/samba-4.0/util/string_wrappers.h
 %{_includedir}/samba-4.0/util/substitute.h
-%{_includedir}/samba-4.0/util/talloc_stack.h
 %{_includedir}/samba-4.0/util/tevent_ntstatus.h
 %{_includedir}/samba-4.0/util/tevent_unix.h
 %{_includedir}/samba-4.0/util/tevent_werror.h
@@ -2015,9 +2004,11 @@ rm -rf %{buildroot}
 %{python_sitearch}/samba/descriptor.py*
 %{python_sitearch}/samba/gensec.so
 %{python_sitearch}/samba/getopt.py*
+%{python_sitearch}/samba/gp_ext_loader.py*
 %{python_sitearch}/samba/hostconfig.py*
 %{python_sitearch}/samba/idmap.py*
 %{python_sitearch}/samba/join.py*
+%{python_sitearch}/samba/logger.py*
 %{python_sitearch}/samba/messaging.so
 %{python_sitearch}/samba/ms_display_specifiers.py*
 %{python_sitearch}/samba/ms_schema.py*
@@ -2036,8 +2027,10 @@ rm -rf %{buildroot}
 %{python_sitearch}/samba/sites.py*
 %{python_sitearch}/samba/smb.so
 %{python_sitearch}/samba/subnets.py*
+
 %{python_sitearch}/samba/upgrade.py*
 %{python_sitearch}/samba/upgradehelpers.py*
+%{python_sitearch}/samba/uptodateness.py*
 %{python_sitearch}/samba/werror.so
 %{python_sitearch}/samba/xattr.py*
 %{python_sitearch}/samba/xattr_native.so
@@ -2056,6 +2049,7 @@ rm -rf %{buildroot}
 %{python_sitearch}/samba/dcerpc/drsuapi.so
 %{python_sitearch}/samba/dcerpc/echo.so
 %{python_sitearch}/samba/dcerpc/epmapper.so
+%{python_sitearch}/samba/dcerpc/preg.so
 %{python_sitearch}/samba/dcerpc/idmap.so
 %{python_sitearch}/samba/dcerpc/initshutdown.so
 %{python_sitearch}/samba/dcerpc/irpc.so
@@ -2071,11 +2065,15 @@ rm -rf %{buildroot}
 %{python_sitearch}/samba/dcerpc/security.so
 %{python_sitearch}/samba/dcerpc/server_id.so
 %{python_sitearch}/samba/dcerpc/smb_acl.so
+%{python_sitearch}/samba/dcerpc/spoolss.so
 %{python_sitearch}/samba/dcerpc/srvsvc.so
 %{python_sitearch}/samba/dcerpc/svcctl.so
 %{python_sitearch}/samba/dcerpc/unixinfo.so
 %{python_sitearch}/samba/dcerpc/winbind.so
+%{python_sitearch}/samba/dcerpc/windows_event_ids.so
 %{python_sitearch}/samba/dcerpc/winreg.so
+%{python_sitearch}/samba/dcerpc/winspool.so
+%{python_sitearch}/samba/dcerpc/witness.so
 %{python_sitearch}/samba/dcerpc/wkssvc.so
 %{python_sitearch}/samba/dcerpc/xattr.so
 
@@ -2083,6 +2081,14 @@ rm -rf %{buildroot}
 %{python_sitearch}/samba/emulate/__init__.py*
 %{python_sitearch}/samba/emulate/traffic.py*
 %{python_sitearch}/samba/emulate/traffic_packets.py*
+
+%dir %{python_sitearch}/samba/gp_parse
+%{python_sitearch}/samba/gp_parse/__init__.py*
+%{python_sitearch}/samba/gp_parse/gp_aas.py*
+%{python_sitearch}/samba/gp_parse/gp_csv.py*
+%{python_sitearch}/samba/gp_parse/gp_inf.py*
+%{python_sitearch}/samba/gp_parse/gp_ini.py*
+%{python_sitearch}/samba/gp_parse/gp_pol.py*
 
 %dir %{python_sitearch}/samba/netcmd
 %{python_sitearch}/samba/netcmd/__init__.py*
@@ -2178,18 +2184,81 @@ rm -rf %{buildroot}
 %{python_sitearch}/samba/tests/auth_log_netlogon_bad_creds.py*
 %{python_sitearch}/samba/tests/auth_log_pass_change.py*
 %{python_sitearch}/samba/tests/auth_log_samlogon.py*
-%dir %{python_sitearch}/samba/tests/blackbox
-%{python_sitearch}/samba/tests/blackbox/__init__.py*
-%{python_sitearch}/samba/tests/blackbox/check_output.py*
-%{python_sitearch}/samba/tests/blackbox/ndrdump.py*
-%{python_sitearch}/samba/tests/blackbox/samba_dnsupdate.py*
-%{python_sitearch}/samba/tests/blackbox/smbcontrol.py*
-%{python_sitearch}/samba/tests/blackbox/traffic_learner.py*
-%{python_sitearch}/samba/tests/blackbox/traffic_replay.py*
-%{python_sitearch}/samba/tests/blackbox/traffic_summary.py*
+%{python_sitearch}/samba/tests/complex_expressions.py*
 %{python_sitearch}/samba/tests/common.py*
 %{python_sitearch}/samba/tests/core.py*
 %{python_sitearch}/samba/tests/credentials.py*
+%{python_sitearch}/samba/tests/dns.py*
+%{python_sitearch}/samba/tests/dns_base.py*
+%{python_sitearch}/samba/tests/dns_forwarder.py*
+%{python_sitearch}/samba/tests/dns_tkey.py*
+%{python_sitearch}/samba/tests/dns_wildcard.py*
+%{python_sitearch}/samba/tests/docs.py*
+%{python_sitearch}/samba/tests/dsdb.py*
+%{python_sitearch}/samba/tests/dsdb_lock.py*
+%{python_sitearch}/samba/tests/dsdb_schema_attributes.py*
+%{python_sitearch}/samba/tests/domain_backup_offline.py*
+%{python_sitearch}/samba/tests/encrypted_secrets.py*
+%{python_sitearch}/samba/tests/gensec.py*
+%{python_sitearch}/samba/tests/get_opt.py*
+%{python_sitearch}/samba/tests/glue.py*
+%{python_sitearch}/samba/tests/graph.py*
+%{python_sitearch}/samba/tests/hostconfig.py*
+%{python_sitearch}/samba/tests/libsmb.py*
+%{python_sitearch}/samba/tests/join.py*
+%{python_sitearch}/samba/tests/lsa_string.py*
+%{python_sitearch}/samba/tests/messaging.py*
+%{python_sitearch}/samba/tests/net_join.py*
+%{python_sitearch}/samba/tests/net_join_no_spnego.py*
+%{python_sitearch}/samba/tests/netcmd.py*
+%{python_sitearch}/samba/tests/netlogonsvc.py*
+%{python_sitearch}/samba/tests/ntacls.py*
+%{python_sitearch}/samba/tests/ntlm_auth.py*
+%{python_sitearch}/samba/tests/ntlm_auth_base.py*
+%{python_sitearch}/samba/tests/ntlm_auth_krb5.py*
+%{python_sitearch}/samba/tests/ntlmdisabled.py*
+%{python_sitearch}/samba/tests/pam_winbind.py*
+%{python_sitearch}/samba/tests/pam_winbind_chauthtok.py*
+%{python_sitearch}/samba/tests/pam_winbind_warn_pwd_expire.py*
+%{python_sitearch}/samba/tests/param.py*
+%{python_sitearch}/samba/tests/password_hash.py*
+%{python_sitearch}/samba/tests/password_hash_fl2003.py*
+%{python_sitearch}/samba/tests/password_hash_fl2008.py*
+%{python_sitearch}/samba/tests/password_hash_gpgme.py*
+%{python_sitearch}/samba/tests/password_hash_ldap.py*
+%{python_sitearch}/samba/tests/policy.py*
+%{python_sitearch}/samba/tests/posixacl.py*
+%{python_sitearch}/samba/tests/prefork_restart.py*
+%{python_sitearch}/samba/tests/process_limits.py*
+%{python_sitearch}/samba/tests/provision.py*
+%{python_sitearch}/samba/tests/py_credentials.py*
+%{python_sitearch}/samba/tests/registry.py*
+%{python_sitearch}/samba/tests/samba3sam.py*
+%{python_sitearch}/samba/tests/samdb.py*
+%{python_sitearch}/samba/tests/smbd_base.py*
+%{python_sitearch}/samba/tests/security.py*
+%{python_sitearch}/samba/tests/source.py*
+%{python_sitearch}/samba/tests/strings.py*
+%{python_sitearch}/samba/tests/subunitrun.py*
+%{python_sitearch}/samba/tests/tdb_util.py*
+%{python_sitearch}/samba/tests/upgrade.py*
+%{python_sitearch}/samba/tests/upgradeprovision.py*
+%{python_sitearch}/samba/tests/upgradeprovisionneeddc.py*
+%{python_sitearch}/samba/tests/xattr.py*
+
+%dir %{python_sitearch}/samba/tests/blackbox
+%{python_sitearch}/samba/tests/blackbox/__init__.py*
+%{python_sitearch}/samba/tests/blackbox/bug13653.py*
+%{python_sitearch}/samba/tests/blackbox/check_output.py*
+%{python_sitearch}/samba/tests/blackbox/netads_json.py*
+%{python_sitearch}/samba/tests/blackbox/ndrdump.py*
+%{python_sitearch}/samba/tests/blackbox/samba_dnsupdate.py*
+%{python_sitearch}/samba/tests/blackbox/smbcontrol.py*
+%{python_sitearch}/samba/tests/blackbox/smbcontrol_process.py*
+%{python_sitearch}/samba/tests/blackbox/traffic_learner.py*
+%{python_sitearch}/samba/tests/blackbox/traffic_replay.py*
+%{python_sitearch}/samba/tests/blackbox/traffic_summary.py*
+
 %dir %{python_sitearch}/samba/tests/dcerpc
 %{python_sitearch}/samba/tests/dcerpc/__init__.py*
 %{python_sitearch}/samba/tests/dcerpc/array.py*
@@ -2204,60 +2273,26 @@ rm -rf %{buildroot}
 %{python_sitearch}/samba/tests/dcerpc/rpcecho.py*
 %{python_sitearch}/samba/tests/dcerpc/sam.py*
 %{python_sitearch}/samba/tests/dcerpc/srvsvc.py*
-%{python_sitearch}/samba/tests/dcerpc/string.py*
+%{python_sitearch}/samba/tests/dcerpc/string_tests.py*
 %{python_sitearch}/samba/tests/dcerpc/testrpc.py*
 %{python_sitearch}/samba/tests/dcerpc/unix.py*
-%{python_sitearch}/samba/tests/dns.py*
-%{python_sitearch}/samba/tests/dns_base.py*
-%{python_sitearch}/samba/tests/dns_forwarder.py*
+
 %dir %{python_sitearch}/samba/tests/dns_forwarder_helpers
 %{python_sitearch}/samba/tests/dns_forwarder_helpers/server.py*
-%{python_sitearch}/samba/tests/dns_tkey.py*
-%{python_sitearch}/samba/tests/dns_wildcard.py*
-%{python_sitearch}/samba/tests/docs.py*
-%{python_sitearch}/samba/tests/dsdb.py*
-%{python_sitearch}/samba/tests/dsdb_lock.py*
-%{python_sitearch}/samba/tests/dsdb_schema_attributes.py*
+%{python_sitearch}/samba/tests/dns_forwarder_helpers/dns_hub.py*
+
 %dir %{python_sitearch}/samba/tests/emulate
 %{python_sitearch}/samba/tests/emulate/__init__.py*
 %{python_sitearch}/samba/tests/emulate/traffic.py*
 %{python_sitearch}/samba/tests/emulate/traffic_packet.py*
-%{python_sitearch}/samba/tests/encrypted_secrets.py*
-%{python_sitearch}/samba/tests/gensec.py*
-%{python_sitearch}/samba/tests/get_opt.py*
-%{python_sitearch}/samba/tests/glue.py*
-%{python_sitearch}/samba/tests/graph.py*
-%{python_sitearch}/samba/tests/hostconfig.py*
-%{python_sitearch}/samba/tests/join.py*
+
 %dir %{python_sitearch}/samba/tests/kcc
 %{python_sitearch}/samba/tests/kcc/__init__.py*
 %{python_sitearch}/samba/tests/kcc/graph.py*
 %{python_sitearch}/samba/tests/kcc/graph_utils.py*
 %{python_sitearch}/samba/tests/kcc/kcc_utils.py*
 %{python_sitearch}/samba/tests/kcc/ldif_import_export.py*
-%{python_sitearch}/samba/tests/libsmb_samba_internal.py*
-%{python_sitearch}/samba/tests/lsa_string.py*
-%{python_sitearch}/samba/tests/messaging.py*
-%{python_sitearch}/samba/tests/net_join.py*
-%{python_sitearch}/samba/tests/net_join_no_spnego.py*
-%{python_sitearch}/samba/tests/netcmd.py*
-%{python_sitearch}/samba/tests/netlogonsvc.py*
-%{python_sitearch}/samba/tests/ntacls.py*
-%{python_sitearch}/samba/tests/ntlmdisabled.py*
-%{python_sitearch}/samba/tests/pam_winbind.py*
-%{python_sitearch}/samba/tests/pam_winbind_warn_pwd_expire.py*
-%{python_sitearch}/samba/tests/param.py*
-%{python_sitearch}/samba/tests/password_hash.py*
-%{python_sitearch}/samba/tests/password_hash_fl2003.py*
-%{python_sitearch}/samba/tests/password_hash_fl2008.py*
-%{python_sitearch}/samba/tests/password_hash_gpgme.py*
-%{python_sitearch}/samba/tests/password_hash_ldap.py*
-%{python_sitearch}/samba/tests/policy.py*
-%{python_sitearch}/samba/tests/posixacl.py*
-%{python_sitearch}/samba/tests/provision.py*
-%{python_sitearch}/samba/tests/py_credentials.py*
-%{python_sitearch}/samba/tests/registry.py*
-%{python_sitearch}/samba/tests/samba3sam.py*
+
 %dir %{python_sitearch}/samba/tests/samba_tool
 %{python_sitearch}/samba/tests/samba_tool/__init__.py*
 %{python_sitearch}/samba/tests/samba_tool/base.py*
@@ -2279,17 +2314,6 @@ rm -rf %{buildroot}
 %{python_sitearch}/samba/tests/samba_tool/user_wdigest.py*
 %{python_sitearch}/samba/tests/samba_tool/visualize.py*
 %{python_sitearch}/samba/tests/samba_tool/visualize_drs.py*
-%{python_sitearch}/samba/tests/samdb.py*
-%{python_sitearch}/samba/tests/security.py*
-%{python_sitearch}/samba/tests/source.py*
-%{python_sitearch}/samba/tests/strings.py*
-%{python_sitearch}/samba/tests/subunitrun.py*
-%{python_sitearch}/samba/tests/tdb_util.py*
-%{python_sitearch}/samba/tests/unicodenames.py*
-%{python_sitearch}/samba/tests/upgrade.py*
-%{python_sitearch}/samba/tests/upgradeprovision.py*
-%{python_sitearch}/samba/tests/upgradeprovisionneeddc.py*
-%{python_sitearch}/samba/tests/xattr.py*
 
 ### TEST
 %files test
@@ -2321,6 +2345,7 @@ rm -rf %{buildroot}
 %else
 %{_libdir}/samba/libdsdb-module-samba4.so
 %endif
+%{_libdir}/samba/libcmocka-samba4.so
 
 ### WINBIND
 %files winbind
@@ -2403,6 +2428,7 @@ rm -rf %{buildroot}
 %{_sbindir}/ctdbd
 %{_sbindir}/ctdbd_wrapper
 %{_bindir}/ctdb
+%{_bindir}/ctdb_local_daemons
 %{_bindir}/ping_pong
 %{_bindir}/ltdbtool
 %{_bindir}/ctdb_diagnostics
@@ -2478,6 +2504,7 @@ rm -rf %{buildroot}
 %{_libexecdir}/ctdb/tests/conf_test
 %{_libexecdir}/ctdb/tests/ctdb_packet_parse
 %{_libexecdir}/ctdb/tests/ctdb_takeover_tests
+%{_libexecdir}/ctdb/tests/ctdb_io_test
 %{_libexecdir}/ctdb/tests/db_hash_test
 %{_libexecdir}/ctdb/tests/dummy_client
 %{_libexecdir}/ctdb/tests/errcode
@@ -2512,6 +2539,7 @@ rm -rf %{buildroot}
 %{_libexecdir}/ctdb/tests/sock_daemon_test
 %{_libexecdir}/ctdb/tests/sock_io_test
 %{_libexecdir}/ctdb/tests/srvid_test
+%{_libexecdir}/ctdb/tests/system_socket_test
 %{_libexecdir}/ctdb/tests/test_mutex_raw
 %{_libexecdir}/ctdb/tests/transaction_loop
 %{_libexecdir}/ctdb/tests/tunnel_cmd
@@ -2523,7 +2551,6 @@ rm -rf %{buildroot}
 
 %dir %{_datadir}/ctdb/tests/complex
 %{_datadir}/ctdb/tests/complex/README
-%{_datadir}/ctdb/tests/complex/00_ctdb_init.sh
 %{_datadir}/ctdb/tests/complex/11_ctdb_delip_removes_ip.sh
 %{_datadir}/ctdb/tests/complex/18_ctdb_reloadips.sh
 %{_datadir}/ctdb/tests/complex/30_nfs_tickle_killtcp.sh
@@ -2556,6 +2583,7 @@ rm -rf %{buildroot}
 %{_datadir}/ctdb/tests/cunit/config_test_005.sh
 %{_datadir}/ctdb/tests/cunit/config_test_006.sh
 %{_datadir}/ctdb/tests/cunit/config_test_007.sh
+%{_datadir}/ctdb/tests/cunit/ctdb_io_test_001.sh
 %{_datadir}/ctdb/tests/cunit/db_hash_test_001.sh
 %{_datadir}/ctdb/tests/cunit/event_protocol_test_001.sh
 %{_datadir}/ctdb/tests/cunit/event_script_test_001.sh
@@ -2579,7 +2607,11 @@ rm -rf %{buildroot}
 %{_datadir}/ctdb/tests/cunit/sock_daemon_test_001.sh
 %{_datadir}/ctdb/tests/cunit/sock_io_test_001.sh
 %{_datadir}/ctdb/tests/cunit/srvid_test_001.sh
-
+%{_datadir}/ctdb/tests/cunit/system_socket_test_001.sh
+%dir %{_datadir}/ctdb/tests/etc-ctdb
+%dir %{_datadir}/ctdb/tests/etc-ctdb/events
+%dir %{_datadir}/ctdb/tests/etc-ctdb/events/legacy
+%{_datadir}/ctdb/tests/etc-ctdb/events/legacy/00.test.script
 %dir %{_datadir}/ctdb/tests/eventd
 %{_datadir}/ctdb/tests/eventd/README
 %dir %{_datadir}/ctdb/tests/eventd/etc-ctdb
@@ -2921,6 +2953,8 @@ rm -rf %{buildroot}
 %{_datadir}/ctdb/tests/onnode/0004.sh
 %{_datadir}/ctdb/tests/onnode/0005.sh
 %{_datadir}/ctdb/tests/onnode/0006.sh
+%{_datadir}/ctdb/tests/onnode/0010.sh
+%{_datadir}/ctdb/tests/onnode/0011.sh
 %{_datadir}/ctdb/tests/onnode/0070.sh
 %{_datadir}/ctdb/tests/onnode/0071.sh
 %{_datadir}/ctdb/tests/onnode/0072.sh
@@ -2957,12 +2991,9 @@ rm -rf %{buildroot}
 
 %dir %{_datadir}/ctdb/tests/simple
 %{_datadir}/ctdb/tests/simple/README
-%{_datadir}/ctdb/tests/simple/00_ctdb_init.sh
 %{_datadir}/ctdb/tests/simple/00_ctdb_onnode.sh
-%{_datadir}/ctdb/tests/simple/01_ctdb_version.sh
-%{_datadir}/ctdb/tests/simple/02_ctdb_listvars.sh
-%{_datadir}/ctdb/tests/simple/03_ctdb_getvar.sh
-%{_datadir}/ctdb/tests/simple/04_ctdb_setvar.sh
+%{_datadir}/ctdb/tests/simple/01_ctdb_reclock_command.sh
+%{_datadir}/ctdb/tests/simple/02_ctdb_tunables.sh
 %{_datadir}/ctdb/tests/simple/05_ctdb_listnodes.sh
 %{_datadir}/ctdb/tests/simple/06_ctdb_getpid.sh
 %{_datadir}/ctdb/tests/simple/07_ctdb_process_exists.sh
@@ -2985,11 +3016,9 @@ rm -rf %{buildroot}
 %{_datadir}/ctdb/tests/simple/26_ctdb_config_check_error_on_unreachable_ctdb.sh
 %{_datadir}/ctdb/tests/simple/27_ctdb_detach.sh
 %{_datadir}/ctdb/tests/simple/28_zero_eventscripts.sh
-%{_datadir}/ctdb/tests/simple/31_ctdb_disable.sh
-%{_datadir}/ctdb/tests/simple/32_ctdb_enable.sh
+%{_datadir}/ctdb/tests/simple/32_ctdb_disable_enable.sh
 %{_datadir}/ctdb/tests/simple/35_ctdb_getreclock.sh
-%{_datadir}/ctdb/tests/simple/41_ctdb_stop.sh
-%{_datadir}/ctdb/tests/simple/42_ctdb_continue.sh
+%{_datadir}/ctdb/tests/simple/42_ctdb_stop_continue.sh
 %{_datadir}/ctdb/tests/simple/43_stop_recmaster_yield.sh
 %{_datadir}/ctdb/tests/simple/51_message_ring.sh
 %{_datadir}/ctdb/tests/simple/52_fetch_ring.sh
@@ -2999,6 +3028,7 @@ rm -rf %{buildroot}
 %{_datadir}/ctdb/tests/simple/56_replicated_transaction_recovery.sh
 %{_datadir}/ctdb/tests/simple/58_ctdb_restoredb.sh
 %{_datadir}/ctdb/tests/simple/60_recoverd_missing_ip.sh
+%{_datadir}/ctdb/tests/simple/69_recovery_resurrect_deleted.sh
 %{_datadir}/ctdb/tests/simple/70_recoverpdbbyseqnum.sh
 %{_datadir}/ctdb/tests/simple/71_ctdb_wipedb.sh
 %{_datadir}/ctdb/tests/simple/72_update_record_persistent.sh
@@ -3011,17 +3041,10 @@ rm -rf %{buildroot}
 %{_datadir}/ctdb/tests/simple/80_ctdb_traverse.sh
 %{_datadir}/ctdb/tests/simple/81_tunnel_ring.sh
 %{_datadir}/ctdb/tests/simple/90_debug_hung_script.sh
-%{_datadir}/ctdb/tests/simple/99_daemons_shutdown.sh
-
-%dir %{_datadir}/ctdb/tests/simple/etc-ctdb
-%dir %{_datadir}/ctdb/tests/simple/etc-ctdb/events
-%dir %{_datadir}/ctdb/tests/simple/etc-ctdb/events/legacy
-%{_datadir}/ctdb/tests/simple/etc-ctdb/events/legacy/00.test.script
 
 %dir %{_datadir}/ctdb/tests/simple/scripts
 %{_datadir}/ctdb/tests/simple/scripts/local.bash
 %{_datadir}/ctdb/tests/simple/scripts/local_daemons.bash
-%{_datadir}/ctdb/tests/simple/scripts/ssh_local_daemons.sh
 
 %dir %{_datadir}/ctdb/tests/takeover
 %{_datadir}/ctdb/tests/takeover/README
@@ -3245,20 +3268,42 @@ rm -rf %{buildroot}
 %endif # with_clustering_support
 
 %changelog
-* Mon Oct 21 2019 Isaac Boukris <iboukris@redhat.com> - 4.9.1.10
-- resolves: #1763650 - Fix spnego downgrade
+* Wed Jan 08 2020 Alexander Bokovoy <abokovoy@redhat.com> - 4.10.4-10
+- resolves: #1786324 - fix security level check for DsRGetForestTrustInformation
 
-* Tue Oct 08 2019 Andreas Schneider <asn@redhat.com> - 4.9.1-9
-- resolves: #1759445 - Fix trusted domain enumeration in windind caused
+* Thu Oct 31 2019 Isaac Boukris <iboukris@redhat.com> - 4.10.4-9
+- resolves: #1764468 - Fix CVE-2019-10218
+
+* Wed Oct 30 2019 Isaac Boukris <iboukris@redhat.com> - 4.10.4-8
+- resolves: #1656541 - Fix join using netbios name
+
+* Mon Oct 14 2019 Isaac Boukris <iboukris@redhat.com> - 4.10.4-7
+- resolves: #1657428 - Fix spnego downgrade
+- resolves: #1663064 - Fix net ads join in hardened environments
+
+* Fri Oct 04 2019 Andreas Schneider <asn@redhat.com> - 4.10.4-6
+- resolves: #1753254 - Fix trusted domain enumeration in windind caused
                        a Active Directory update
 
-* Tue Sep 24 2019 Andreas Schneider <asn@redhat.com> - 4.9.1-8
-- resolves: #1754838 - Fix username/password auth with smbspool
-- resolves: #1754835 - Fix builtin groups creation.
+* Thu Sep 19 2019 Andreas Schneider <asn@redhat.com> - 4.10.4-5
+- resolves: #1751335 - Fix username/passwd auth with smbspool
 
+* Mon Sep 16 2019 Andreas Schneider <asn@redhat.com> - 4.10.4-4
+- resolves: #1740986 - Fix issues creating BUILTIN\Guests
 
-* Fri Sep 06 2019 Guenther Deschner <gdeschner@redhat.com> - 4.9.1-7
-- resolves: #1749300 - Fix 'net ads join createcomputer=<accountou>'
+* Thu Sep 05 2019 Guenther Deschner <gdeschner@redhat.com> - 4.10.4-3
+- resolves: #1746240 - Security fix for CVE-2019-10197
+
+* Wed Sep 04 2019 Guenther Deschner <gdeschner@redhat.com> - 4.10.4-2
+- resolves: #1740000 - Fix 'net ads join createcomputer=<accountou>'
+
+* Wed Aug 14 2019 Andreas Schneider <asn@redhat.com> - 4.10.4-1
+- resolves: #1497809 - Add --resolve-uids for 'smbstatus -L'
+- resolves: #1714947 - Fix idmap_tdb2 scripts
+
+* Wed Aug 14 2019 Andreas Schneider <asn@redhat.com> - 4.10.4-0
+- resolves: #1724991 - Update to version 4.10.4
+- resolves: #1595277 - Update manpage for 'net ads lookup'
 
 * Fri May 24 2019 Andreas Schneider <asn@redhat.com> - 4.9.1-6
 - related: #1703204 - Fix printing with smbspool as CUPS backend
