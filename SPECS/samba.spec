@@ -6,7 +6,7 @@
 # ctdb is enabled by default, you can disable it with: --without clustering
 %bcond_without clustering
 
-%define main_release 7
+%define main_release 13
 
 %define samba_version 4.11.2
 %define talloc_version 2.2.0
@@ -325,8 +325,15 @@ Patch0205:      0205-param-Do-not-use-weak-crypto-for-kerberos-if-disallo.patch
 Patch0206:      0206-param-Do-not-use-weak-crypto-in-ldap-server-if-disal.patch
 Patch0207:      0207-libcli-auth-If-weak-crypto-is-disallowed-reject-md5-.patch
 Patch0208:      0208-s3-librpc-Only-use-RC4-if-our-systems-supports-it.patch
+Patch0209:      0209-s3-rpcserver-fix-security-level-check-for-DsRGetFore.patch
 
 Patch1000:      samba-4.11.3-only_link_libnsl_libsocket_if_needed.patch
+Patch1001:      CVE-2019-14907-4.11.patch
+Patch1002:      krb5_no_des_411.patch
+Patch1003:      samba-4.11.7-fix_smbclient_debug_spam.patch
+Patch1004:      samba-4.11.3-fix_smb1_cli_qpathinfo_2_3.patch
+Patch1005:      samba-4.11.7-fix_segfault_in_smbd_do_qfilepathinfo.patch
+Patch1006:      samba-4.10-fix-netbios-join.patch
 
 Requires(pre): /usr/sbin/groupadd
 Requires(post): systemd
@@ -422,9 +429,6 @@ BuildRequires: libcephfs-devel
 # Add python3-iso8601 to avoid that the
 # version in Samba is being packaged
 BuildRequires: python3-iso8601
-BuildRequires: python3-subunit-test
-# Required by samba-tool to run tests
-BuildRequires: python3-crypto
 
 BuildRequires: bind
 BuildRequires: krb5-server >= %{required_mit_krb5}
@@ -1272,7 +1276,7 @@ popd
 
 %if %{with testsuite}
 %check
-TDB_NO_FSYNC=1 make %{?_smp_mflags} test
+TDB_NO_FSYNC=1 make %{?_smp_mflags} test FAIL_IMMEDIATELY=1
 #endif with testsuite
 %endif
 
@@ -1358,10 +1362,12 @@ fi
 %{?ldconfig}
 
 %preun -n libwbclient
-%{_sbindir}/update-alternatives \
-        --remove \
-        libwbclient.so.%{libwbc_alternatives_version}%{libwbc_alternatives_suffix} \
-        %{_libdir}/samba/wbclient/libwbclient.so.%{libwbc_alternatives_version}
+if [ $1 -eq 0 ]; then
+    %{_sbindir}/update-alternatives \
+            --remove \
+            libwbclient.so.%{libwbc_alternatives_version}%{libwbc_alternatives_suffix} \
+            %{_libdir}/samba/wbclient/libwbclient.so.%{libwbc_alternatives_version}
+fi
 /sbin/ldconfig
 
 %posttrans -n libwbclient-devel
@@ -1377,10 +1383,16 @@ fi
 # When downgrading to a version where alternatives is not used and
 # libwbclient.so is a link and not a file it will be removed. The following
 # check removes the alternatives files manually if that is the case.
-if [ "`readlink %{_libdir}/libwbclient.so`" == "libwbclient.so.%{libwbc_alternatives_version}" ]; then
-    /bin/rm -f /etc/alternatives/libwbclient.so%{libwbc_alternatives_suffix} /var/lib/alternatives/libwbclient.so%{libwbc_alternatives_suffix} 2> /dev/null
-else
-    %{_sbindir}/update-alternatives --remove libwbclient.so%{libwbc_alternatives_suffix} %{_libdir}/samba/wbclient/libwbclient.so
+if [ $1 -eq 0 ]; then
+    if [ "`readlink %{_libdir}/libwbclient.so`" == "libwbclient.so.%{libwbc_alternatives_version}" ]; then
+        /bin/rm -f /etc/alternatives/libwbclient.so%{libwbc_alternatives_suffix} \
+            /var/lib/alternatives/libwbclient.so%{libwbc_alternatives_suffix} 2> /dev/null
+    else
+        %{_sbindir}/update-alternatives \
+            --remove \
+            libwbclient.so%{libwbc_alternatives_suffix} \
+            %{_libdir}/samba/wbclient/libwbclient.so
+    fi
 fi
 
 #endif with_libwbclient
@@ -3713,6 +3725,28 @@ fi
 %endif
 
 %changelog
+* Thu Feb 13 2020 Isaac Boukris <iboukris@redhat.com> - 4.11.2-13
+- resolves: #1802182 - Fix join using netbios name
+
+* Wed Jan 29 2020 Andreas Schneider <asn@redhat.com> - 4.11.2-12
+- related: #1781232 - Improve debug output of smbclient
+- resolves: #1794461 - Do not return bogus inode numbers in
+                       cli_qpathinfo2()/cli_qpathinfo3() for SMB1
+- resolves: #1794442 - Fix segfault in smbd_do_qfilepathinfo()
+
+* Thu Jan 23 2020 Isaac Boukris <iboukris@redhat.com> - 4.11.2-11
+- resolves: #1778130 - Remove usage of DES encryption types in krb5
+
+* Fri Jan 17 2020 Alexander Bokovoy <abokovoy@redhat.com> - 4.11.2-10
+- resolves: #1790353 - Fix access check in DsRGetForestTrustInformation
+- resolves: #1791209 - Fix CVE-2019-14907
+
+* Fri Jan 10 2020 Andreas Schneider <asn@redhat.com> - 4.11.2-9
+- resolves: #1785134 - Fix libwbclient manual alternative settings
+
+* Fri Jan 10 2020 Andreas Schneider <asn@redhat.com> - 4.11.2-8
+- resolves: #1781232 - Fix smbclient debug message
+
 * Thu Dec 12 2019 Andreas Schneider <asn@redhat.com> - 4.11.2-7
 - related: #1637861 - Fix trust creation if weak crypto is disallowed
 
