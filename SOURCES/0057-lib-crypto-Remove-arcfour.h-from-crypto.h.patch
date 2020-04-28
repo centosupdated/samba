@@ -1,0 +1,29 @@
+From d40afca3d8b1881ecebc171fede2aa36aa0240d0 Mon Sep 17 00:00:00 2001
+From: Andreas Schneider <asn@samba.org>
+Date: Tue, 26 Feb 2019 18:18:36 +0100
+Subject: [PATCH 057/187] lib:crypto: Remove arcfour.h from crypto.h
+
+BUG: https://bugzilla.samba.org/show_bug.cgi?id=14031
+
+Signed-off-by: Andreas Schneider <asn@samba.org>
+Reviewed-by: Andrew Bartlett <abartlet@samba.org>
+(cherry picked from commit 14c4a075875860e709a9e2e52aad83aa4c58a5ad)
+---
+ lib/crypto/crypto.h | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/lib/crypto/crypto.h b/lib/crypto/crypto.h
+index 12aebaecefd..d7409f9a46d 100644
+--- a/lib/crypto/crypto.h
++++ b/lib/crypto/crypto.h
+@@ -21,7 +21,6 @@
+ #define _SAMBA_CRYPTO_H_
+ 
+ #include "../lib/crypto/md4.h"
+-#include "../lib/crypto/arcfour.h"
+ #include "../lib/crypto/aes.h"
+ #include "../lib/crypto/aes_cmac_128.h"
+ #include "../lib/crypto/aes_ccm_128.h"
+-- 
+2.23.0
+

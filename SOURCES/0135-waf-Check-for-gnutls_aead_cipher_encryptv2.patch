@@ -1,0 +1,29 @@
+From e4823cc53490b21661eac22a0cf9799af6d1fd91 Mon Sep 17 00:00:00 2001
+From: Andreas Schneider <asn@samba.org>
+Date: Fri, 23 Aug 2019 08:40:00 +0200
+Subject: [PATCH 135/187] waf: Check for gnutls_aead_cipher_encryptv2()
+
+Signed-off-by: Andreas Schneider <asn@samba.org>
+Reviewed-by: Simo Sorce <idra@samba.org>
+(cherry picked from commit fa255a36df87e41717d9630ea96ac9439e186062)
+---
+ wscript_configure_system_gnutls | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/wscript_configure_system_gnutls b/wscript_configure_system_gnutls
+index f71fd4fb97f..f6d9ac3c65e 100644
+--- a/wscript_configure_system_gnutls
++++ b/wscript_configure_system_gnutls
+@@ -15,6 +15,9 @@ conf.SET_TARGET_TYPE('gnutls', 'SYSLIB')
+ # Check for gnutls_pkcs7_get_embedded_data_oid (>= 3.5.5) required by libmscat
+ conf.CHECK_FUNCS_IN('gnutls_pkcs7_get_embedded_data_oid', 'gnutls')
+ 
++# Check for gnutls_aead_cipher_encryptv2 (>= 3.6.10)
++conf.CHECK_FUNCS_IN('gnutls_aead_cipher_encryptv2', 'gnutls')
++
+ if conf.CHECK_VALUEOF('GNUTLS_CIPHER_AES_128_CFB8', headers='gnutls/gnutls.h'):
+     conf.DEFINE('HAVE_GNUTLS_AES_CFB8', 1)
+ else:
+-- 
+2.23.0
+
