@@ -6,7 +6,7 @@
 # ctdb is enabled by default, you can disable it with: --without clustering
 %bcond_without clustering
 
-%define main_release 10
+%define main_release 11
 
 %define samba_version 4.10.4
 %define talloc_version 2.1.16
@@ -138,6 +138,9 @@ Patch7:         samba-4.10-fix_net_ads_join_hardened_env.patch
 Patch8:         samba-4.10-fix-netbios-join.patch
 Patch9:         CVE-2019-10218-4.11.patch
 Patch10:        samba-4.9-s3-rpcserver-fix-security-level-check-for-DsRGetFore.patch
+Patch11:        samba-4.10-winbind_krb5_enterprise_princ.patch
+Patch12:        samba-4.10-fix_smblcient_mkdir_debug_message.patch
+Patch13:        samba-4.10-fix_client_log_spam_for_messaging.patch
 
 Requires(pre): /usr/sbin/groupadd
 Requires(post): systemd
@@ -3268,6 +3271,11 @@ rm -rf %{buildroot}
 %endif # with_clustering_support
 
 %changelog
+* Mon Feb 03 2020 Andreas Schneider <asn@redhat.com> - 4.10.4-11
+- resolves: #1797560 - Fix Kerberos authentication with trusted domains
+- resolves: #1797561 - Fix smbclient mkdir log spam
+- resolves: #1797562 - Fix client tools log spam about messaging
+
 * Wed Jan 08 2020 Alexander Bokovoy <abokovoy@redhat.com> - 4.10.4-10
 - resolves: #1786324 - fix security level check for DsRGetForestTrustInformation
 
