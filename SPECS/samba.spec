@@ -6,9 +6,9 @@
 # ctdb is enabled by default, you can disable it with: --without clustering
 %bcond_without clustering
 
-%define main_release 6
+%define main_release 2
 
-%define samba_version 4.10.4
+%define samba_version 4.10.13
 %define talloc_version 2.1.16
 %define tdb_version 1.3.18
 %define tevent_version 0.9.39
@@ -127,12 +127,12 @@ Source14: samba.pamd
 Source200: README.dc
 Source201: README.downgrade
 
-Patch0:         samba-4.10-fix_smbspool.patch
-Patch1:         samba-4.10.6-fix_idmap_tdb2.patch
-Patch2:         samba-4.10-net_ads_join_createcomputer.patch
-Patch3:         CVE-2019-10197-v4-10-metze03.patches.txt
-Patch4:         samba-4.10-fix_smbspool_username_password.patch
-Patch5:         samba-4.10-fix_winbind_trustdom_enum.patch
+# Set the libldb requirement back to 1.5.4, we don't need a newer version as
+# we only build Samba FS.
+Patch0:    libldb-require-version-1.5.4.patch
+Patch1:    samba-4.9-s3-rpcserver-fix-security-level-check-for-DsRGetFore.patch
+Patch2:    samba-4.10-fix_smblcient_mkdir_debug_message.patch
+Patch3:    net-ads-keytab-create-upn.patch
 
 Requires(pre): /usr/sbin/groupadd
 Requires(post): systemd
@@ -1143,10 +1143,12 @@ fi
 /sbin/ldconfig
 
 %preun -n libwbclient
-%{_sbindir}/update-alternatives \
-        --remove \
-        libwbclient.so.%{libwbc_alternatives_version}%{libwbc_alternatives_suffix} \
-        %{_libdir}/samba/wbclient/libwbclient.so.%{libwbc_alternatives_version}
+if [ $1 -eq 0 ]; then
+    %{_sbindir}/update-alternatives \
+            --remove \
+            libwbclient.so.%{libwbc_alternatives_version}%{libwbc_alternatives_suffix} \
+            %{_libdir}/samba/wbclient/libwbclient.so.%{libwbc_alternatives_version}
+fi
 /sbin/ldconfig
 
 %posttrans -n libwbclient-devel
@@ -1162,10 +1164,12 @@ fi
 # When downgrading to a version where alternatives is not used and
 # libwbclient.so is a link and not a file it will be removed. The following
 # check removes the alternatives files manually if that is the case.
-if [ "`readlink %{_libdir}/libwbclient.so`" == "libwbclient.so.%{libwbc_alternatives_version}" ]; then
-    /bin/rm -f /etc/alternatives/libwbclient.so%{libwbc_alternatives_suffix} /var/lib/alternatives/libwbclient.so%{libwbc_alternatives_suffix} 2> /dev/null
-else
-    %{_sbindir}/update-alternatives --remove libwbclient.so%{libwbc_alternatives_suffix} %{_libdir}/samba/wbclient/libwbclient.so
+if [ $1 -eq 0 ]; then
+    if [ "`readlink %{_libdir}/libwbclient.so`" == "libwbclient.so.%{libwbc_alternatives_version}" ]; then
+        /bin/rm -f /etc/alternatives/libwbclient.so%{libwbc_alternatives_suffix} /var/lib/alternatives/libwbclient.so%{libwbc_alternatives_suffix} 2> /dev/null
+    else
+        %{_sbindir}/update-alternatives --remove libwbclient.so%{libwbc_alternatives_suffix} %{_libdir}/samba/wbclient/libwbclient.so
+    fi
 fi
 
 %endif # with_libwbclient
@@ -2199,6 +2203,7 @@ rm -rf %{buildroot}
 %{python_sitearch}/samba/tests/glue.py*
 %{python_sitearch}/samba/tests/graph.py*
 %{python_sitearch}/samba/tests/hostconfig.py*
+%{python_sitearch}/samba/tests/ldap_referrals.py*
 %{python_sitearch}/samba/tests/libsmb.py*
 %{python_sitearch}/samba/tests/join.py*
 %{python_sitearch}/samba/tests/lsa_string.py*
@@ -2228,9 +2233,11 @@ rm -rf %{buildroot}
 %{python_sitearch}/samba/tests/provision.py*
 %{python_sitearch}/samba/tests/py_credentials.py*
 %{python_sitearch}/samba/tests/registry.py*
+%{python_sitearch}/samba/tests/samba_upgradedns_lmdb*
 %{python_sitearch}/samba/tests/samba3sam.py*
 %{python_sitearch}/samba/tests/samdb.py*
 %{python_sitearch}/samba/tests/smbd_base.py*
+%{python_sitearch}/samba/tests/smbd_fuzztest.py*
 %{python_sitearch}/samba/tests/security.py*
 %{python_sitearch}/samba/tests/source.py*
 %{python_sitearch}/samba/tests/strings.py*
@@ -2253,6 +2260,7 @@ rm -rf %{buildroot}
 %{python_sitearch}/samba/tests/blackbox/traffic_learner.py*
 %{python_sitearch}/samba/tests/blackbox/traffic_replay.py*
 %{python_sitearch}/samba/tests/blackbox/traffic_summary.py*
+%{python_sitearch}/samba/tests/blackbox/undoguididx.py*
 
 %dir %{python_sitearch}/samba/tests/dcerpc
 %{python_sitearch}/samba/tests/dcerpc/__init__.py*
@@ -2535,7 +2543,6 @@ rm -rf %{buildroot}
 %{_libexecdir}/ctdb/tests/sock_io_test
 %{_libexecdir}/ctdb/tests/srvid_test
 %{_libexecdir}/ctdb/tests/system_socket_test
-%{_libexecdir}/ctdb/tests/test_mutex_raw
 %{_libexecdir}/ctdb/tests/transaction_loop
 %{_libexecdir}/ctdb/tests/tunnel_cmd
 %{_libexecdir}/ctdb/tests/tunnel_test
@@ -3263,11 +3270,38 @@ rm -rf %{buildroot}
 %endif # with_clustering_support
 
 %changelog
-* Fri Oct 04 2019 Andreas Schneider <asn@redhat.com> - 4.10.5-6
+* Thu Apr 16 2020 Isaac Boukris <iboukris@redhat.com> - 4.10.13-2
+- resolves: #1810511 - Fix net-ads-keytab-create to include UPN
+
+* Mon Feb 03 2020 Andreas Schneider <asn@redhat.com> - 4.10.13-1
+- resolves: #1785121 - Rebase to vesion 4.10.13
+- resolves: #1791208 - Fix CVE-2019-14907
+- resolves: #1737888 - Fix manual libwbclient alternative settings
+- resolves: #1634057 - Return correct stat for SMB1 with POSIX extensions
+
+* Mon Feb 03 2020 Andreas Schneider <asn@redhat.com> - 4.10.4-11
+- resolves: #1791823 - Fix Kerberos authentication with trusted domains
+- resolves: #1781231 - Fix smbclient mkdir log spam
+- resolves: #1776333 - Fix client tools log spam about messaging
+
+* Wed Jan 08 2020 Alexander Bokovoy <abokovoy@redhat.com> - 4.10.4-10
+- resolves: #1786324 - fix security level check for DsRGetForestTrustInformation
+
+* Thu Oct 31 2019 Isaac Boukris <iboukris@redhat.com> - 4.10.4-9
+- resolves: #1764468 - Fix CVE-2019-10218
+
+* Wed Oct 30 2019 Isaac Boukris <iboukris@redhat.com> - 4.10.4-8
+- resolves: #1656541 - Fix join using netbios name
+
+* Mon Oct 14 2019 Isaac Boukris <iboukris@redhat.com> - 4.10.4-7
+- resolves: #1657428 - Fix spnego downgrade
+- resolves: #1663064 - Fix net ads join in hardened environments
+
+* Fri Oct 04 2019 Andreas Schneider <asn@redhat.com> - 4.10.4-6
 - resolves: #1753254 - Fix trusted domain enumeration in windind caused
                        a Active Directory update
 
-* Thu Sep 19 2019 Andreas Schneider <asn@redhat.com> - 4.10.5-5
+* Thu Sep 19 2019 Andreas Schneider <asn@redhat.com> - 4.10.4-5
 - resolves: #1751335 - Fix username/passwd auth with smbspool
 
 * Mon Sep 16 2019 Andreas Schneider <asn@redhat.com> - 4.10.4-4
