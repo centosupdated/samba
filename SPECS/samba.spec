@@ -6,7 +6,7 @@
 # ctdb is enabled by default, you can disable it with: --without clustering
 %bcond_without clustering
 
-%define main_release 13
+%define main_release 14
 
 %define samba_version 4.11.2
 %define talloc_version 2.2.0
@@ -73,7 +73,7 @@
 %global with_dc 1
 %endif
 
-%global required_mit_krb5 1.15.1
+%global required_mit_krb5 1.18
 
 %global with_clustering_support 0
 
@@ -326,6 +326,7 @@ Patch0206:      0206-param-Do-not-use-weak-crypto-in-ldap-server-if-disal.patch
 Patch0207:      0207-libcli-auth-If-weak-crypto-is-disallowed-reject-md5-.patch
 Patch0208:      0208-s3-librpc-Only-use-RC4-if-our-systems-supports-it.patch
 Patch0209:      0209-s3-rpcserver-fix-security-level-check-for-DsRGetFore.patch
+Patch0210:      0210-support-krb5-1.18.patch
 
 Patch1000:      samba-4.11.3-only_link_libnsl_libsocket_if_needed.patch
 Patch1001:      CVE-2019-14907-4.11.patch
@@ -3725,6 +3726,10 @@ fi
 %endif
 
 %changelog
+* Fri May 29 2020 Alexander Bokovoy <abokovoy@redhat.com> - 4.11.2-14
+- Rebuild with krb5 1.18
+- Resolves: #1817578 - support krb5 1.18
+
 * Thu Feb 13 2020 Isaac Boukris <iboukris@redhat.com> - 4.11.2-13
 - resolves: #1802182 - Fix join using netbios name
 
