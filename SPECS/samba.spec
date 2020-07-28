@@ -8,7 +8,7 @@
 
 %define samba_requires_eq()  %(LC_ALL="C" echo '%*' | xargs -r rpm -q --qf 'Requires: %%{name} = %%{epoch}:%%{version}\\n' | sed -e 's/ (none):/ /' -e 's/ 0:/ /' | grep -v "is not")
 
-%define main_release 5
+%define main_release 11
 
 %define samba_version 4.12.3
 %define talloc_version 2.3.1
@@ -135,6 +135,10 @@ Source201:      README.downgrade
 
 Patch0:         samba-4.12-gnutls-priority-list.patch
 Patch1:         dnshostname_all.patch
+Patch2:         samba-4.12-fix_pam_winbind_manpage.patch
+Patch3:	        ldapsslads-v4-12.patch
+Patch4:         samba-4.12-fix_winbind_lookuprids.patch
+Patch5:         samba-4.12-user-gencache.patch
 
 Requires(pre): /usr/sbin/groupadd
 Requires(post): systemd
@@ -1339,6 +1343,10 @@ fi
 %{_libdir}/samba/vfs/worm.so
 %{_libdir}/samba/vfs/xattr_tdb.so
 
+%dir %{_datadir}/samba
+%dir %{_datadir}/samba/mdssvc
+%{_datadir}/samba/mdssvc/elasticsearch_mappings.json
+
 %{_unitdir}/nmb.service
 %{_unitdir}/smb.service
 %attr(1777,root,root) %dir /var/spool/samba
@@ -1446,9 +1454,6 @@ fi
 %{_mandir}/man8/cifsdd.8.*
 %{_mandir}/man8/samba-regedit.8*
 %{_mandir}/man8/smbspool.8*
-%dir %{_datadir}/samba
-%dir %{_datadir}/samba/mdssvc
-%{_datadir}/samba/mdssvc/elasticsearch_mappings.json
 
 ### CLIENT-LIBS
 %files client-libs
@@ -3576,6 +3581,26 @@ fi
 %endif
 
 %changelog
+* Wed Jul 22 2020 Andreas Schneider <asn@redhat.com> - 4.12.3-11
+- resolves: #1859277 - Allow a user to use gencache
+
+* Wed Jul 15 2020 Isaac Boukris <iboukris@redhat.com> - 4.12.3-10
+- related: #1856315 - Fix net-ads-join with LDAP over TLS
+
+* Tue Jul 14 2020 Andreas Schneider <asn@redhat.com> - 4.12.3-9
+- related: #1817557 - Move DECRPC mdssvc data files to correct package
+- resolves: #1856676 - Fix lookuprids in winbind
+
+* Mon Jul 13 2020 Isaac Boukris <iboukris@redhat.com> - 4.12.3-8
+- resolves: #1856315 - Fix net-ads-join with LDAP over TLS
+
+* Fri Jul 10 2020 Andreas Schneider <asn@redhat.com> - 4.12.3-7
+- resolves: #1855711 - Fix 'require_membership_of' documentation in
+                       pam_winbind manpage
+
+* Thu Jul 09 2020 Andreas Schneider <asn@redhat.com> - 4.12.3-6
+- related: #1842844 - Fix TLS connections with GnuTLS
+
 * Wed Jul 01 2020 Andreas Schneider <asn@redhat.com> - 4.12.3-5
 - resolves: #1823612 - Fix segfault in 'net ads dns gethostbyname'
 - resolves: #1792553 - Fix 'net ads join createcomputer=OU'
