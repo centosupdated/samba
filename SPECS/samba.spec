@@ -8,7 +8,7 @@
 
 %define samba_requires_eq()  %(LC_ALL="C" echo '%*' | xargs -r rpm -q --qf 'Requires: %%{name} = %%{epoch}:%%{version}\\n' | sed -e 's/ (none):/ /' -e 's/ 0:/ /' | grep -v "is not")
 
-%define main_release 11
+%define main_release 12
 
 %define samba_version 4.12.3
 %define talloc_version 2.3.1
@@ -139,6 +139,7 @@ Patch2:         samba-4.12-fix_pam_winbind_manpage.patch
 Patch3:	        ldapsslads-v4-12.patch
 Patch4:         samba-4.12-fix_winbind_lookuprids.patch
 Patch5:         samba-4.12-user-gencache.patch
+Patch6:         samba-4.12-vfs_ChDir.patch
 
 Requires(pre): /usr/sbin/groupadd
 Requires(post): systemd
@@ -3581,6 +3582,9 @@ fi
 %endif
 
 %changelog
+* Wed Aug 12 2020 Alexander Bokovoy <abokovoy@redhat.com> - 4.12.3-12
+- resolves: #1868558 - cannot create a directory in home over SMB2, mkdirat returns EBADF
+
 * Wed Jul 22 2020 Andreas Schneider <asn@redhat.com> - 4.12.3-11
 - resolves: #1859277 - Allow a user to use gencache
 
