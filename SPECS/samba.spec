@@ -8,7 +8,7 @@
 
 %define main_release 1
 
-%define samba_version 4.11.12
+%define samba_version 4.11.13
 # This should be rc1 or nil
 %define pre_release %nil
 
@@ -257,7 +257,7 @@ BuildRequires: python3-tevent >= %{libtevent_version}
 %endif
 
 %if ! %with_internal_ldb
-%global libldb_version 2.0.11
+%global libldb_version 2.0.12
 
 BuildRequires: libldb-devel >= %{libldb_version}
 BuildRequires: python3-ldb-devel >= %{libldb_version}
@@ -3757,6 +3757,9 @@ rm -rf %{buildroot}
 %endif
 
 %changelog
+* Fri Sep 25 2020 - Anoop C S <anoopcs@samba.org> - 4.11.13-1
+- v4.11.13 GA
+
 * Tue Aug 25 2020 - Anoop C S <anoopcs@samba.org> - 4.11.12-1
 - v4.11.12 GA
 
