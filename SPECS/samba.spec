@@ -8,7 +8,7 @@
 
 %define main_release 1
 
-%define samba_version 4.12.6
+%define samba_version 4.12.7
 %define talloc_version 2.3.1
 %define tdb_version 1.4.3
 %define tevent_version 0.10.2
@@ -261,28 +261,28 @@ BuildRequires: perl(FindBin)
 BuildRequires: perl(Parse::Yapp)
 
 %if ! %with_internal_talloc
-%global libtalloc_version 2.2.0
+%global libtalloc_version 2.3.1
 
 BuildRequires: libtalloc-devel >= %{libtalloc_version}
 BuildRequires: python3-talloc-devel >= %{libtalloc_version}
 %endif
 
 %if ! %with_internal_tevent
-%global libtevent_version 0.10.0
+%global libtevent_version 0.10.2
 
 BuildRequires: libtevent-devel >= %{libtevent_version}
 BuildRequires: python3-tevent >= %{libtevent_version}
 %endif
 
 %if ! %with_internal_ldb
-%global libldb_version 2.0.8
+%global libldb_version 2.1.4
 
 BuildRequires: libldb-devel >= %{libldb_version}
 BuildRequires: python3-ldb-devel >= %{libldb_version}
 %endif
 
 %if ! %with_internal_tdb
-%global libtdb_version 1.4.2
+%global libtdb_version 1.4.3
 
 BuildRequires: libtdb-devel >= %{libtdb_version}
 BuildRequires: python3-tdb >= %{libtdb_version}
@@ -3809,6 +3809,9 @@ rm -rf %{buildroot}
 %endif
 
 %changelog
+* Fri Sep 25 2020 - Anoop C S <anoopcs@samba.org> - 4.12.7-1
+- v4.12.7 GA
+
 * Thu Aug 13 2020 - Anoop C S <anoopcs@samba.org> - 4.12.6-1
 - v4.12.6 GA
 
