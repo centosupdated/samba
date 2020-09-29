@@ -6,9 +6,9 @@
 # ctdb is enabled by default, you can disable it with: --without clustering
 %bcond_without clustering
 
-%define main_release 11
+%define main_release 5
 
-%define samba_version 4.10.4
+%define samba_version 4.10.16
 %define talloc_version 2.1.16
 %define tdb_version 1.3.18
 %define tevent_version 0.9.39
@@ -127,20 +127,15 @@ Source14: samba.pamd
 Source200: README.dc
 Source201: README.downgrade
 
-Patch0:         samba-4.10-fix_smbspool.patch
-Patch1:         samba-4.10.6-fix_idmap_tdb2.patch
-Patch2:         samba-4.10-net_ads_join_createcomputer.patch
-Patch3:         CVE-2019-10197-v4-10-metze03.patches.txt
-Patch4:         samba-4.10-fix_smbspool_username_password.patch
-Patch5:         samba-4.10-fix_winbind_trustdom_enum.patch
-Patch6:         samba-4.10-fix-spnego-downgrade.patch
-Patch7:         samba-4.10-fix_net_ads_join_hardened_env.patch
-Patch8:         samba-4.10-fix-netbios-join.patch
-Patch9:         CVE-2019-10218-4.11.patch
-Patch10:        samba-4.9-s3-rpcserver-fix-security-level-check-for-DsRGetFore.patch
-Patch11:        samba-4.10-winbind_krb5_enterprise_princ.patch
-Patch12:        samba-4.10-fix_smblcient_mkdir_debug_message.patch
-Patch13:        samba-4.10-fix_client_log_spam_for_messaging.patch
+# Backport bug fixes to https://gitlab.com/samba-redhat/samba/-/tree/v4-10-redhat
+# This will give us CI and makes it easy to generate patchsets.
+#
+# Generate the patchset using: git fpstd -N > samba-4.10-redhat.patch
+Patch0:    samba-4.10-redhat.patch
+
+# Set the libldb requirement back to 1.5.4, we don't need a newer version as
+# we only build Samba FS.
+Patch1000:    libldb-require-version-1.5.4.patch
 
 Requires(pre): /usr/sbin/groupadd
 Requires(post): systemd
@@ -298,6 +293,9 @@ Requires: %{name}-client-libs = %{samba_depver}
 %if %with_libsmbclient
 Requires: libsmbclient = %{samba_depver}
 %endif
+%if %with_libwbclient
+Requires: libwbclient = %{samba_depver}
+%endif
 
 Provides: samba4-client = %{samba_depver}
 Obsoletes: samba4-client < %{samba_depver}
@@ -315,6 +313,7 @@ of SMB/CIFS shares and printing to SMB/CIFS printers.
 Summary: Samba client libraries
 Requires(pre): %{name}-common = %{samba_depver}
 Requires: %{name}-common = %{samba_depver}
+Requires: samba-common-libs = %{samba_depver}
 %if %with_libwbclient
 Requires: libwbclient = %{samba_depver}
 %endif
@@ -468,6 +467,7 @@ Samba VFS module for GlusterFS integration.
 Summary: Samba CUPS backend for printing with Kerberos
 Requires(pre): %{name}-client
 Requires: %{name}-client
+Requires: %{name}-client-libs
 
 Requires(post): %{_sbindir}/update-alternatives
 Requires(postun): %{_sbindir}/update-alternatives
@@ -498,7 +498,11 @@ against the SMB, RPC and other protocols provided by the Samba suite.
 Summary: The SMB client library
 Requires(pre): %{name}-common = %{samba_depver}
 Requires: %{name}-common = %{samba_depver}
+Requires: %{name}-common-libs = %{samba_depver}
 Requires: %{name}-client-libs = %{samba_depver}
+%if %with_libwbclient
+Requires: libwbclient = %{samba_depver}
+%endif
 
 %description -n libsmbclient
 The libsmbclient contains the SMB client library from the Samba suite.
@@ -541,6 +545,12 @@ Summary: Samba Python libraries
 Requires: %{name} = %{samba_depver}
 Requires: %{name}-client-libs = %{samba_depver}
 Requires: %{name}-libs = %{samba_depver}
+%if %with_libwbclient
+Requires: libwbclient = %{samba_depver}
+%endif
+%if %with_libsmbclient
+Requires: libsmbclient = %{samba_depver}
+%endif
 Requires: python-tevent
 Requires: python-tdb
 Requires: pyldb
@@ -620,6 +630,9 @@ packages of Samba.
 Summary: Libraries need by the testing tools for Samba servers and clients
 Requires: %{name}-client-libs = %{samba_depver}
 Requires: %{name}-libs = %{samba_depver}
+%if %with_libwbclient
+Requires: libwbclient = %{samba_depver}
+%endif
 
 Provides: %{name}-test-devel = %{samba_depver}
 Obsoletes: %{name}-test-devel < %{samba_depver}
@@ -637,6 +650,9 @@ Requires: %{name}-common-tools = %{samba_depver}
 Requires: %{name}-client-libs = %{samba_depver}
 Requires: %{name}-libs = %{samba_depver}
 Requires: %{name}-winbind-modules = %{samba_depver}
+%if %with_libwbclient
+Requires: libwbclient = %{samba_depver}
+%endif
 
 Provides: samba4-winbind = %{samba_depver}
 Obsoletes: samba4-winbind < %{samba_depver}
@@ -670,6 +686,7 @@ tool.
 Summary: Samba winbind krb5 locator
 %if %with_libwbclient
 Requires: libwbclient = %{samba_depver}
+Requires: %{name}-client-libs = %{samba_depver}
 Requires: %{name}-winbind = %{samba_depver}
 %else
 Requires: %{name}-libs = %{samba_depver}
@@ -1011,6 +1028,7 @@ for i in \
     %{python_sitearch}/samba/samdb.py* \
     %{python_sitearch}/samba/schema.py* \
     %{python_sitearch}/samba/tests/krb5_credentials.py* \
+    %{python_sitearch}/samba/tests/ldap_raw.py* \
     %{python_sitearch}/samba/tests/password_quality.py* \
     %{python_sitearch}/samba/gp_sec_ext.py* \
     %{python_sitearch}/samba/mdb_util.py* \
@@ -1151,10 +1169,12 @@ fi
 /sbin/ldconfig
 
 %preun -n libwbclient
-%{_sbindir}/update-alternatives \
-        --remove \
-        libwbclient.so.%{libwbc_alternatives_version}%{libwbc_alternatives_suffix} \
-        %{_libdir}/samba/wbclient/libwbclient.so.%{libwbc_alternatives_version}
+if [ $1 -eq 0 ]; then
+    %{_sbindir}/update-alternatives \
+            --remove \
+            libwbclient.so.%{libwbc_alternatives_version}%{libwbc_alternatives_suffix} \
+            %{_libdir}/samba/wbclient/libwbclient.so.%{libwbc_alternatives_version}
+fi
 /sbin/ldconfig
 
 %posttrans -n libwbclient-devel
@@ -1170,10 +1190,12 @@ fi
 # When downgrading to a version where alternatives is not used and
 # libwbclient.so is a link and not a file it will be removed. The following
 # check removes the alternatives files manually if that is the case.
-if [ "`readlink %{_libdir}/libwbclient.so`" == "libwbclient.so.%{libwbc_alternatives_version}" ]; then
-    /bin/rm -f /etc/alternatives/libwbclient.so%{libwbc_alternatives_suffix} /var/lib/alternatives/libwbclient.so%{libwbc_alternatives_suffix} 2> /dev/null
-else
-    %{_sbindir}/update-alternatives --remove libwbclient.so%{libwbc_alternatives_suffix} %{_libdir}/samba/wbclient/libwbclient.so
+if [ $1 -eq 0 ]; then
+    if [ "`readlink %{_libdir}/libwbclient.so`" == "libwbclient.so.%{libwbc_alternatives_version}" ]; then
+        /bin/rm -f /etc/alternatives/libwbclient.so%{libwbc_alternatives_suffix} /var/lib/alternatives/libwbclient.so%{libwbc_alternatives_suffix} 2> /dev/null
+    else
+        %{_sbindir}/update-alternatives --remove libwbclient.so%{libwbc_alternatives_suffix} %{_libdir}/samba/wbclient/libwbclient.so
+    fi
 fi
 
 %endif # with_libwbclient
@@ -1474,7 +1496,6 @@ rm -rf %{buildroot}
 %{_libdir}/samba/libcli-spoolss-samba4.so
 %{_libdir}/samba/libcliauth-samba4.so
 %{_libdir}/samba/libclidns-samba4.so
-%{_libdir}/samba/libcmdline-contexts-samba4.so
 %{_libdir}/samba/libcmdline-credentials-samba4.so
 %{_libdir}/samba/libcommon-auth-samba4.so
 %{_libdir}/samba/libctdb-event-client-samba4.so
@@ -1598,6 +1619,7 @@ rm -rf %{buildroot}
 %files common-libs
 %defattr(-,root,root)
 # common libraries
+%{_libdir}/samba/libcluster-samba4.so
 %{_libdir}/samba/libcmdline-contexts-samba4.so
 %{_libdir}/samba/libpopt-samba3-cmdline-samba4.so
 %{_libdir}/samba/libpopt-samba3-samba4.so
@@ -1911,7 +1933,6 @@ rm -rf %{buildroot}
 %{_libdir}/samba/libLIBWBCLIENT-OLD-samba4.so
 %{_libdir}/samba/libauth4-samba4.so
 %{_libdir}/samba/libauth-unix-token-samba4.so
-%{_libdir}/samba/libcluster-samba4.so
 %{_libdir}/samba/libdcerpc-samba4.so
 %{_libdir}/samba/libnon-posix-acls-samba4.so
 %{_libdir}/samba/libsamba-net-samba4.so
@@ -2207,6 +2228,7 @@ rm -rf %{buildroot}
 %{python_sitearch}/samba/tests/glue.py*
 %{python_sitearch}/samba/tests/graph.py*
 %{python_sitearch}/samba/tests/hostconfig.py*
+%{python_sitearch}/samba/tests/ldap_referrals.py*
 %{python_sitearch}/samba/tests/libsmb.py*
 %{python_sitearch}/samba/tests/join.py*
 %{python_sitearch}/samba/tests/lsa_string.py*
@@ -2236,9 +2258,11 @@ rm -rf %{buildroot}
 %{python_sitearch}/samba/tests/provision.py*
 %{python_sitearch}/samba/tests/py_credentials.py*
 %{python_sitearch}/samba/tests/registry.py*
+%{python_sitearch}/samba/tests/samba_upgradedns_lmdb*
 %{python_sitearch}/samba/tests/samba3sam.py*
 %{python_sitearch}/samba/tests/samdb.py*
 %{python_sitearch}/samba/tests/smbd_base.py*
+%{python_sitearch}/samba/tests/smbd_fuzztest.py*
 %{python_sitearch}/samba/tests/security.py*
 %{python_sitearch}/samba/tests/source.py*
 %{python_sitearch}/samba/tests/strings.py*
@@ -2261,6 +2285,7 @@ rm -rf %{buildroot}
 %{python_sitearch}/samba/tests/blackbox/traffic_learner.py*
 %{python_sitearch}/samba/tests/blackbox/traffic_replay.py*
 %{python_sitearch}/samba/tests/blackbox/traffic_summary.py*
+%{python_sitearch}/samba/tests/blackbox/undoguididx.py*
 
 %dir %{python_sitearch}/samba/tests/dcerpc
 %{python_sitearch}/samba/tests/dcerpc/__init__.py*
@@ -2414,6 +2439,7 @@ rm -rf %{buildroot}
 # CTDB scripts, no config files
 # script with executable bit means activated
 %dir %{_sysconfdir}/ctdb/events
+%dir %{_sysconfdir}/ctdb/events/legacy
 %dir %{_sysconfdir}/ctdb/events/notification
 %{_sysconfdir}/ctdb/events/notification/README
 
@@ -2452,6 +2478,9 @@ rm -rf %{buildroot}
 %{_libexecdir}/ctdb/smnotify
 
 %dir %{_localstatedir}/lib/ctdb/
+%dir %{_localstatedir}/lib/ctdb/persistent
+%dir %{_localstatedir}/lib/ctdb/state
+%dir %{_localstatedir}/lib/ctdb/volatile
 
 %{_mandir}/man1/ctdb.1.gz
 %{_mandir}/man1/ctdb_diagnostics.1.gz
@@ -2543,7 +2572,6 @@ rm -rf %{buildroot}
 %{_libexecdir}/ctdb/tests/sock_io_test
 %{_libexecdir}/ctdb/tests/srvid_test
 %{_libexecdir}/ctdb/tests/system_socket_test
-%{_libexecdir}/ctdb/tests/test_mutex_raw
 %{_libexecdir}/ctdb/tests/transaction_loop
 %{_libexecdir}/ctdb/tests/tunnel_cmd
 %{_libexecdir}/ctdb/tests/tunnel_test
@@ -3271,10 +3299,46 @@ rm -rf %{buildroot}
 %endif # with_clustering_support
 
 %changelog
+* Wed Jun 03 2020 Andreas Schneider <asn@redhat.com> - 4.10-16-5
+- related: #1785121 - Add missing RPM Requires
+
+* Tue Jun 2 2020 Isaac Boukris <iboukris@redhat.com> - 4.10.16-2
+- resolves: #1828354 - add additioanl hostnames to the keytab
+- resolves: #1836427 - add dnshostname option net-ads-join
+
+* Mon May 25 2020 Andreas Schneider <asn@redhat.com> - 4.10.16-1
+- related: #1785121 - Rebase to version 4.10.16
+
+* Tue May 19 2020 Andreas Schneider <asn@redhat.com> - 4.10.15-5
+- resolves: #1831986 - Fix gencache for normal users
+
+* Thu May 07 2020 Andreas Schneider <asn@redhat.com> - 4.10.15-4
+- resolves: #1813017 - Fix smbclient log to file
+
+* Tue May 05 2020 Andreas Schneider <asn@redhat.com> - 4.10.15-3
+- Removed patch for #1634057
+
+* Mon May 4 2020 Isaac Boukris <iboukris@redhat.com> - 4.10.15-2
+- resolves: #1825505 - Compilation of samba sources fails on RHEL
+
+* Thu Apr 30 2020 Andreas Schneider <asn@redhat.com> - 4.10.15-1
+- related: #1785121 - Rebase to version 4.10.15
+- resolves: #1828924 - Fix typo in pam_winbind documentation about require_membership_of
+- resolves: #1801496 - Add missing ctdb directories
+
+* Thu Apr 16 2020 Isaac Boukris <iboukris@redhat.com> - 4.10.13-2
+- resolves: #1810511 - Fix net-ads-keytab-create to include UPN
+
+* Mon Feb 03 2020 Andreas Schneider <asn@redhat.com> - 4.10.13-1
+- resolves: #1785121 - Rebase to vesion 4.10.13
+- resolves: #1791208 - Fix CVE-2019-14907
+- resolves: #1737888 - Fix manual libwbclient alternative settings
+- resolves: #1634057 - Return correct stat for SMB1 with POSIX extensions
+
 * Mon Feb 03 2020 Andreas Schneider <asn@redhat.com> - 4.10.4-11
-- resolves: #1797560 - Fix Kerberos authentication with trusted domains
-- resolves: #1797561 - Fix smbclient mkdir log spam
-- resolves: #1797562 - Fix client tools log spam about messaging
+- resolves: #1791823 - Fix Kerberos authentication with trusted domains
+- resolves: #1781231 - Fix smbclient mkdir log spam
+- resolves: #1776333 - Fix client tools log spam about messaging
 
 * Wed Jan 08 2020 Alexander Bokovoy <abokovoy@redhat.com> - 4.10.4-10
 - resolves: #1786324 - fix security level check for DsRGetForestTrustInformation
