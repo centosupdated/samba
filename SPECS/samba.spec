@@ -6,7 +6,7 @@
 # ctdb is enabled by default, you can disable it with: --without clustering
 %bcond_without clustering
 
-%define main_release 5
+%define main_release 7
 
 %define samba_version 4.10.16
 %define talloc_version 2.1.16
@@ -3299,6 +3299,12 @@ rm -rf %{buildroot}
 %endif # with_clustering_support
 
 %changelog
+* Tue Jul 21 2020 Isaac Boukris <iboukris@redhat.com> - 4.10.16-7
+- related: #1852812 - trigger a rebuild to get the right tag
+
+* Thu Jul 16 2020 Isaac Boukris <iboukris@redhat.com> - 4.10.16-6
+- resolves: #1852812 - Fix additioanl hostnames with win DC
+
 * Wed Jun 03 2020 Andreas Schneider <asn@redhat.com> - 4.10-16-5
 - related: #1785121 - Add missing RPM Requires
 
