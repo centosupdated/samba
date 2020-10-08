@@ -8,7 +8,7 @@
 
 %define main_release 1
 
-%define samba_version 4.11.13
+%define samba_version 4.11.14
 # This should be rc1 or nil
 %define pre_release %nil
 
@@ -114,8 +114,7 @@ Source15:  samba.pamd
 Source100: ctdb.conf
 Source101: script.options
 
-Patch1: do-not-install-test-util-binary.patch
-Patch2: remove-talloc-ldb-requires-from-samba-policy.patch
+Patch1: remove-talloc-ldb-requires-from-samba-policy.patch
 
 BuildRoot: %(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
 
@@ -3757,6 +3756,9 @@ rm -rf %{buildroot}
 %endif
 
 %changelog
+* Wed Oct 07 2020 - Anoop C S <anoopcs@samba.org> - 4.11.14-1
+- v4.11.14 GA
+
 * Fri Sep 25 2020 - Anoop C S <anoopcs@samba.org> - 4.11.13-1
 - v4.11.13 GA
 
