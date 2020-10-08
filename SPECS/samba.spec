@@ -8,7 +8,7 @@
 
 %define main_release 1
 
-%define samba_version 4.12.7
+%define samba_version 4.12.8
 %define talloc_version 2.3.1
 %define tdb_version 1.4.3
 %define tevent_version 0.10.2
@@ -3809,6 +3809,9 @@ rm -rf %{buildroot}
 %endif
 
 %changelog
+* Thu Oct 08 2020 - Anoop C S <anoopcs@samba.org> - 4.12.8-1
+- v4.12.8 GA
+
 * Fri Sep 25 2020 - Anoop C S <anoopcs@samba.org> - 4.12.7-1
 - v4.12.7 GA
 
