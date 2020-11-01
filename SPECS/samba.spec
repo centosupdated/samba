@@ -8,7 +8,7 @@
 
 %define main_release 1
 
-%define samba_version 4.13.0
+%define samba_version 4.13.1
 # This should be rc1 or nil
 %define pre_release %nil
 
@@ -3841,5 +3841,8 @@ rm -rf %{buildroot}
 %endif
 
 %changelog
+* Sun Nov 01 2020 - Anoop C S <anoopcs@samba.org> - 4.13.1-1
+- v4.13.1 GA
+
 * Mon Sep 28 2020 - Anoop C S <anoopcs@samba.org> - 4.13.0-1
 - Initial version
