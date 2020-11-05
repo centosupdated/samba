@@ -8,7 +8,7 @@
 
 %define main_release 1
 
-%define samba_version 4.13.1
+%define samba_version 4.13.2
 # This should be rc1 or nil
 %define pre_release %nil
 
@@ -2193,6 +2193,7 @@ rm -rf %{buildroot}
 %{python3_sitearch}/samba/__pycache__/compat.*.pyc
 %{python3_sitearch}/samba/__pycache__/dbchecker.*.pyc
 %{python3_sitearch}/samba/__pycache__/descriptor.*.pyc
+%{python3_sitearch}/samba/__pycache__/dnsresolver.*.pyc
 %{python3_sitearch}/samba/__pycache__/drs_utils.*.pyc
 %{python3_sitearch}/samba/__pycache__/getopt.*.pyc
 %{python3_sitearch}/samba/__pycache__/gpclass.*.pyc
@@ -2270,6 +2271,7 @@ rm -rf %{buildroot}
 %{python3_sitearch}/samba/dcerpc/wkssvc.*.so
 %{python3_sitearch}/samba/dcerpc/xattr.*.so
 %{python3_sitearch}/samba/descriptor.py
+%{python3_sitearch}/samba/dnsresolver.py
 %{python3_sitearch}/samba/drs_utils.py
 %{python3_sitearch}/samba/gensec.*.so
 %{python3_sitearch}/samba/getopt.py
@@ -3841,6 +3843,9 @@ rm -rf %{buildroot}
 %endif
 
 %changelog
+* Thu Nov 05 2020 - Anoop C S <anoopcs@samba.org> - 4.13.2-1
+- v4.13.2 GA
+
 * Sun Nov 01 2020 - Anoop C S <anoopcs@samba.org> - 4.13.1-1
 - v4.13.1 GA
 
