@@ -96,7 +96,7 @@
 
 %define samba_requires_eq()  %(LC_ALL="C" echo '%*' | xargs -r rpm -q --qf 'Requires: %%{name} = %%{epoch}:%%{version}\\n' | sed -e 's/ (none):/ /' -e 's/ 0:/ /' | grep -v "is not")
 
-%global main_release 1
+%global main_release 2
 
 %global samba_version 4.13.2
 %global talloc_version 2.3.1
@@ -804,6 +804,7 @@ necessary to communicate to the Winbind Daemon
 %package winexe
 Summary: Samba Winexe Windows Binary
 License: GPLv3
+Requires: %{name}-client-libs = %{samba_depver}
 
 %description winexe
 Winexe is a Remote Windows®-command executor
@@ -953,6 +954,7 @@ export LDFLAGS="%{__global_ldflags} -fuse-ld=gold"
 %if %{with testsuite}
         --enable-selftest \
 %endif
+        --with-profiling-data \
         --with-systemd \
         --systemd-install-services \
         --with-systemddir=/usr/lib/systemd/system \
@@ -1550,21 +1552,22 @@ fi
 ### CLIENT-LIBS
 %files client-libs
 %{_libdir}/libdcerpc-binding.so.*
-%{_libdir}/libndr.so.*
+%{_libdir}/libdcerpc-server-core.so.*
+%{_libdir}/libdcerpc.so.*
 %{_libdir}/libndr-krb5pac.so.*
 %{_libdir}/libndr-nbt.so.*
 %{_libdir}/libndr-standard.so.*
+%{_libdir}/libndr.so.*
 %{_libdir}/libnetapi.so.*
 %{_libdir}/libsamba-credentials.so.*
 %{_libdir}/libsamba-errors.so.*
+%{_libdir}/libsamba-hostconfig.so.*
 %{_libdir}/libsamba-passdb.so.*
 %{_libdir}/libsamba-util.so.*
-%{_libdir}/libsamba-hostconfig.so.*
 %{_libdir}/libsamdb.so.*
 %{_libdir}/libsmbconf.so.*
 %{_libdir}/libsmbldap.so.*
 %{_libdir}/libtevent-util.so.*
-%{_libdir}/libdcerpc.so.*
 
 %dir %{_libdir}/samba
 %{_libdir}/samba/libCHARSET3-samba4.so
@@ -2020,7 +2023,6 @@ fi
 ### LIBS
 %files libs
 %{_libdir}/libdcerpc-samr.so.*
-%{_libdir}/libdcerpc-server-core.so.*
 
 %{_libdir}/samba/libLIBWBCLIENT-OLD-samba4.so
 %{_libdir}/samba/libauth4-samba4.so
@@ -3774,6 +3776,11 @@ fi
 %endif
 
 %changelog
+* Tue Nov 17 2020 Andreas Schneider <asn@redhat.com> - 4.13.2-2
+- related: #1869702 - Fix spoolss crash
+- resolves: #1896736 - Fix name lookups of FreeIPA users
+- resolves: #1899113 - Fix DFS links
+
 * Tue Nov 03 2020 Andreas Schneider <asn@redhat.com> - 4.13.2-1
 - resolves: #1878109 - Rebase Samba to version 4.13.2
 - resolves: #1872833 - Add samba-winexe subpackage
