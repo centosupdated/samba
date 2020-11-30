@@ -96,7 +96,7 @@
 
 %define samba_requires_eq()  %(LC_ALL="C" echo '%*' | xargs -r rpm -q --qf 'Requires: %%{name} = %%{epoch}:%%{version}\\n' | sed -e 's/ (none):/ /' -e 's/ 0:/ /' | grep -v "is not")
 
-%global main_release 2
+%global main_release 4
 
 %global samba_version 4.13.2
 %global talloc_version 2.3.1
@@ -3776,6 +3776,12 @@ fi
 %endif
 
 %changelog
+* Fri Nov 27 2020 Andreas Schneider <asn@redhat.com> - 4.13.2-4
+- resolves: #1902198 - Document weak crypto output of testparm
+
+* Wed Nov 25 2020 Andreas Schneider <asn@redhat.com> - 4.13.2-3
+- resolves: #1899113 - Fix following dfs links with smb clients
+
 * Tue Nov 17 2020 Andreas Schneider <asn@redhat.com> - 4.13.2-2
 - related: #1869702 - Fix spoolss crash
 - resolves: #1896736 - Fix name lookups of FreeIPA users
