@@ -96,7 +96,7 @@
 
 %define samba_requires_eq()  %(LC_ALL="C" echo '%*' | xargs -r rpm -q --qf 'Requires: %%{name} = %%{epoch}:%%{version}\\n' | sed -e 's/ (none):/ /' -e 's/ 0:/ /' | grep -v "is not")
 
-%global main_release 4
+%global main_release 5
 
 %global samba_version 4.13.2
 %global talloc_version 2.3.1
@@ -3776,6 +3776,9 @@ fi
 %endif
 
 %changelog
+* Fri Dec 04 2020 Andreas Schneider <asn@redhat.com> - 4.13.2-5
+- resolves: #1904174 - Fix ldap timeout with 'net ads join'
+
 * Fri Nov 27 2020 Andreas Schneider <asn@redhat.com> - 4.13.2-4
 - resolves: #1902198 - Document weak crypto output of testparm
 
