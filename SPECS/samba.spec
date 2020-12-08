@@ -6,7 +6,7 @@
 # ctdb is enabled by default, you can disable it with: --without clustering
 %bcond_without clustering
 
-%define main_release 1
+%define main_release 2
 
 %define samba_version 4.12.10
 %define talloc_version 2.3.1
@@ -122,6 +122,7 @@ Source100: ctdb.conf
 Source101: script.options
 
 Patch1: remove-talloc-ldb-requires-from-samba-policy.patch
+Patch2: fix-vfs-glusterfs-crash-in-write-behind-check.patch
 
 BuildRoot: %(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
 
@@ -3809,6 +3810,10 @@ rm -rf %{buildroot}
 %endif
 
 %changelog
+* Tue Dec 08 2020 - Anoop C S <anoopcs@samba.org> - 4.12.10-2
+- Fix crash in GlusterFS VFS module
+- resolves: https://bugzilla.samba.org/show_bug.cgi?id=14486
+
 * Thu Nov 05 2020 - Anoop C S <anoopcs@samba.org> - 4.12.10-1
 - v4.12.10 GA
 
