@@ -6,7 +6,7 @@
 # ctdb is enabled by default, you can disable it with: --without clustering
 %bcond_without clustering
 
-%define main_release 7
+%define main_release 9
 
 %define samba_version 4.10.16
 %define talloc_version 2.1.16
@@ -88,7 +88,8 @@
 %global with_clustering_support 1
 %endif
 
-%{!?python_sitearch: %define python_sitearch %(%{__python} -c "from distutils.sysconfig import get_python_lib; print get_python_lib(1)")}
+%define __python %{__python2}
+%{!?python_sitearch: %define python_sitearch %(%{__python2} -c "from distutils.sysconfig import get_python_lib; print get_python_lib(1)")}
 
 %global _systemd_extra "Environment=KRB5CCNAME=FILE:/run/samba/krb5cc_samba"
 
@@ -1214,8 +1215,7 @@ fi
 %systemd_preun winbind.service
 
 %postun winbind
-%systemd_postun_with_restart smb.service
-%systemd_postun_with_restart nmb.service
+%systemd_postun_with_restart winbind.service
 
 %postun winbind-krb5-locator
 if [ "$1" -ge "1" ]; then
@@ -3299,6 +3299,19 @@ rm -rf %{buildroot}
 %endif # with_clustering_support
 
 %changelog
+* Fri Nov 06 2020 Andreas Schneider <asn@redhat.com> - 4.10.17-9
+- related: #1853272 - Add back missing patch hunks
+
+* Mon Nov 02 2020 Andreas Schneider <asn@redhat.com> - 4.10.16-8
+- resolves: #1878205 - Fix restarting winbind on package upgrade
+- resolves: #1892632 - Fix CVE-2020-14318
+- resolves: #1891687 - Fix CVE-2020-14323
+- resolves: #1879834 - Fix CVE-2020-1472
+- resolves: #1892313 - Fix memory leak in winbindd (wbinfo -u)
+- resolves: #1868917 - Fix %U substitution for 'valid users' option
+- resolves: #1853272 - Fix 'require_membership_of' documentation in
+                       pam_winbind{.conf} manpage
+
 * Tue Jul 21 2020 Isaac Boukris <iboukris@redhat.com> - 4.10.16-7
 - related: #1852812 - trigger a rebuild to get the right tag
 
