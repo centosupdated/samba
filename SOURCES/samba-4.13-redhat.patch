@@ -1,7 +1,7 @@
-From 77a771be72a6084216ea848f2d851eb7192ae9b9 Mon Sep 17 00:00:00 2001
+From 2700da00069cd2d1977c291a4f39a2d4733ded7e Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Mon, 13 Jul 2020 16:15:03 +0200
-Subject: [PATCH 001/107] libcli:smb2: Do not leak ptext on error
+Subject: [PATCH 001/104] libcli:smb2: Do not leak ptext on error
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
 Reviewed-by: Stefan Metzmacher <metze@samba.org>
@@ -10,10 +10,10 @@ Reviewed-by: Stefan Metzmacher <metze@samba.org>
  1 file changed, 1 insertion(+)
 
 diff --git a/libcli/smb/smb2_signing.c b/libcli/smb/smb2_signing.c
-index 623fc23fb18..bba80817018 100644
+index cc03607d789..4d430f56df5 100644
 --- a/libcli/smb/smb2_signing.c
 +++ b/libcli/smb/smb2_signing.c
-@@ -522,6 +522,7 @@ NTSTATUS smb2_signing_encrypt_pdu(struct smb2_signing_key *encryption_key,
+@@ -520,6 +520,7 @@ NTSTATUS smb2_signing_encrypt_pdu(struct smb2_signing_key *encryption_key,
  
  		ctext = talloc_size(talloc_tos(), ctext_size);
  		if (ctext == NULL) {
@@ -22,13 +22,13 @@ index 623fc23fb18..bba80817018 100644
  			goto out;
  		}
 -- 
-2.28.0
+2.29.2
 
 
-From eb5fbbd3090cbdea95b14e9ac167253fafe633f8 Mon Sep 17 00:00:00 2001
+From efeefe63206b9663bfc1dc5418c294831a96d1ee Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Mon, 13 Jul 2020 17:23:37 +0200
-Subject: [PATCH 002/107] libcli:smb2: Use talloc NULL context if we don't have
+Subject: [PATCH 002/104] libcli:smb2: Use talloc NULL context if we don't have
  a stackframe
 
 If we execute this code from python we don't have a talloc stackframe
@@ -44,10 +44,10 @@ Reviewed-by: Stefan Metzmacher <metze@samba.org>
  1 file changed, 26 insertions(+), 4 deletions(-)
 
 diff --git a/libcli/smb/smb2_signing.c b/libcli/smb/smb2_signing.c
-index bba80817018..7669b219bbe 100644
+index 4d430f56df5..6ece5f2e4d3 100644
 --- a/libcli/smb/smb2_signing.c
 +++ b/libcli/smb/smb2_signing.c
-@@ -513,14 +513,25 @@ NTSTATUS smb2_signing_encrypt_pdu(struct smb2_signing_key *encryption_key,
+@@ -511,14 +511,25 @@ NTSTATUS smb2_signing_encrypt_pdu(struct smb2_signing_key *encryption_key,
  		uint8_t *ctext = NULL;
  		size_t len = 0;
  		int i;
@@ -75,7 +75,7 @@ index bba80817018..7669b219bbe 100644
  		if (ctext == NULL) {
  			TALLOC_FREE(ptext);
  			status = NT_STATUS_NO_MEMORY;
-@@ -713,16 +724,27 @@ NTSTATUS smb2_signing_decrypt_pdu(struct smb2_signing_key *decryption_key,
+@@ -710,16 +721,27 @@ NTSTATUS smb2_signing_decrypt_pdu(struct smb2_signing_key *decryption_key,
  		uint8_t *ptext = NULL;
  		size_t len = 0;
  		int i;
@@ -106,13 +106,13 @@ index bba80817018..7669b219bbe 100644
  			TALLOC_FREE(ptext);
  			status = NT_STATUS_NO_MEMORY;
 -- 
-2.28.0
+2.29.2
 
 
-From 66ee204aee9a4919d94003a9a3263a44c2d5b436 Mon Sep 17 00:00:00 2001
+From 189ec5ea334188d0473fca9ffe2fe4887c5f804e Mon Sep 17 00:00:00 2001
 From: Stefan Metzmacher <metze@samba.org>
 Date: Wed, 6 Nov 2019 17:37:45 +0100
-Subject: [PATCH 003/107] auth:creds: Introduce CRED_SMB_CONF
+Subject: [PATCH 003/104] auth:creds: Introduce CRED_SMB_CONF
 
 We have several places where we check '> CRED_UNINITIALISED',
 so we better don't use CRED_UNINITIALISED for values from
@@ -202,13 +202,13 @@ index d2a81506de3..6454ac9ff7c 100644
          self.assertEqual(creds.get_domain(), lp.get("workgroup").upper())
          self.assertEqual(creds.get_realm(), realm.upper())
 -- 
-2.28.0
+2.29.2
 
 
-From 8d2d8cdc90d0455429c9d461ebd65d21a0b29b8d Mon Sep 17 00:00:00 2001
+From 50499847d67b8c7a9f1f95f94f5c4cc0c3c38ab3 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Thu, 10 Oct 2019 14:18:23 +0200
-Subject: [PATCH 004/107] param: Add 'server smb encrypt' parameter
+Subject: [PATCH 004/104] param: Add 'server smb encrypt' parameter
 
 And this also makes 'smb encrypt' a synonym of that.
 
@@ -727,7 +727,7 @@ index 32a22cb58f5..798e616b765 100644
  
  <value type="default">default</value>
 diff --git a/source3/param/loadparm.c b/source3/param/loadparm.c
-index 6674485738a..82be31e8437 100644
+index a3abaa2ec67..c0070b716a5 100644
 --- a/source3/param/loadparm.c
 +++ b/source3/param/loadparm.c
 @@ -241,7 +241,7 @@ static const struct loadparm_service _sDefault =
@@ -821,13 +821,13 @@ index 7acde285a90..b745e0906b1 100644
  						req,
  						NT_STATUS_NOT_SUPPORTED);
 -- 
-2.28.0
+2.29.2
 
 
-From 71b97ba1fd9260efd29e3ab3456b82d2a4f6dcc8 Mon Sep 17 00:00:00 2001
+From 74d2e7f5c8892393ebda43009bbd2c781eed275f Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Thu, 28 May 2020 10:04:19 +0200
-Subject: [PATCH 005/107] param: Create and use enum_smb_encryption_vals
+Subject: [PATCH 005/104] param: Create and use enum_smb_encryption_vals
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
 Reviewed-by: Stefan Metzmacher <metze@samba.org>
@@ -919,13 +919,13 @@ index b424b13cde4..2fb1fd7189e 100644
  #define SMB_DATA_BLOCK 0x1
  #define SMB_ASCII4     0x4
 -- 
-2.28.0
+2.29.2
 
 
-From ca1e10a901af67327d25765bfed404e2d1c756a5 Mon Sep 17 00:00:00 2001
+From 41d2569830352ad837a7066726870a29657978ac Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Tue, 26 May 2020 09:34:54 +0200
-Subject: [PATCH 006/107] s3:smbd: Use 'enum smb_encryption_setting' values
+Subject: [PATCH 006/104] s3:smbd: Use 'enum smb_encryption_setting' values
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
 Reviewed-by: Stefan Metzmacher <metze@samba.org>
@@ -939,7 +939,7 @@ Reviewed-by: Stefan Metzmacher <metze@samba.org>
  6 files changed, 12 insertions(+), 11 deletions(-)
 
 diff --git a/source3/param/loadparm.c b/source3/param/loadparm.c
-index 82be31e8437..b305e34b252 100644
+index c0070b716a5..4ad541301b3 100644
 --- a/source3/param/loadparm.c
 +++ b/source3/param/loadparm.c
 @@ -241,7 +241,7 @@ static const struct loadparm_service _sDefault =
@@ -1043,13 +1043,13 @@ index b745e0906b1..2f2fdcb7260 100644
  						req,
  						NT_STATUS_NOT_SUPPORTED);
 -- 
-2.28.0
+2.29.2
 
 
-From a5630bb933393fe69ff9b7f072221b9085d6277c Mon Sep 17 00:00:00 2001
+From c1d582d192afb200c4ad3fc6c8109789c3266a75 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Thu, 9 Apr 2020 10:38:41 +0200
-Subject: [PATCH 007/107] docs-xml: Add 'client smb encrypt'
+Subject: [PATCH 007/104] docs-xml: Add 'client smb encrypt'
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
 Reviewed-by: Stefan Metzmacher <metze@samba.org>
@@ -1193,7 +1193,7 @@ index 00000000000..05df152e734
 +<value type="default">default</value>
 +</samba:parameter>
 diff --git a/lib/param/loadparm.c b/lib/param/loadparm.c
-index e041f4fb01b..e167903dbd9 100644
+index 006caabc092..67f5709b213 100644
 --- a/lib/param/loadparm.c
 +++ b/lib/param/loadparm.c
 @@ -3079,6 +3079,10 @@ struct loadparm_context *loadparm_init(TALLOC_CTX *mem_ctx)
@@ -1208,7 +1208,7 @@ index e041f4fb01b..e167903dbd9 100644
  		if (!(lp_ctx->flags[i] & FLAG_CMDLINE)) {
  			lp_ctx->flags[i] |= FLAG_DEFAULT;
 diff --git a/source3/param/loadparm.c b/source3/param/loadparm.c
-index b305e34b252..9a2a309b781 100644
+index 4ad541301b3..6418a42b6eb 100644
 --- a/source3/param/loadparm.c
 +++ b/source3/param/loadparm.c
 @@ -960,6 +960,8 @@ static void init_globals(struct loadparm_context *lp_ctx, bool reinit_globals)
@@ -1221,13 +1221,13 @@ index b305e34b252..9a2a309b781 100644
  	apply_lp_set_cmdline();
  }
 -- 
-2.28.0
+2.29.2
 
 
-From 3d826b1efb4a0e1f77875c7cbad2fcd16c3ac17b Mon Sep 17 00:00:00 2001
+From ffe01bcd6390b3ca19c6e327175c262f76683aea Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Wed, 22 Jul 2020 17:48:25 +0200
-Subject: [PATCH 008/107] lib:param: Add lpcfg_parse_enum_vals()
+Subject: [PATCH 008/104] lib:param: Add lpcfg_parse_enum_vals()
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
 Reviewed-by: Stefan Metzmacher <metze@samba.org>
@@ -1237,10 +1237,10 @@ Reviewed-by: Stefan Metzmacher <metze@samba.org>
  2 files changed, 32 insertions(+)
 
 diff --git a/lib/param/loadparm.c b/lib/param/loadparm.c
-index e167903dbd9..952d2b49811 100644
+index 67f5709b213..b1410791c60 100644
 --- a/lib/param/loadparm.c
 +++ b/lib/param/loadparm.c
-@@ -3674,3 +3674,33 @@ char *lpcfg_substituted_string(TALLOC_CTX *mem_ctx,
+@@ -3675,3 +3675,33 @@ char *lpcfg_substituted_string(TALLOC_CTX *mem_ctx,
  					     raw_value,
  					     lp_sub->private_data);
  }
@@ -1288,13 +1288,13 @@ index 323fcf84523..e66ce2324b4 100644
  struct loadparm_substitution;
  #ifdef LOADPARM_SUBSTITUTION_INTERNALS
 -- 
-2.28.0
+2.29.2
 
 
-From 2f74f9d6a5d38e6eb2ca3d32f61d5d9b1c55f3c1 Mon Sep 17 00:00:00 2001
+From be3b71c7877bda0e5a578b76bfcf98ab9c8e4894 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Wed, 9 Oct 2019 09:38:08 +0200
-Subject: [PATCH 009/107] libcli:smb: Add smb_signing_setting_translate()
+Subject: [PATCH 009/104] libcli:smb: Add smb_signing_setting_translate()
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
 Reviewed-by: Stefan Metzmacher <metze@samba.org>
@@ -1461,13 +1461,13 @@ index 6918e1306c3..20981754db4 100644
  plantestsuite("samba.unittests.talloc_keep_secret", "none",
                [os.path.join(bindir(), "default/lib/util/test_talloc_keep_secret")])
 -- 
-2.28.0
+2.29.2
 
 
-From 912ec83bf4ec6a965ee10ace1d74036c5c6a4c92 Mon Sep 17 00:00:00 2001
+From 523033ebfca0154cf13fe79796a879797bf61c66 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Tue, 26 May 2020 08:39:34 +0200
-Subject: [PATCH 010/107] libcli:smb: Add smb_encryption_setting_translate()
+Subject: [PATCH 010/104] libcli:smb: Add smb_encryption_setting_translate()
 
 Add encryption enum and function to avoid confusion when reading the
 code.
@@ -1555,13 +1555,13 @@ index da0e4db2bf3..ac2887ee5c4 100644
 +	return encryption_state;
 +}
 -- 
-2.28.0
+2.29.2
 
 
-From 7d2c3a519805549f577b54cf72a5d95b4ae744f3 Mon Sep 17 00:00:00 2001
+From b6f83efae214538df1965df7d2577c5ebd2926a3 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Wed, 9 Oct 2019 09:47:59 +0200
-Subject: [PATCH 011/107] s3:lib: Use smb_signing_setting_translate for cmdline
+Subject: [PATCH 011/104] s3:lib: Use smb_signing_setting_translate for cmdline
  parsing
 
 The function will be removed soon.
@@ -1622,13 +1622,13 @@ index 5a07eddac44..6a08afe4a25 100644
  
  bld.SAMBA3_LIBRARY('cmdline_contexts',
 -- 
-2.28.0
+2.29.2
 
 
-From d488762aa9468bd54890a2fe3dba3fd52582b556 Mon Sep 17 00:00:00 2001
+From f7f4411902cdbfec5358339f4279cca44a9fb181 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Thu, 23 Jul 2020 07:47:18 +0200
-Subject: [PATCH 012/107] auth:creds: Remove unused credentials autoproto
+Subject: [PATCH 012/104] auth:creds: Remove unused credentials autoproto
  header
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
@@ -1702,13 +1702,13 @@ index 7711eac2afa..d9be3562adb 100644
  #include "auth/kerberos/kerberos_credentials.h"
  #include "auth/kerberos/kerberos_util.h"
 -- 
-2.28.0
+2.29.2
 
 
-From 696d2230503dada1e4369500c7c632bd7d3e5527 Mon Sep 17 00:00:00 2001
+From ae65707b4b6f0bb640ac6e9f5899d5908b6f5ee4 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Tue, 26 May 2020 09:32:44 +0200
-Subject: [PATCH 013/107] auth:creds: Add
+Subject: [PATCH 013/104] auth:creds: Add
  cli_credentials_(get|set)_smb_signing()
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
@@ -1844,13 +1844,13 @@ index 68f1f25dce1..9cde0000b5f 100644
  
  #endif /* __CREDENTIALS_INTERNAL_H__ */
 -- 
-2.28.0
+2.29.2
 
 
-From 0176a9d55aed4bdb49ac6f703dcae778b2f4ac5c Mon Sep 17 00:00:00 2001
+From 7408b2af20c3d3b3bf1a59850e9f4659d9379eed Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Wed, 3 Jun 2020 11:56:01 +0200
-Subject: [PATCH 014/107] auth:creds: Add python bindings for
+Subject: [PATCH 014/104] auth:creds: Add python bindings for
  (get|set)_smb_signing
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
@@ -1970,13 +1970,13 @@ index 6454ac9ff7c..e5f8122fa21 100644
 +        creds.set_smb_signing(credentials.SMB_SIGNING_REQUIRED)
 +        self.assertEqual(creds.get_smb_signing(), credentials.SMB_SIGNING_REQUIRED)
 -- 
-2.28.0
+2.29.2
 
 
-From 96c4ce197bb62772778d822f0e5956d5a3ffe28d Mon Sep 17 00:00:00 2001
+From b5753b24a1a8897c55189869c623977bb78430b0 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Thu, 28 May 2020 16:31:35 +0200
-Subject: [PATCH 015/107] auth:creds: Add
+Subject: [PATCH 015/104] auth:creds: Add
  cli_credentials_(get|set)_smb_ipc_signing()
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
@@ -2102,13 +2102,13 @@ index 9cde0000b5f..54e8271471f 100644
  
  #endif /* __CREDENTIALS_INTERNAL_H__ */
 -- 
-2.28.0
+2.29.2
 
 
-From 301adf15736a4cb10f9dca267a906efb8f885354 Mon Sep 17 00:00:00 2001
+From 1e7031e438992e37cb9324250d21e82c5f5324c6 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Wed, 3 Jun 2020 12:32:46 +0200
-Subject: [PATCH 016/107] auth:creds: Add python bindings for
+Subject: [PATCH 016/104] auth:creds: Add python bindings for
  (get|set)_smb_ipc_signing
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
@@ -2207,13 +2207,13 @@ index e5f8122fa21..8edf13ce6ff 100644
 +        creds.set_smb_ipc_signing(credentials.SMB_SIGNING_OFF)
 +        self.assertEqual(creds.get_smb_ipc_signing(), credentials.SMB_SIGNING_OFF)
 -- 
-2.28.0
+2.29.2
 
 
-From cf2cafb38dd319c01ff539a73d40dac8813f03a0 Mon Sep 17 00:00:00 2001
+From 8843b4072f5f1d27dea9742518cedbad543e137a Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Thu, 28 May 2020 16:10:52 +0200
-Subject: [PATCH 017/107] auth:creds: Add
+Subject: [PATCH 017/104] auth:creds: Add
  cli_credentials_(get|set)_smb_encryption()
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
@@ -2341,13 +2341,13 @@ index 54e8271471f..3b86b742448 100644
  
  #endif /* __CREDENTIALS_INTERNAL_H__ */
 -- 
-2.28.0
+2.29.2
 
 
-From a25732f42cf7418789c2102f093dc0b3062543fd Mon Sep 17 00:00:00 2001
+From fa8fb414c21d7c823eb35130ecf05bd13cec3370 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Wed, 3 Jun 2020 12:38:30 +0200
-Subject: [PATCH 018/107] auth:creds: Add python bindings for
+Subject: [PATCH 018/104] auth:creds: Add python bindings for
  (get|set)_smb_encryption
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
@@ -2459,13 +2459,13 @@ index 8edf13ce6ff..e0a6248d37a 100644
 +        creds.set_smb_encryption(credentials.SMB_ENCRYPTION_REQUIRED)
 +        self.assertEqual(creds.get_smb_encryption(), credentials.SMB_ENCRYPTION_REQUIRED)
 -- 
-2.28.0
+2.29.2
 
 
-From 1a1809bd260ceff97dd4ff697f78b97a63f60b48 Mon Sep 17 00:00:00 2001
+From 9029cd9abb9bbd668f6616821a99e79f31617ccf Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Thu, 4 Jun 2020 11:19:53 +0200
-Subject: [PATCH 019/107] auth:creds: Add python bindings for
+Subject: [PATCH 019/104] auth:creds: Add python bindings for
  cli_credentials_set_conf()
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
@@ -2587,13 +2587,13 @@ index e0a6248d37a..6187bded0b6 100644
 +        creds.set_conf(lp)
 +        self.assertEqual(creds.get_smb_encryption(), credentials.SMB_ENCRYPTION_OFF)
 -- 
-2.28.0
+2.29.2
 
 
-From 72b31403174eb23fe4fdf75ad918e845a740db6f Mon Sep 17 00:00:00 2001
+From 3567e45ea254c8b8fd171174833e9a153f88a2ca Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Thu, 23 Jul 2020 08:14:23 +0200
-Subject: [PATCH 020/107] auth:creds: Bump library version
+Subject: [PATCH 020/104] auth:creds: Bump library version
 
 We added new functions so bump the version.
 
@@ -2617,13 +2617,13 @@ index 564a04fe8dd..1e3302e3e48 100644
  
  bld.SAMBA_SUBSYSTEM('CREDENTIALS_KRB5',
 -- 
-2.28.0
+2.29.2
 
 
-From 918b87437b9c36981049ca4e3cf0220ad56ec7c2 Mon Sep 17 00:00:00 2001
+From e4b2962b34affec4cb9a4367faea53fe27c494e7 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Wed, 27 May 2020 11:10:30 +0200
-Subject: [PATCH 021/107] s3:lib: Use cli_credential_(get|set)_smb_signing()
+Subject: [PATCH 021/104] s3:lib: Use cli_credential_(get|set)_smb_signing()
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
 Reviewed-by: Stefan Metzmacher <metze@samba.org>
@@ -2688,13 +2688,13 @@ index bc1f1c3ed25..6038ec11515 100644
  
  void set_cmdline_auth_info_use_ccache(struct user_auth_info *auth_info, bool b)
 -- 
-2.28.0
+2.29.2
 
 
-From 22efb02d818946e4f03ebfb72ea345e9106deca8 Mon Sep 17 00:00:00 2001
+From 1cabf0cd51019ae8d6d37c27b0b5aacc989d5818 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Wed, 10 Jun 2020 12:45:34 +0200
-Subject: [PATCH 022/107] s3:lib: Set smb encryption also via cli creds API
+Subject: [PATCH 022/104] s3:lib: Set smb encryption also via cli creds API
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
 Reviewed-by: Stefan Metzmacher <metze@samba.org>
@@ -2717,13 +2717,13 @@ index 6038ec11515..9c9e2f0ac0f 100644
  }
  
 -- 
-2.28.0
+2.29.2
 
 
-From 9abae48706106793f8952524ad2325bdd6a5101c Mon Sep 17 00:00:00 2001
+From 60af05cd7dd38dbb936df530d9255b7e829f5283 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Thu, 13 Aug 2020 10:40:23 +0200
-Subject: [PATCH 023/107] python: Remove unused sign argument from
+Subject: [PATCH 023/104] python: Remove unused sign argument from
  smb_connection()
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
@@ -2772,13 +2772,13 @@ index 1e2c2918ebe..ad60cda0690 100644
          smb_dir = '\\'.join([self.lp.get('realm').lower(),
                               'Policies', 'PolicyDefinitions'])
 -- 
-2.28.0
+2.29.2
 
 
-From e2f0f56ea6ec4f9696affdee08de89c0bdffa719 Mon Sep 17 00:00:00 2001
+From 061d5a2ddfe247494ca1bbd601e2eb63d0b26fe8 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Wed, 3 Jun 2020 14:02:37 +0200
-Subject: [PATCH 024/107] python: Set smb signing via the creds API
+Subject: [PATCH 024/104] python: Set smb signing via the creds API
 
 Pair-Programmed-With: Stefan Metzmacher <metze@samba.org>
 
@@ -2876,13 +2876,13 @@ index ad60cda0690..0f2f6520fc3 100644
  
  
 -- 
-2.28.0
+2.29.2
 
 
-From 53b2d53349b8f453cd0144f01b833deca52e3626 Mon Sep 17 00:00:00 2001
+From d6e0f9079047c1832c981a0bf357e5e9415168d4 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Thu, 28 May 2020 17:22:12 +0200
-Subject: [PATCH 025/107] s3:libsmb: Introduce CLI_FULL_CONNECTION_IPC
+Subject: [PATCH 025/104] s3:libsmb: Introduce CLI_FULL_CONNECTION_IPC
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
 Reviewed-by: Stefan Metzmacher <metze@samba.org>
@@ -2977,10 +2977,10 @@ index 1fb1f0127b9..f20146378e3 100644
  	nt_status = cli_full_connection_creds(&cli, NULL, server, server_ss, 0, "IPC$", "IPC",
  					get_cmdline_auth_info_creds(user_info),
 diff --git a/source3/rpc_server/spoolss/srv_spoolss_nt.c b/source3/rpc_server/spoolss/srv_spoolss_nt.c
-index 8b6a803a910..16e3ee485f0 100644
+index 10c1b1d54f2..f578f1c4131 100644
 --- a/source3/rpc_server/spoolss/srv_spoolss_nt.c
 +++ b/source3/rpc_server/spoolss/srv_spoolss_nt.c
-@@ -2481,7 +2481,9 @@ static bool spoolss_connect_to_client(struct rpc_pipe_client **pp_pipe, struct c
+@@ -2482,7 +2482,9 @@ static bool spoolss_connect_to_client(struct rpc_pipe_client **pp_pipe, struct c
  	/* setup the connection */
  	ret = cli_full_connection_creds( pp_cli, lp_netbios_name(), remote_machine,
  		&rm_addr, 0, "IPC$", "IPC",
@@ -3099,13 +3099,13 @@ index 6cea2ee306c..2241beb331f 100644
  	if (!NT_STATUS_IS_OK(nt_status)) {
  		DEBUG(2,("create_cs: Connect failed. Error was %s\n", nt_errstr(nt_status)));
 -- 
-2.28.0
+2.29.2
 
 
-From 975383e368a3891e92fb071ab20f2b5208167500 Mon Sep 17 00:00:00 2001
+From 1a928ac9a29329588633058ef226098f118c3f87 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Thu, 28 May 2020 17:29:25 +0200
-Subject: [PATCH 026/107] s3:pylibsmb: Add ipc=True support for
+Subject: [PATCH 026/104] s3:pylibsmb: Add ipc=True support for
  CLI_FULL_CONNECTION_IPC
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
@@ -3164,13 +3164,13 @@ index 3fcc3424a57..3579a040830 100644
  #ifdef HAVE_PTHREAD
  		ret = py_cli_state_setup_mt_ev(self);
 -- 
-2.28.0
+2.29.2
 
 
-From 59831141a17195b9308d75257123134b0217489c Mon Sep 17 00:00:00 2001
+From c06aed4a9d30a50c36787c57e091b34610d10a61 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Fri, 24 Jul 2020 09:47:11 +0200
-Subject: [PATCH 027/107] python:tests: Mark libsmb connection as an IPC
+Subject: [PATCH 027/104] python:tests: Mark libsmb connection as an IPC
  connection
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
@@ -3193,13 +3193,13 @@ index ba7440df13b..2c028d381db 100644
                                            DesiredAccess=0x12019f,
                                            ShareAccess=0x7,
 -- 
-2.28.0
+2.29.2
 
 
-From b9df53c20a753bf31b8684776f2b6aaaf1583abe Mon Sep 17 00:00:00 2001
+From 94218e70119c343d747808f62c4f8acccabbf7a6 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Mon, 17 Aug 2020 12:52:39 +0200
-Subject: [PATCH 028/107] python:tests: Set smb ipc signing via the creds API
+Subject: [PATCH 028/104] python:tests: Set smb ipc signing via the creds API
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
 Reviewed-by: Stefan Metzmacher <metze@samba.org>
@@ -3231,13 +3231,13 @@ index 2c028d381db..d6f5de7440a 100644
                                            DesiredAccess=0x12019f,
                                            ShareAccess=0x7,
 -- 
-2.28.0
+2.29.2
 
 
-From c9e88d833db2b472099e5751b7731e337342d2c4 Mon Sep 17 00:00:00 2001
+From 44a039e9373f5274a33b6eccfcb82c0a5e538818 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Thu, 28 May 2020 17:59:19 +0200
-Subject: [PATCH 029/107] s3:libsmb: Use 'enum smb_signing_setting' in
+Subject: [PATCH 029/104] s3:libsmb: Use 'enum smb_signing_setting' in
  cliconnect.c
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
@@ -3361,13 +3361,13 @@ index d214cdabca4..995187e21b4 100644
  void cli_nt_pipes_close(struct cli_state *cli);
  void cli_shutdown(struct cli_state *cli);
 -- 
-2.28.0
+2.29.2
 
 
-From 40c201c4d1b4621e823485e3082d0ca5799a6237 Mon Sep 17 00:00:00 2001
+From 797c0e55c8521a6788a98ecd405579e2d2d09b46 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Thu, 28 May 2020 18:11:31 +0200
-Subject: [PATCH 030/107] s3:client: Turn off smb signing for message op
+Subject: [PATCH 030/104] s3:client: Turn off smb signing for message op
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
 Reviewed-by: Stefan Metzmacher <metze@samba.org>
@@ -3433,10 +3433,10 @@ index d6f5de7440a..34785e2a2a7 100644
          self.smbfid = self.smbconn.create(pipename,
                                            DesiredAccess=0x12019f,
 diff --git a/source3/client/client.c b/source3/client/client.c
-index f65293849d0..30287ffd253 100644
+index 8c7ceb644aa..56309efcea7 100644
 --- a/source3/client/client.c
 +++ b/source3/client/client.c
-@@ -6228,7 +6228,10 @@ static int do_message_op(struct user_auth_info *a_info)
+@@ -6164,7 +6164,10 @@ static int do_message_op(struct user_auth_info *a_info)
  
  	status = cli_connect_nb(desthost, have_ip ? &dest_ss : NULL,
  				port ? port : NBT_SMB_PORT, name_type,
@@ -3513,13 +3513,13 @@ index 3579a040830..f8a4d56cf53 100644
  		NULL, self->ev, "myname", host, NULL, 0, share, "?????",
  		cli_creds, flags, signing_state);
 -- 
-2.28.0
+2.29.2
 
 
-From 639de1d5ddf200d03f51b0436789f5dde4cd083b Mon Sep 17 00:00:00 2001
+From ae84010726a6a428a1b1ad2ddddbf7dd9fd54d6f Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Thu, 28 May 2020 18:20:02 +0200
-Subject: [PATCH 031/107] s3:libsmb: Remove signing_state from
+Subject: [PATCH 031/104] s3:libsmb: Remove signing_state from
  cli_full_connection_creds_send()
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
@@ -3612,13 +3612,13 @@ index f8a4d56cf53..c7a2d73afcb 100644
  		return -1;
  	}
 -- 
-2.28.0
+2.29.2
 
 
-From 57336e07f2e23dade5fcd0b8f0d002202cda223d Mon Sep 17 00:00:00 2001
+From 23dd3d7fd8e120be59bd0b45ea5bccb6812730d6 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Thu, 4 Jun 2020 14:59:14 +0200
-Subject: [PATCH 032/107] s3:libsmb: Remove signing_state from
+Subject: [PATCH 032/104] s3:libsmb: Remove signing_state from
  cli_full_connection_creds()
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
@@ -3782,10 +3782,10 @@ index bef04d32638..850cf12c8a6 100644
  		      const char *service, const char *pass, const char *dev,
  		      uint16_t *max_xmit, uint16_t *tid);
 diff --git a/source3/rpc_server/spoolss/srv_spoolss_nt.c b/source3/rpc_server/spoolss/srv_spoolss_nt.c
-index 16e3ee485f0..e98401a4365 100644
+index f578f1c4131..906fab2adb5 100644
 --- a/source3/rpc_server/spoolss/srv_spoolss_nt.c
 +++ b/source3/rpc_server/spoolss/srv_spoolss_nt.c
-@@ -2482,8 +2482,7 @@ static bool spoolss_connect_to_client(struct rpc_pipe_client **pp_pipe, struct c
+@@ -2483,8 +2483,7 @@ static bool spoolss_connect_to_client(struct rpc_pipe_client **pp_pipe, struct c
  	ret = cli_full_connection_creds( pp_cli, lp_netbios_name(), remote_machine,
  		&rm_addr, 0, "IPC$", "IPC",
  		anon_creds,
@@ -3983,13 +3983,13 @@ index 954d6eba804..fea066ce468 100644
  		DEBUG(0,("cli_full_connection failed! (%s)\n", nt_errstr(nt_status)));
  		return NULL;
 -- 
-2.28.0
+2.29.2
 
 
-From 6752c123f20d46aa68725971e09548a47b7c7457 Mon Sep 17 00:00:00 2001
+From fba11e893292fbbb03a85617c69326815dfdc996 Mon Sep 17 00:00:00 2001
 From: Stefan Metzmacher <metze@samba.org>
 Date: Mon, 8 Jun 2020 08:04:24 +0200
-Subject: [PATCH 033/107] s3:libsmb: Add encryption support to
+Subject: [PATCH 033/104] s3:libsmb: Add encryption support to
  cli_full_connection_creds*()
 
 Pair-Programmed-With: Andreas Schneider <asn@samba.org>
@@ -4200,13 +4200,13 @@ index b24743d789b..abfd18bfaf1 100644
  }
  
 -- 
-2.28.0
+2.29.2
 
 
-From bdb894ebb29820b97dba3721a517a61d96fac152 Mon Sep 17 00:00:00 2001
+From b6e55cb03a821baf2ed7e7e1e4a4ff8ced9aa549 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Wed, 10 Jun 2020 11:26:00 +0200
-Subject: [PATCH 034/107] python: Add a test for SMB encryption
+Subject: [PATCH 034/104] python: Add a test for SMB encryption
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
 Reviewed-by: Stefan Metzmacher <metze@samba.org>
@@ -4274,13 +4274,13 @@ index e8f8e7fe94d..81d4e482644 100644
  if __name__ == "__main__":
      import unittest
 -- 
-2.28.0
+2.29.2
 
 
-From d26afd8352435db71c542388220e951184adcdde Mon Sep 17 00:00:00 2001
+From 16113fa8ed57b2ec8d75e8ff0e653a264f28b75a Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Wed, 10 Jun 2020 12:31:02 +0200
-Subject: [PATCH 035/107] s3:net: Use cli_credentials_set_smb_encryption()
+Subject: [PATCH 035/104] s3:net: Use cli_credentials_set_smb_encryption()
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
 Reviewed-by: Stefan Metzmacher <metze@samba.org>
@@ -4323,13 +4323,13 @@ index b139fb2d0da..5829d891075 100644
  }
  
 -- 
-2.28.0
+2.29.2
 
 
-From c228933e88c6b615fa49402d2e826a5ec14b9f85 Mon Sep 17 00:00:00 2001
+From fc775b9734466e9454db559b08704c308c5b310d Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Wed, 10 Jun 2020 12:40:13 +0200
-Subject: [PATCH 036/107] s3:libsmb: Use cli_credentials_set_smb_encryption()
+Subject: [PATCH 036/104] s3:libsmb: Use cli_credentials_set_smb_encryption()
 
 This also adds a SMBC_ENCRYPTLEVEL_DEFAULT to 'enum
 smbc_smb_encrypt_level' in order to use the smb.conf default value.
@@ -4682,13 +4682,13 @@ index ec4a516b2ee..61503d0a98b 100644
 +                       vnum='0.7.0',
                         pc_files='smbclient.pc')
 -- 
-2.28.0
+2.29.2
 
 
-From 76dc706e6449161c27a5f117bc45922ab467dbfc Mon Sep 17 00:00:00 2001
+From 4f3adf58dded81470d654b36a6b41f44c97a0c1a Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Wed, 10 Jun 2020 12:43:33 +0200
-Subject: [PATCH 037/107] s3:client: Remove unused smb encryption code
+Subject: [PATCH 037/104] s3:client: Remove unused smb encryption code
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
 Reviewed-by: Stefan Metzmacher <metze@samba.org>
@@ -4718,13 +4718,13 @@ index f56dc323b6e..16a8d44c069 100644
  	*output_cli = cli;
  	return NT_STATUS_OK;
 -- 
-2.28.0
+2.29.2
 
 
-From a444688a6ed50c8443a778fbddb4dbd8a39d49d4 Mon Sep 17 00:00:00 2001
+From 98fd48ab6736cbc5321da554cbdade876747c8b2 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Wed, 10 Jun 2020 12:47:05 +0200
-Subject: [PATCH 038/107] s3:utils: Remove obsolete force encryption from
+Subject: [PATCH 038/104] s3:utils: Remove obsolete force encryption from
  smbacls
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
@@ -4755,13 +4755,13 @@ index 5983ebbd0a5..8fd9fcc5780 100644
  }
  
 -- 
-2.28.0
+2.29.2
 
 
-From 21b72b6107cd849b9da77e17520e658745fb897a Mon Sep 17 00:00:00 2001
+From 60c9bdb31c4b558cb14a6861ecdb64a019c1a360 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Wed, 10 Jun 2020 12:48:18 +0200
-Subject: [PATCH 039/107] s3:utils: Remove obsolete force encryption from
+Subject: [PATCH 039/104] s3:utils: Remove obsolete force encryption from
  mdfind
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
@@ -4789,13 +4789,13 @@ index 2ac4fde7daf..ef2657e4fa5 100644
  						    NCACN_NP,
  						    &ndr_table_mdssvc,
 -- 
-2.28.0
+2.29.2
 
 
-From 842c3c1346cba54c92d6ba2d462818875403a394 Mon Sep 17 00:00:00 2001
+From ad636063188db7e3307140edf7d5fdf40d79c0e4 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Wed, 10 Jun 2020 12:49:28 +0200
-Subject: [PATCH 040/107] s3:utils: Remove obsolete force encryption from
+Subject: [PATCH 040/104] s3:utils: Remove obsolete force encryption from
  smbcquotas
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
@@ -4827,13 +4827,13 @@ index fea066ce468..4ceac7b3ab0 100644
  }
  
 -- 
-2.28.0
+2.29.2
 
 
-From be36aec550d817bbcfdea88b433e31b44886ba19 Mon Sep 17 00:00:00 2001
+From 4b64497f1473661d86b032f2ae82c2c845cf8c8d Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Wed, 10 Jun 2020 12:51:18 +0200
-Subject: [PATCH 041/107] s3:rpcclient: Remove obsolete force encryption from
+Subject: [PATCH 041/104] s3:rpcclient: Remove obsolete force encryption from
  rpcclient
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
@@ -4865,13 +4865,13 @@ index 2ead6cc7ba5..575a42ebf70 100644
  	memset(cmdline_auth_info.password,'X',sizeof(cmdline_auth_info.password));
  #endif
 -- 
-2.28.0
+2.29.2
 
 
-From 8e2de7801238eb7f1090a9307dc4b05885b3dda2 Mon Sep 17 00:00:00 2001
+From 10c912597ca6a00e62e2756c8b6a83a35fbc2da5 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Mon, 6 Jul 2020 10:58:36 +0200
-Subject: [PATCH 042/107] examples: Remove obsolete force encryption from
+Subject: [PATCH 042/104] examples: Remove obsolete force encryption from
  smb2mount
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
@@ -4903,13 +4903,13 @@ index 6206c3a9701..c64be573462 100644
  }
  
 -- 
-2.28.0
+2.29.2
 
 
-From 8c9a31cc180c674925919771ccdce1bb6895c1a3 Mon Sep 17 00:00:00 2001
+From acc244f893ee415fc572c701af6c9894acbefa93 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Mon, 6 Jul 2020 11:05:59 +0200
-Subject: [PATCH 043/107] s3:libsmb: Make cli_cm_force_encryption_creds()
+Subject: [PATCH 043/104] s3:libsmb: Make cli_cm_force_encryption_creds()
  static
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
@@ -4951,13 +4951,13 @@ index 850cf12c8a6..eeabcaa7463 100644
  				struct cli_state *referring_cli,
  				const char *server,
 -- 
-2.28.0
+2.29.2
 
 
-From 6e2a7196c424edd2c447cfd4377e38e5b51ee675 Mon Sep 17 00:00:00 2001
+From 3c37b922596ec55b67942b901dd57abeb30197e8 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Thu, 13 Aug 2020 16:16:55 +0200
-Subject: [PATCH 044/107] s4:libcli: Return NTSTATUS errors for
+Subject: [PATCH 044/104] s4:libcli: Return NTSTATUS errors for
  smb_composite_connect_send()
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
@@ -5051,13 +5051,13 @@ index 582d43ef173..ad50ae0ac81 100644
  	return smb_composite_connect_recv(c, mem_ctx);
  }
 -- 
-2.28.0
+2.29.2
 
 
-From cf89573a78556993d7ecb43257d347edc6c61151 Mon Sep 17 00:00:00 2001
+From 5b37563928d8f82d90359aeb62b89203895bb480 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Tue, 7 Jul 2020 12:54:26 +0200
-Subject: [PATCH 045/107] s4:libcli: Return if encryption is requested for SMB1
+Subject: [PATCH 045/104] s4:libcli: Return if encryption is requested for SMB1
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
 Reviewed-by: Stefan Metzmacher <metze@samba.org>
@@ -5088,13 +5088,13 @@ index 6ee4929e8d7..51e121bdce6 100644
  	if (composite_nomem(state, c)) return c;
  	c->private_data = state;
 -- 
-2.28.0
+2.29.2
 
 
-From 05914c4f85f71c7d1df884e33b8c0b8f5062ee3b Mon Sep 17 00:00:00 2001
+From 2d46ced85e374a823ecafde16743456eede6ce9e Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Tue, 7 Jul 2020 12:29:39 +0200
-Subject: [PATCH 046/107] s3:libcli: Split out smb2_connect_tcon_start()
+Subject: [PATCH 046/104] s3:libcli: Split out smb2_connect_tcon_start()
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
 Reviewed-by: Stefan Metzmacher <metze@samba.org>
@@ -5141,13 +5141,13 @@ index 6fc3993a4e8..95ff05eac8f 100644
  
  	subreq = smb2cli_tcon_send(state, state->ev,
 -- 
-2.28.0
+2.29.2
 
 
-From 63b0086d8ffdfca44134c09ff0db76d7a9ae8f6c Mon Sep 17 00:00:00 2001
+From 5ee85438a34c78b1ec626002192a7118fb01fdb7 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Tue, 7 Jul 2020 12:44:26 +0200
-Subject: [PATCH 047/107] s4:libcli: Add smb2_connect_enc_start()
+Subject: [PATCH 047/104] s4:libcli: Add smb2_connect_enc_start()
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
 Reviewed-by: Stefan Metzmacher <metze@samba.org>
@@ -5212,13 +5212,13 @@ index 95ff05eac8f..3a3ecdf20e8 100644
  }
  
 -- 
-2.28.0
+2.29.2
 
 
-From 8bc1b5f884d1e6a88e1ac403d9bc64c3b77e9428 Mon Sep 17 00:00:00 2001
+From 7620d79d4aef09bf893ef1823cb3c8a12bdd6977 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Fri, 24 Jul 2020 10:18:52 +0200
-Subject: [PATCH 048/107] s4:libcli: Require signing for SMB encryption
+Subject: [PATCH 048/104] s4:libcli: Require signing for SMB encryption
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
 Reviewed-by: Stefan Metzmacher <metze@samba.org>
@@ -5268,13 +5268,13 @@ index 3a3ecdf20e8..9540704491e 100644
  		if (tevent_req_nterror(req, status)) {
  			return tevent_req_post(req, ev);
 -- 
-2.28.0
+2.29.2
 
 
-From 5cc8a0bc7381444804cde992afdc7aa0c0b70074 Mon Sep 17 00:00:00 2001
+From 28403a2791fda77fe9fb73202964a3cea1eb732c Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Tue, 7 Jul 2020 14:27:07 +0200
-Subject: [PATCH 049/107] python:tests: Add test for SMB encrypted DCERPC
+Subject: [PATCH 049/104] python:tests: Add test for SMB encrypted DCERPC
  connection
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
@@ -5389,13 +5389,13 @@ index 20981754db4..adcb5b53189 100644
  
  def cmdline(script, *args):
 -- 
-2.28.0
+2.29.2
 
 
-From 546ecfae4f11e0625de86e47e90a98a7aafa0453 Mon Sep 17 00:00:00 2001
+From 77523b06608555f58f31267a95ae54fd8bc3f495 Mon Sep 17 00:00:00 2001
 From: Stefan Metzmacher <metze@samba.org>
 Date: Fri, 4 Sep 2020 10:47:54 +0200
-Subject: [PATCH 050/107] auth:gensec: Add gensec_security_sasl_names()
+Subject: [PATCH 050/104] auth:gensec: Add gensec_security_sasl_names()
 
 Pair-Programmed-With: Andreas Schneider <asn@samba.org>
 
@@ -5519,13 +5519,13 @@ index d2d62d6652e..4eb45643714 100644
   * Return a unique list of security subsystems from those specified in
   * the list of SASL names.
 -- 
-2.28.0
+2.29.2
 
 
-From ec079d88720a99a5bc5e6b5efd03f87342364f15 Mon Sep 17 00:00:00 2001
+From 84fb67e29e2e220b6e74067cab4ee986c53d6a0e Mon Sep 17 00:00:00 2001
 From: Stefan Metzmacher <metze@samba.org>
 Date: Fri, 4 Sep 2020 10:48:27 +0200
-Subject: [PATCH 051/107] s4:ldap_server: Use samba_server_gensec_start() in
+Subject: [PATCH 051/104] s4:ldap_server: Use samba_server_gensec_start() in
  ldapsrv_backend_Init()
 
 Signed-off-by: Stefan Metzmacher <metze@samba.org>
@@ -5631,13 +5631,13 @@ index 2839082daef..915d9b94f9b 100644
  		ldb_set_opaque(conn->ldb, "supportedSASLMechanisms", sasl_mechs);
  	}
 -- 
-2.28.0
+2.29.2
 
 
-From bc128ea1ea455a3a63e0ce3dc8777a7482c356f8 Mon Sep 17 00:00:00 2001
+From 79d9d8b597afc5f637039b29dd13a363c8cb9b54 Mon Sep 17 00:00:00 2001
 From: Stefan Metzmacher <metze@samba.org>
 Date: Fri, 4 Sep 2020 14:39:15 +0200
-Subject: [PATCH 052/107] auth:gensec: Make gensec_use_kerberos_mechs() a
+Subject: [PATCH 052/104] auth:gensec: Make gensec_use_kerberos_mechs() a
  static function
 
 Signed-off-by: Stefan Metzmacher <metze@samba.org>
@@ -5681,13 +5681,13 @@ index 4eb45643714..ebcab76999a 100644
  	const struct gensec_security_ops **new_gensec_list;
  	int i, j, num_mechs_in;
 -- 
-2.28.0
+2.29.2
 
 
-From 37b7016fba1eae75fc4a87c9c5aebbbb47b7ff39 Mon Sep 17 00:00:00 2001
+From 434d9895989832e7f338c565c43ff2f7fa9c514e Mon Sep 17 00:00:00 2001
 From: Stefan Metzmacher <metze@samba.org>
 Date: Fri, 4 Sep 2020 14:41:43 +0200
-Subject: [PATCH 053/107] auth:gensec: Pass use_kerberos and keep_schannel to
+Subject: [PATCH 053/104] auth:gensec: Pass use_kerberos and keep_schannel to
  gensec_use_kerberos_mechs()
 
 Signed-off-by: Stefan Metzmacher <metze@samba.org>
@@ -5755,13 +5755,13 @@ index ebcab76999a..8d1b41fec74 100644
  }
  
 -- 
-2.28.0
+2.29.2
 
 
-From 0579dbd6faa5a828cff42cd797f78c51316324b0 Mon Sep 17 00:00:00 2001
+From 0da017218009cce876c3e251beec5ea6958717f4 Mon Sep 17 00:00:00 2001
 From: Stefan Metzmacher <metze@samba.org>
 Date: Fri, 4 Sep 2020 17:00:45 +0200
-Subject: [PATCH 054/107] auth:gensec: If Kerberos is required, keep schannel
+Subject: [PATCH 054/104] auth:gensec: If Kerberos is required, keep schannel
  for machine account auth
 
 Signed-off-by: Stefan Metzmacher <metze@samba.org>
@@ -5792,13 +5792,13 @@ index 8d1b41fec74..3f42d611140 100644
  
  		if (gensec_security->settings->backends) {
 -- 
-2.28.0
+2.29.2
 
 
-From 0f3676f4f84184b5bf83101e0b1eca0bb05a5079 Mon Sep 17 00:00:00 2001
+From 9242884180b1f6bb202f7c5249f8d37a2453141e Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Fri, 4 Sep 2020 12:21:21 +0200
-Subject: [PATCH 055/107] auth:creds: Add cli_credentials_init_server()
+Subject: [PATCH 055/104] auth:creds: Add cli_credentials_init_server()
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
 Reviewed-by: Stefan Metzmacher <metze@samba.org>
@@ -5858,13 +5858,13 @@ index 7d0cf53194b..438bcdce232 100644
  bool cli_credentials_wrong_password(struct cli_credentials *cred);
  const char *cli_credentials_get_password(struct cli_credentials *cred);
 -- 
-2.28.0
+2.29.2
 
 
-From e1d566c2962ebd5596638df6f81fd120aaf32fcd Mon Sep 17 00:00:00 2001
+From 2da8321de6ef2e81378bdb3221a7e9d398eebcc5 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Fri, 4 Sep 2020 12:21:36 +0200
-Subject: [PATCH 056/107] s4:rpc_server: Use cli_credentials_init_server()
+Subject: [PATCH 056/104] s4:rpc_server: Use cli_credentials_init_server()
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
 (cherry picked from commit 6c94ebf77fdb7383be2042f5e20ba2ef598cd4a4)
@@ -5906,13 +5906,13 @@ index 084857a44bf..e64148ef788 100644
  					 call->event_ctx,
  					 imsg_ctx,
 -- 
-2.28.0
+2.29.2
 
 
-From 694e1d1ca62372baba69818acf25a2eec8847115 Mon Sep 17 00:00:00 2001
+From 5a641937dc9b842a70754950f157ef8a559a49c8 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Mon, 7 Sep 2020 09:19:43 +0200
-Subject: [PATCH 057/107] s4:smb_server: Use cli_credentials_init_server() for
+Subject: [PATCH 057/104] s4:smb_server: Use cli_credentials_init_server() for
  negprot
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
@@ -6006,13 +6006,13 @@ index 4aaaf46793b..c433eb194bd 100644
  
  	req->smb_conn->negotiate.server_credentials = talloc_steal(req->smb_conn, server_credentials);
 -- 
-2.28.0
+2.29.2
 
 
-From c3b277172554d1d3155c3a1b4ad76685985273df Mon Sep 17 00:00:00 2001
+From 1f73660655160daa18acf5943dfd7cc323e801bd Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Tue, 8 Sep 2020 10:15:22 +0200
-Subject: [PATCH 058/107] selftest: Rename 'smb encrypt' to 'server smb
+Subject: [PATCH 058/104] selftest: Rename 'smb encrypt' to 'server smb
  encrypt'
 
 This makes it more clear what we want. 'smb encrypt' is a synonym for
@@ -6026,7 +6026,7 @@ Reviewed-by: Jeremy Allison <jra@samba.org>
  1 file changed, 3 insertions(+), 3 deletions(-)
 
 diff --git a/selftest/target/Samba3.pm b/selftest/target/Samba3.pm
-index 0a8cefa811d..a31165b372d 100755
+index e141f102ef1..c070086ca49 100755
 --- a/selftest/target/Samba3.pm
 +++ b/selftest/target/Samba3.pm
 @@ -1178,7 +1178,7 @@ sub setup_simpleserver
@@ -6047,7 +6047,7 @@ index 0a8cefa811d..a31165b372d 100755
  
  [hidenewfiles]
  	path = $prefix_abs/share
-@@ -2340,7 +2340,7 @@ sub provision($$)
+@@ -2351,7 +2351,7 @@ sub provision($$)
  [tmpenc]
  	path = $shrdir
  	comment = encrypt smb username is [%U]
@@ -6057,13 +6057,13 @@ index 0a8cefa811d..a31165b372d 100755
  [tmpguest]
  	path = $shrdir
 -- 
-2.28.0
+2.29.2
 
 
-From 355afa22953cf8838dc83210315bc2557e764082 Mon Sep 17 00:00:00 2001
+From a939facd076f75564d1a9e3c4afbb953a67bb6fe Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Tue, 8 Sep 2020 12:30:08 +0200
-Subject: [PATCH 059/107] selftest: Move enc_desired to provision to have it in
+Subject: [PATCH 059/104] selftest: Move enc_desired to provision to have it in
  'fileserver' too
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
@@ -6074,7 +6074,7 @@ Reviewed-by: Jeremy Allison <jra@samba.org>
  1 file changed, 6 insertions(+), 5 deletions(-)
 
 diff --git a/selftest/target/Samba3.pm b/selftest/target/Samba3.pm
-index a31165b372d..eda2c428793 100755
+index c070086ca49..fa3ca8962a5 100755
 --- a/selftest/target/Samba3.pm
 +++ b/selftest/target/Samba3.pm
 @@ -1242,11 +1242,6 @@ sub setup_simpleserver
@@ -6089,7 +6089,7 @@ index a31165b372d..eda2c428793 100755
  [hidenewfiles]
  	path = $prefix_abs/share
  	hide new files timeout = 5
-@@ -2822,7 +2817,13 @@ sub provision($$)
+@@ -2833,7 +2828,13 @@ sub provision($$)
  [delete_readonly]
  	path = $prefix_abs/share
  	delete readonly = yes
@@ -6104,13 +6104,13 @@ index a31165b372d..eda2c428793 100755
  
  	my $net = Samba::bindir_path($self, "net");
 -- 
-2.28.0
+2.29.2
 
 
-From 2a8b98850f61219a1c97da9151e55d0e21a4265b Mon Sep 17 00:00:00 2001
+From 297f6cd53a59a5f7e1bd8e57a791977de64e3f8c Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Tue, 8 Sep 2020 10:15:20 +0200
-Subject: [PATCH 060/107] s3:tests: Add smbclient tests for 'client smb
+Subject: [PATCH 060/104] s3:tests: Add smbclient tests for 'client smb
  encrypt'
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
@@ -6134,10 +6134,10 @@ index 00000000000..972096bdc8b
 +^samba3.blackbox.smbclient.encryption.smbclient.smb3.client.encrypt.required...LOCALSHARE4.enc_desired..simpleserver
 +^samba3.blackbox.smbclient.encryption.smbclient.smb3.client.encrypt.required...LOCALSHARE4.tmp..simpleserver
 diff --git a/selftest/target/Samba3.pm b/selftest/target/Samba3.pm
-index eda2c428793..9f86f2b59cf 100755
+index fa3ca8962a5..ffc19c7d5a2 100755
 --- a/selftest/target/Samba3.pm
 +++ b/selftest/target/Samba3.pm
-@@ -2822,6 +2822,11 @@ sub provision($$)
+@@ -2833,6 +2833,11 @@ sub provision($$)
  	path = $prefix_abs/share
  	vfs objects =
  	server smb encrypt = desired
@@ -6228,7 +6228,7 @@ index 00000000000..9a717cdac4f
 +
 +testok $0 $failed
 diff --git a/source3/selftest/tests.py b/source3/selftest/tests.py
-index d05de6bd08c..ec967caea2e 100755
+index 27dc7587b17..46bf274227c 100755
 --- a/source3/selftest/tests.py
 +++ b/source3/selftest/tests.py
 @@ -1040,6 +1040,12 @@ plantestsuite("samba3.blackbox.smbclient.encryption_off", "simpleserver",
@@ -6245,13 +6245,13 @@ index d05de6bd08c..ec967caea2e 100755
                [os.path.join(samba3srcdir,
                              "script/tests/test_rpcclient_netsessenum.sh"),
 -- 
-2.28.0
+2.29.2
 
 
-From 45ebf91c66a23488c0835ba038eca345db984106 Mon Sep 17 00:00:00 2001
+From 824907ed2e28b77897fef5d50dbc15b5b344c114 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Thu, 27 Aug 2020 15:19:27 +0200
-Subject: [PATCH 061/107] s3:client: Remove global smb_encrypt
+Subject: [PATCH 061/104] s3:client: Remove global smb_encrypt
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
 Reviewed-by: Jeremy Allison <jra@samba.org>
@@ -6261,10 +6261,10 @@ Reviewed-by: Jeremy Allison <jra@samba.org>
  1 file changed, 16 insertions(+), 9 deletions(-)
 
 diff --git a/source3/client/client.c b/source3/client/client.c
-index 30287ffd253..e1128bf4a8c 100644
+index 56309efcea7..60d4fb3c5ee 100644
 --- a/source3/client/client.c
 +++ b/source3/client/client.c
-@@ -98,9 +98,6 @@ static unsigned int put_total_time_ms = 0;
+@@ -96,9 +96,6 @@ static unsigned int put_total_time_ms = 0;
  /* totals globals */
  static double dir_total;
  
@@ -6274,7 +6274,7 @@ index 30287ffd253..e1128bf4a8c 100644
  /* root cli_state connection */
  
  struct cli_state *cli;
-@@ -2822,7 +2819,7 @@ static int cmd_posix_encrypt(void)
+@@ -2758,7 +2755,7 @@ static int cmd_posix_encrypt(void)
  		d_printf("posix_encrypt failed with error %s\n", nt_errstr(status));
  	} else {
  		d_printf("encryption on\n");
@@ -6283,7 +6283,7 @@ index 30287ffd253..e1128bf4a8c 100644
  	}
  
  	return 0;
-@@ -5347,6 +5344,9 @@ int cmd_iosize(void)
+@@ -5283,6 +5280,9 @@ int cmd_iosize(void)
  	TALLOC_CTX *ctx = talloc_tos();
  	char *buf;
  	int iosize;
@@ -6293,7 +6293,7 @@ index 30287ffd253..e1128bf4a8c 100644
  
  	if (!next_token_talloc(ctx, &cmd_ptr,&buf,NULL)) {
  		if (smbXcli_conn_protocol(cli->conn) < PROTOCOL_SMB2_02) {
-@@ -5610,6 +5610,9 @@ static int process_command_string(const char *cmd_in)
+@@ -5546,6 +5546,9 @@ static int process_command_string(const char *cmd_in)
  	TALLOC_CTX *ctx = talloc_tos();
  	char *cmd = talloc_strdup(ctx, cmd_in);
  	int rc = 0;
@@ -6303,7 +6303,7 @@ index 30287ffd253..e1128bf4a8c 100644
  
  	if (!cmd) {
  		return 1;
-@@ -6063,6 +6066,9 @@ static int process(const char *base_directory)
+@@ -5999,6 +6002,9 @@ static int process(const char *base_directory)
  {
  	int rc = 0;
  	NTSTATUS status;
@@ -6313,7 +6313,7 @@ index 30287ffd253..e1128bf4a8c 100644
  
  	status = cli_cm_open(talloc_tos(), NULL,
  			     desthost,
-@@ -6101,6 +6107,9 @@ static int process(const char *base_directory)
+@@ -6037,6 +6043,9 @@ static int process(const char *base_directory)
  static int do_host_query(const char *query_host)
  {
  	NTSTATUS status;
@@ -6323,7 +6323,7 @@ index 30287ffd253..e1128bf4a8c 100644
  
  	status = cli_cm_open(talloc_tos(), NULL,
  			     query_host,
-@@ -6178,6 +6187,9 @@ static int do_tar_op(const char *base_directory)
+@@ -6114,6 +6123,9 @@ static int do_tar_op(const char *base_directory)
  {
  	struct tar *tar_ctx = tar_get_ctx();
  	int ret = 0;
@@ -6333,7 +6333,7 @@ index 30287ffd253..e1128bf4a8c 100644
  
  	/* do we already have a connection? */
  	if (!cli) {
-@@ -6523,9 +6535,6 @@ int main(int argc,char *argv[])
+@@ -6459,9 +6471,6 @@ int main(int argc,char *argv[])
  		case 'q':
  			quiet=true;
  			break;
@@ -6343,7 +6343,7 @@ index 30287ffd253..e1128bf4a8c 100644
  		case 'B':
  			return(do_smb_browse());
  
-@@ -6595,8 +6604,6 @@ int main(int argc,char *argv[])
+@@ -6531,8 +6540,6 @@ int main(int argc,char *argv[])
  
  	/* Ensure we have a password (or equivalent). */
  	popt_common_credentials_post();
@@ -6353,13 +6353,13 @@ index 30287ffd253..e1128bf4a8c 100644
  	max_protocol = lp_client_max_protocol();
  
 -- 
-2.28.0
+2.29.2
 
 
-From 088473e47bcb30fe3b179133265da9ea6b8ec684 Mon Sep 17 00:00:00 2001
+From 743cf3240680fd7b868dd789fd743ab9ecd66ace Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Thu, 27 Aug 2020 15:24:27 +0200
-Subject: [PATCH 062/107] s3:libsmb: Remove force_encrypt from cli_cm_open()
+Subject: [PATCH 062/104] s3:libsmb: Remove force_encrypt from cli_cm_open()
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
 Reviewed-by: Jeremy Allison <jra@samba.org>
@@ -6372,10 +6372,10 @@ Reviewed-by: Jeremy Allison <jra@samba.org>
  4 files changed, 6 insertions(+), 21 deletions(-)
 
 diff --git a/source3/client/client.c b/source3/client/client.c
-index e1128bf4a8c..1f18024b798 100644
+index 60d4fb3c5ee..3a610086511 100644
 --- a/source3/client/client.c
 +++ b/source3/client/client.c
-@@ -5610,9 +5610,6 @@ static int process_command_string(const char *cmd_in)
+@@ -5546,9 +5546,6 @@ static int process_command_string(const char *cmd_in)
  	TALLOC_CTX *ctx = talloc_tos();
  	char *cmd = talloc_strdup(ctx, cmd_in);
  	int rc = 0;
@@ -6385,7 +6385,7 @@ index e1128bf4a8c..1f18024b798 100644
  
  	if (!cmd) {
  		return 1;
-@@ -5625,7 +5622,6 @@ static int process_command_string(const char *cmd_in)
+@@ -5561,7 +5558,6 @@ static int process_command_string(const char *cmd_in)
  		status = cli_cm_open(talloc_tos(), NULL,
  				     desthost,
  				     service, popt_get_cmdline_auth_info(),
@@ -6393,7 +6393,7 @@ index e1128bf4a8c..1f18024b798 100644
  				     max_protocol,
  				     have_ip ? &dest_ss : NULL, port,
  				     name_type,
-@@ -6066,14 +6062,11 @@ static int process(const char *base_directory)
+@@ -6002,14 +5998,11 @@ static int process(const char *base_directory)
  {
  	int rc = 0;
  	NTSTATUS status;
@@ -6409,7 +6409,7 @@ index e1128bf4a8c..1f18024b798 100644
  			     have_ip ? &dest_ss : NULL, port,
  			     name_type, &cli);
  	if (!NT_STATUS_IS_OK(status)) {
-@@ -6107,14 +6100,11 @@ static int process(const char *base_directory)
+@@ -6043,14 +6036,11 @@ static int process(const char *base_directory)
  static int do_host_query(const char *query_host)
  {
  	NTSTATUS status;
@@ -6425,7 +6425,7 @@ index e1128bf4a8c..1f18024b798 100644
  			     have_ip ? &dest_ss : NULL, port,
  			     name_type, &cli);
  	if (!NT_STATUS_IS_OK(status)) {
-@@ -6161,7 +6151,7 @@ static int do_host_query(const char *query_host)
+@@ -6097,7 +6087,7 @@ static int do_host_query(const char *query_host)
  		status = cli_cm_open(talloc_tos(), NULL,
  				     query_host,
  				     "IPC$", popt_get_cmdline_auth_info(),
@@ -6434,7 +6434,7 @@ index e1128bf4a8c..1f18024b798 100644
  				     have_ip ? &dest_ss : NULL, NBT_SMB_PORT,
  				     name_type, &cli);
  		if (!NT_STATUS_IS_OK(status)) {
-@@ -6187,9 +6177,6 @@ static int do_tar_op(const char *base_directory)
+@@ -6123,9 +6113,6 @@ static int do_tar_op(const char *base_directory)
  {
  	struct tar *tar_ctx = tar_get_ctx();
  	int ret = 0;
@@ -6444,7 +6444,7 @@ index e1128bf4a8c..1f18024b798 100644
  
  	/* do we already have a connection? */
  	if (!cli) {
-@@ -6198,7 +6185,7 @@ static int do_tar_op(const char *base_directory)
+@@ -6134,7 +6121,7 @@ static int do_tar_op(const char *base_directory)
  		status = cli_cm_open(talloc_tos(), NULL,
  				     desthost,
  				     service, popt_get_cmdline_auth_info(),
@@ -6507,13 +6507,13 @@ index eeabcaa7463..bb3e9e6874e 100644
  				const struct sockaddr_storage *dest_ss,
  				int port,
 -- 
-2.28.0
+2.29.2
 
 
-From 0291ff12056c914b3f9429a5bba48190897fe6c1 Mon Sep 17 00:00:00 2001
+From 5e0333d93ae6008c37b03deac682ca2d00030913 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Thu, 27 Aug 2020 15:26:39 +0200
-Subject: [PATCH 063/107] s3:libsmb: Remove force_encrypt from cli_cm_connect()
+Subject: [PATCH 063/104] s3:libsmb: Remove force_encrypt from cli_cm_connect()
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
 Reviewed-by: Jeremy Allison <jra@samba.org>
@@ -6569,13 +6569,13 @@ index 4825b8f3fae..b0032005398 100644
  				NULL, /* dest_ss */
  				0, /* port */
 -- 
-2.28.0
+2.29.2
 
 
-From 32f7fd016ecbeb3b24ad93d593ba06e8292dd02f Mon Sep 17 00:00:00 2001
+From 7e74d7ac8b329aadb5c99a3852d19f4eadde533c Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Thu, 27 Aug 2020 15:28:28 +0200
-Subject: [PATCH 064/107] s3:libsmb: Remove force_encrypt from clidfs
+Subject: [PATCH 064/104] s3:libsmb: Remove force_encrypt from clidfs
  do_connect()
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
@@ -6630,13 +6630,13 @@ index b0032005398..5503506de97 100644
  
  	if (!NT_STATUS_IS_OK(status)) {
 -- 
-2.28.0
+2.29.2
 
 
-From 4afc92a55aa63557db2b4e2a9b0bbe5bc7d12c55 Mon Sep 17 00:00:00 2001
+From 487deacc65d64eff31211426be7865637bbff3cc Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Thu, 27 Aug 2020 15:52:11 +0200
-Subject: [PATCH 065/107] s3:libsmb: Remove force_encrypt from
+Subject: [PATCH 065/104] s3:libsmb: Remove force_encrypt from
  cli_check_msdfs_proxy()
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
@@ -6727,13 +6727,13 @@ index bb3e9e6874e..f2b0a8c5ff8 100644
  
  /* The following definitions come from libsmb/clientgen.c  */
 -- 
-2.28.0
+2.29.2
 
 
-From 2c50d0ba7eec6d37943b7afdf426b114c9e1f292 Mon Sep 17 00:00:00 2001
+From feac38a965b280a8b9b4374597f57ae60db5e6bb Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Tue, 18 Aug 2020 17:15:09 +0200
-Subject: [PATCH 066/107] s3:libsmb: Pass cli_credentials to clidfs
+Subject: [PATCH 066/104] s3:libsmb: Pass cli_credentials to clidfs
  do_connect()
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
@@ -6846,13 +6846,13 @@ index 736c565a7a8..d536e0597af 100644
  				dest_ss, port, name_type, &cli);
  
 -- 
-2.28.0
+2.29.2
 
 
-From 608c0b87761f75e539b2e1e7599ceb981770b647 Mon Sep 17 00:00:00 2001
+From 46278f0a81f35add7bdb3276c64c9465586c0adf Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Tue, 18 Aug 2020 17:18:16 +0200
-Subject: [PATCH 067/107] s3:libsmb: Pass cli_credentials to cli_cm_connect()
+Subject: [PATCH 067/104] s3:libsmb: Pass cli_credentials to cli_cm_connect()
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
 Reviewed-by: Jeremy Allison <jra@samba.org>
@@ -6917,13 +6917,13 @@ index d536e0597af..a2c6f5fe5ec 100644
  				NULL, /* dest_ss */
  				0, /* port */
 -- 
-2.28.0
+2.29.2
 
 
-From d6d5da0e28c3879280e1139f51bfe2ef03bc450e Mon Sep 17 00:00:00 2001
+From aa2e76ce788a224ea5b52550bf60103db7cf5d0d Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Tue, 18 Aug 2020 17:26:54 +0200
-Subject: [PATCH 068/107] s3:libsmb: Pass cli_credentials to cli_cm_open()
+Subject: [PATCH 068/104] s3:libsmb: Pass cli_credentials to cli_cm_open()
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
 Reviewed-by: Jeremy Allison <jra@samba.org>
@@ -6936,10 +6936,10 @@ Reviewed-by: Jeremy Allison <jra@samba.org>
  4 files changed, 42 insertions(+), 28 deletions(-)
 
 diff --git a/source3/client/client.c b/source3/client/client.c
-index 1f18024b798..35bc3a7c5c3 100644
+index 3a610086511..c54b5065b44 100644
 --- a/source3/client/client.c
 +++ b/source3/client/client.c
-@@ -5610,6 +5610,8 @@ static int process_command_string(const char *cmd_in)
+@@ -5546,6 +5546,8 @@ static int process_command_string(const char *cmd_in)
  	TALLOC_CTX *ctx = talloc_tos();
  	char *cmd = talloc_strdup(ctx, cmd_in);
  	int rc = 0;
@@ -6948,7 +6948,7 @@ index 1f18024b798..35bc3a7c5c3 100644
  
  	if (!cmd) {
  		return 1;
-@@ -5621,7 +5623,8 @@ static int process_command_string(const char *cmd_in)
+@@ -5557,7 +5559,8 @@ static int process_command_string(const char *cmd_in)
  
  		status = cli_cm_open(talloc_tos(), NULL,
  				     desthost,
@@ -6958,7 +6958,7 @@ index 1f18024b798..35bc3a7c5c3 100644
  				     max_protocol,
  				     have_ip ? &dest_ss : NULL, port,
  				     name_type,
-@@ -6062,10 +6065,13 @@ static int process(const char *base_directory)
+@@ -5998,10 +6001,13 @@ static int process(const char *base_directory)
  {
  	int rc = 0;
  	NTSTATUS status;
@@ -6973,7 +6973,7 @@ index 1f18024b798..35bc3a7c5c3 100644
  			     max_protocol,
  			     have_ip ? &dest_ss : NULL, port,
  			     name_type, &cli);
-@@ -6100,10 +6106,13 @@ static int process(const char *base_directory)
+@@ -6036,10 +6042,13 @@ static int process(const char *base_directory)
  static int do_host_query(const char *query_host)
  {
  	NTSTATUS status;
@@ -6988,7 +6988,7 @@ index 1f18024b798..35bc3a7c5c3 100644
  			     max_protocol,
  			     have_ip ? &dest_ss : NULL, port,
  			     name_type, &cli);
-@@ -6150,7 +6159,8 @@ static int do_host_query(const char *query_host)
+@@ -6086,7 +6095,8 @@ static int do_host_query(const char *query_host)
  		d_printf("Reconnecting with SMB1 for workgroup listing.\n");
  		status = cli_cm_open(talloc_tos(), NULL,
  				     query_host,
@@ -6998,7 +6998,7 @@ index 1f18024b798..35bc3a7c5c3 100644
  				     max_proto,
  				     have_ip ? &dest_ss : NULL, NBT_SMB_PORT,
  				     name_type, &cli);
-@@ -6177,6 +6187,8 @@ static int do_tar_op(const char *base_directory)
+@@ -6113,6 +6123,8 @@ static int do_tar_op(const char *base_directory)
  {
  	struct tar *tar_ctx = tar_get_ctx();
  	int ret = 0;
@@ -7007,7 +7007,7 @@ index 1f18024b798..35bc3a7c5c3 100644
  
  	/* do we already have a connection? */
  	if (!cli) {
-@@ -6184,7 +6196,8 @@ static int do_tar_op(const char *base_directory)
+@@ -6120,7 +6132,8 @@ static int do_tar_op(const char *base_directory)
  
  		status = cli_cm_open(talloc_tos(), NULL,
  				     desthost,
@@ -7128,13 +7128,13 @@ index f2b0a8c5ff8..0b8cf2a6036 100644
  struct client_dfs_referral;
  NTSTATUS cli_dfs_get_referral_ex(TALLOC_CTX *ctx,
 -- 
-2.28.0
+2.29.2
 
 
-From 1c07abb4b9690b62b2ae7841134d7a71e4771bb9 Mon Sep 17 00:00:00 2001
+From c9a6141048f058168d2b1679c3a4bf087d367ee5 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Tue, 18 Aug 2020 17:42:25 +0200
-Subject: [PATCH 069/107] s3:libsmb: Pass cli_credentials to
+Subject: [PATCH 069/104] s3:libsmb: Pass cli_credentials to
  cli_resolve_path(), using helper variables.
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
@@ -7152,10 +7152,10 @@ Signed-off-by: Jeremy Allison <jra@samba.org>
  8 files changed, 188 insertions(+), 47 deletions(-)
 
 diff --git a/source3/client/client.c b/source3/client/client.c
-index 35bc3a7c5c3..23de5befee3 100644
+index c54b5065b44..13e48f80a01 100644
 --- a/source3/client/client.c
 +++ b/source3/client/client.c
-@@ -300,9 +300,14 @@ static int do_dskattr(void)
+@@ -298,9 +298,14 @@ static int do_dskattr(void)
  	struct cli_state *targetcli = NULL;
  	char *targetpath = NULL;
  	TALLOC_CTX *ctx = talloc_tos();
@@ -7171,7 +7171,7 @@ index 35bc3a7c5c3..23de5befee3 100644
  				  client_get_cur_dir(), &targetcli,
  				  &targetpath);
  	if (!NT_STATUS_IS_OK(status)) {
-@@ -392,6 +397,8 @@ static int do_cd(const char *new_dir)
+@@ -390,6 +395,8 @@ static int do_cd(const char *new_dir)
  	uint32_t attributes;
  	int ret = 1;
  	TALLOC_CTX *ctx = talloc_stackframe();
@@ -7180,7 +7180,7 @@ index 35bc3a7c5c3..23de5befee3 100644
  	NTSTATUS status;
  
  	newdir = talloc_strdup(ctx, new_dir);
-@@ -434,7 +441,8 @@ static int do_cd(const char *new_dir)
+@@ -432,7 +439,8 @@ static int do_cd(const char *new_dir)
  	new_cd = client_clean_name(ctx, new_cd);
  	client_set_cur_dir(new_cd);
  
@@ -7190,7 +7190,7 @@ index 35bc3a7c5c3..23de5befee3 100644
  				cli, new_cd, &targetcli, &targetpath);
  	if (!NT_STATUS_IS_OK(status)) {
  		d_printf("cd %s: %s\n", new_cd, nt_errstr(status));
-@@ -811,6 +819,8 @@ NTSTATUS do_list(const char *mask,
+@@ -809,6 +817,8 @@ NTSTATUS do_list(const char *mask,
  	TALLOC_CTX *ctx = talloc_tos();
  	struct cli_state *targetcli = NULL;
  	char *targetpath = NULL;
@@ -7199,7 +7199,7 @@ index 35bc3a7c5c3..23de5befee3 100644
  	NTSTATUS ret_status = NT_STATUS_OK;
  	NTSTATUS status = NT_STATUS_OK;
  
-@@ -834,7 +844,7 @@ NTSTATUS do_list(const char *mask,
+@@ -832,7 +842,7 @@ NTSTATUS do_list(const char *mask,
  		/* check for dfs */
  
  		status = cli_resolve_path(ctx, "",
@@ -7208,7 +7208,7 @@ index 35bc3a7c5c3..23de5befee3 100644
  					  cli, head, &targetcli, &targetpath);
  		if (!NT_STATUS_IS_OK(status)) {
  			d_printf("do_list: [%s] %s\n", head,
-@@ -1044,6 +1054,8 @@ static int do_get(const char *rname, const char *lname_in, bool reget)
+@@ -1042,6 +1052,8 @@ static int do_get(const char *rname, const char *lname_in, bool reget)
  	struct cli_state *targetcli = NULL;
  	char *targetname = NULL;
  	char *lname = NULL;
@@ -7217,7 +7217,7 @@ index 35bc3a7c5c3..23de5befee3 100644
  	NTSTATUS status;
  
  	lname = talloc_strdup(ctx, lname_in);
-@@ -1058,7 +1070,8 @@ static int do_get(const char *rname, const char *lname_in, bool reget)
+@@ -1056,7 +1068,8 @@ static int do_get(const char *rname, const char *lname_in, bool reget)
  		}
  	}
  
@@ -7227,7 +7227,7 @@ index 35bc3a7c5c3..23de5befee3 100644
  				cli, rname, &targetcli, &targetname);
  	if (!NT_STATUS_IS_OK(status)) {
  		d_printf("Failed to open %s: %s\n", rname, nt_errstr(status));
-@@ -1477,9 +1490,12 @@ static bool do_mkdir(const char *name)
+@@ -1413,9 +1426,12 @@ static bool do_mkdir(const char *name)
  	TALLOC_CTX *ctx = talloc_tos();
  	struct cli_state *targetcli;
  	char *targetname = NULL;
@@ -7241,7 +7241,7 @@ index 35bc3a7c5c3..23de5befee3 100644
  				cli, name, &targetcli, &targetname);
  	if (!NT_STATUS_IS_OK(status)) {
  		d_printf("mkdir %s: %s\n", name, nt_errstr(status));
-@@ -1538,6 +1554,8 @@ static int cmd_mkdir(void)
+@@ -1474,6 +1490,8 @@ static int cmd_mkdir(void)
  	TALLOC_CTX *ctx = talloc_tos();
  	char *mask = NULL;
  	char *buf = NULL;
@@ -7250,7 +7250,7 @@ index 35bc3a7c5c3..23de5befee3 100644
          NTSTATUS status;
  
  	mask = talloc_strdup(ctx, client_get_cur_dir());
-@@ -1574,7 +1592,8 @@ static int cmd_mkdir(void)
+@@ -1510,7 +1528,8 @@ static int cmd_mkdir(void)
  		}
  
  		status = cli_resolve_path(ctx, "",
@@ -7260,7 +7260,7 @@ index 35bc3a7c5c3..23de5befee3 100644
  				&targetcli, &targetname);
  		if (!NT_STATUS_IS_OK(status)) {
  			return 1;
-@@ -1888,9 +1907,12 @@ static int do_put(const char *rname, const char *lname, bool reput)
+@@ -1824,9 +1843,12 @@ static int do_put(const char *rname, const char *lname, bool reput)
  	struct cli_state *targetcli;
  	char *targetname = NULL;
  	struct push_state state;
@@ -7274,7 +7274,7 @@ index 35bc3a7c5c3..23de5befee3 100644
  				cli, rname, &targetcli, &targetname);
  	if (!NT_STATUS_IS_OK(status)) {
  		d_printf("Failed to open %s: %s\n", rname, nt_errstr(status));
-@@ -2665,6 +2687,8 @@ static int cmd_wdel(void)
+@@ -2601,6 +2623,8 @@ static int cmd_wdel(void)
  	uint32_t attribute;
  	struct cli_state *targetcli;
  	char *targetname = NULL;
@@ -7283,7 +7283,7 @@ index 35bc3a7c5c3..23de5befee3 100644
  	NTSTATUS status;
  
  	if (!next_token_talloc(ctx, &cmd_ptr,&buf,NULL)) {
-@@ -2690,7 +2714,8 @@ static int cmd_wdel(void)
+@@ -2626,7 +2650,8 @@ static int cmd_wdel(void)
  		return 1;
  	}
  
@@ -7293,7 +7293,7 @@ index 35bc3a7c5c3..23de5befee3 100644
  				cli, mask, &targetcli, &targetname);
  	if (!NT_STATUS_IS_OK(status)) {
  		d_printf("cmd_wdel %s: %s\n", mask, nt_errstr(status));
-@@ -2716,6 +2741,8 @@ static int cmd_open(void)
+@@ -2652,6 +2677,8 @@ static int cmd_open(void)
  	char *targetname = NULL;
  	struct cli_state *targetcli;
  	uint16_t fnum = (uint16_t)-1;
@@ -7302,7 +7302,7 @@ index 35bc3a7c5c3..23de5befee3 100644
          NTSTATUS status;
  
  	if (!next_token_talloc(ctx, &cmd_ptr,&buf,NULL)) {
-@@ -2735,7 +2762,8 @@ static int cmd_open(void)
+@@ -2671,7 +2698,8 @@ static int cmd_open(void)
  		return 1;
  	}
  
@@ -7312,7 +7312,7 @@ index 35bc3a7c5c3..23de5befee3 100644
  			cli, mask, &targetcli, &targetname);
  	if (!NT_STATUS_IS_OK(status)) {
  		d_printf("open %s: %s\n", mask, nt_errstr(status));
-@@ -2837,6 +2865,8 @@ static int cmd_posix_open(void)
+@@ -2773,6 +2801,8 @@ static int cmd_posix_open(void)
  	struct cli_state *targetcli;
  	mode_t mode;
  	uint16_t fnum;
@@ -7321,7 +7321,7 @@ index 35bc3a7c5c3..23de5befee3 100644
          NTSTATUS status;
  
  	if (!next_token_talloc(ctx, &cmd_ptr,&buf,NULL)) {
-@@ -2861,7 +2891,8 @@ static int cmd_posix_open(void)
+@@ -2797,7 +2827,8 @@ static int cmd_posix_open(void)
  	}
  	mode = (mode_t)strtol(buf, (char **)NULL, 8);
  
@@ -7331,7 +7331,7 @@ index 35bc3a7c5c3..23de5befee3 100644
  				cli, mask, &targetcli, &targetname);
  	if (!NT_STATUS_IS_OK(status)) {
  		d_printf("posix_open %s: %s\n", mask, nt_errstr(status));
-@@ -2896,6 +2927,8 @@ static int cmd_posix_mkdir(void)
+@@ -2832,6 +2863,8 @@ static int cmd_posix_mkdir(void)
  	char *targetname = NULL;
  	struct cli_state *targetcli;
  	mode_t mode;
@@ -7340,7 +7340,7 @@ index 35bc3a7c5c3..23de5befee3 100644
          NTSTATUS status;
  
  	if (!next_token_talloc(ctx, &cmd_ptr,&buf,NULL)) {
-@@ -2920,7 +2953,8 @@ static int cmd_posix_mkdir(void)
+@@ -2856,7 +2889,8 @@ static int cmd_posix_mkdir(void)
  	}
  	mode = (mode_t)strtol(buf, (char **)NULL, 8);
  
@@ -7350,7 +7350,7 @@ index 35bc3a7c5c3..23de5befee3 100644
  				cli, mask, &targetcli, &targetname);
  	if (!NT_STATUS_IS_OK(status)) {
  		d_printf("posix_mkdir %s: %s\n", mask, nt_errstr(status));
-@@ -2944,6 +2978,8 @@ static int cmd_posix_unlink(void)
+@@ -2880,6 +2914,8 @@ static int cmd_posix_unlink(void)
  	char *buf = NULL;
  	char *targetname = NULL;
  	struct cli_state *targetcli;
@@ -7359,7 +7359,7 @@ index 35bc3a7c5c3..23de5befee3 100644
          NTSTATUS status;
  
  	if (!next_token_talloc(ctx, &cmd_ptr,&buf,NULL)) {
-@@ -2962,7 +2998,8 @@ static int cmd_posix_unlink(void)
+@@ -2898,7 +2934,8 @@ static int cmd_posix_unlink(void)
  		return 1;
  	}
  
@@ -7369,7 +7369,7 @@ index 35bc3a7c5c3..23de5befee3 100644
  				cli, mask, &targetcli, &targetname);
  	if (!NT_STATUS_IS_OK(status)) {
  		d_printf("posix_unlink %s: %s\n", mask, nt_errstr(status));
-@@ -2987,6 +3024,8 @@ static int cmd_posix_rmdir(void)
+@@ -2923,6 +2960,8 @@ static int cmd_posix_rmdir(void)
  	char *buf = NULL;
  	char *targetname = NULL;
  	struct cli_state *targetcli;
@@ -7378,7 +7378,7 @@ index 35bc3a7c5c3..23de5befee3 100644
          NTSTATUS status;
  
  	if (!next_token_talloc(ctx, &cmd_ptr,&buf,NULL)) {
-@@ -3005,7 +3044,8 @@ static int cmd_posix_rmdir(void)
+@@ -2941,7 +2980,8 @@ static int cmd_posix_rmdir(void)
  		return 1;
  	}
  
@@ -7388,7 +7388,7 @@ index 35bc3a7c5c3..23de5befee3 100644
  			cli, mask, &targetcli, &targetname);
  	if (!NT_STATUS_IS_OK(status)) {
  		d_printf("posix_rmdir %s: %s\n", mask, nt_errstr(status));
-@@ -3294,6 +3334,8 @@ static int cmd_rmdir(void)
+@@ -3230,6 +3270,8 @@ static int cmd_rmdir(void)
  	char *buf = NULL;
  	char *targetname = NULL;
  	struct cli_state *targetcli;
@@ -7397,7 +7397,7 @@ index 35bc3a7c5c3..23de5befee3 100644
          NTSTATUS status;
  
  	if (!next_token_talloc(ctx, &cmd_ptr,&buf,NULL)) {
-@@ -3312,7 +3354,8 @@ static int cmd_rmdir(void)
+@@ -3248,7 +3290,8 @@ static int cmd_rmdir(void)
  		return 1;
  	}
  
@@ -7407,7 +7407,7 @@ index 35bc3a7c5c3..23de5befee3 100644
  			cli, mask, &targetcli, &targetname);
  	if (!NT_STATUS_IS_OK(status)) {
  		d_printf("rmdir %s: %s\n", mask, nt_errstr(status));
-@@ -3341,6 +3384,8 @@ static int cmd_link(void)
+@@ -3277,6 +3320,8 @@ static int cmd_link(void)
  	char *buf2 = NULL;
  	char *targetname = NULL;
  	struct cli_state *targetcli;
@@ -7416,7 +7416,7 @@ index 35bc3a7c5c3..23de5befee3 100644
          NTSTATUS status;
  
  	if (!next_token_talloc(ctx, &cmd_ptr,&buf,NULL) ||
-@@ -3371,7 +3416,8 @@ static int cmd_link(void)
+@@ -3307,7 +3352,8 @@ static int cmd_link(void)
  		return 1;
  	}
  
@@ -7426,7 +7426,7 @@ index 35bc3a7c5c3..23de5befee3 100644
  			cli, oldname, &targetcli, &targetname);
  	if (!NT_STATUS_IS_OK(status)) {
  		d_printf("link %s: %s\n", oldname, nt_errstr(status));
-@@ -3404,6 +3450,8 @@ static int cmd_readlink(void)
+@@ -3340,6 +3386,8 @@ static int cmd_readlink(void)
  	char *targetname = NULL;
  	char *linkname = NULL;
  	struct cli_state *targetcli;
@@ -7435,7 +7435,7 @@ index 35bc3a7c5c3..23de5befee3 100644
          NTSTATUS status;
  
  	if (!next_token_talloc(ctx, &cmd_ptr,&buf,NULL)) {
-@@ -3422,7 +3470,8 @@ static int cmd_readlink(void)
+@@ -3358,7 +3406,8 @@ static int cmd_readlink(void)
  		return 1;
  	}
  
@@ -7445,7 +7445,7 @@ index 35bc3a7c5c3..23de5befee3 100644
  			cli, name, &targetcli, &targetname);
  	if (!NT_STATUS_IS_OK(status)) {
  		d_printf("readlink %s: %s\n", name, nt_errstr(status));
-@@ -3461,6 +3510,8 @@ static int cmd_symlink(void)
+@@ -3397,6 +3446,8 @@ static int cmd_symlink(void)
  	char *buf = NULL;
  	char *buf2 = NULL;
  	struct cli_state *newcli;
@@ -7454,7 +7454,7 @@ index 35bc3a7c5c3..23de5befee3 100644
  	NTSTATUS status;
  
  	if (!next_token_talloc(ctx, &cmd_ptr,&buf,NULL) ||
-@@ -3483,7 +3534,8 @@ static int cmd_symlink(void)
+@@ -3419,7 +3470,8 @@ static int cmd_symlink(void)
  		}
  		/* New name must be present in share namespace. */
  		status = cli_resolve_path(ctx, "",
@@ -7464,7 +7464,7 @@ index 35bc3a7c5c3..23de5befee3 100644
  				&newcli, &newname);
  		if (!NT_STATUS_IS_OK(status)) {
  			d_printf("link %s: %s\n", newname,
-@@ -3519,6 +3571,8 @@ static int cmd_chmod(void)
+@@ -3455,6 +3507,8 @@ static int cmd_chmod(void)
  	char *targetname = NULL;
  	struct cli_state *targetcli;
  	mode_t mode;
@@ -7473,7 +7473,7 @@ index 35bc3a7c5c3..23de5befee3 100644
          NTSTATUS status;
  
  	if (!next_token_talloc(ctx, &cmd_ptr,&buf,NULL) ||
-@@ -3540,7 +3594,8 @@ static int cmd_chmod(void)
+@@ -3476,7 +3530,8 @@ static int cmd_chmod(void)
  
  	mode = (mode_t)strtol(buf, NULL, 8);
  
@@ -7483,7 +7483,7 @@ index 35bc3a7c5c3..23de5befee3 100644
  			cli, src, &targetcli, &targetname);
  	if (!NT_STATUS_IS_OK(status)) {
  		d_printf("chmod %s: %s\n", src, nt_errstr(status));
-@@ -3684,6 +3739,8 @@ static int cmd_getfacl(void)
+@@ -3620,6 +3675,8 @@ static int cmd_getfacl(void)
  	size_t num_dir_acls = 0;
  	size_t expected_buflen;
  	uint16_t i;
@@ -7492,7 +7492,7 @@ index 35bc3a7c5c3..23de5befee3 100644
  	NTSTATUS status;
  
  	if (!next_token_talloc(ctx, &cmd_ptr,&name,NULL)) {
-@@ -3702,7 +3759,8 @@ static int cmd_getfacl(void)
+@@ -3638,7 +3695,8 @@ static int cmd_getfacl(void)
  		return 1;
  	}
  
@@ -7502,7 +7502,7 @@ index 35bc3a7c5c3..23de5befee3 100644
  			cli, src, &targetcli, &targetname);
  	if (!NT_STATUS_IS_OK(status)) {
  		d_printf("stat %s: %s\n", src, nt_errstr(status));
-@@ -3867,6 +3925,8 @@ static int cmd_geteas(void)
+@@ -3803,6 +3861,8 @@ static int cmd_geteas(void)
  	NTSTATUS status;
  	size_t i, num_eas;
  	struct ea_struct *eas;
@@ -7511,7 +7511,7 @@ index 35bc3a7c5c3..23de5befee3 100644
  
  	if (!next_token_talloc(ctx, &cmd_ptr,&name,NULL)) {
  		d_printf("geteas filename\n");
-@@ -3884,7 +3944,8 @@ static int cmd_geteas(void)
+@@ -3820,7 +3880,8 @@ static int cmd_geteas(void)
  		return 1;
  	}
  
@@ -7521,7 +7521,7 @@ index 35bc3a7c5c3..23de5befee3 100644
  			cli, src, &targetcli, &targetname);
  	if (!NT_STATUS_IS_OK(status)) {
  		d_printf("stat %s: %s\n", src, nt_errstr(status));
-@@ -3923,6 +3984,8 @@ static int cmd_setea(void)
+@@ -3859,6 +3920,8 @@ static int cmd_setea(void)
  	char *eavalue = NULL;
  	char *targetname = NULL;
  	struct cli_state *targetcli;
@@ -7530,7 +7530,7 @@ index 35bc3a7c5c3..23de5befee3 100644
  	NTSTATUS status;
  
  	if (!next_token_talloc(ctx, &cmd_ptr, &name, NULL)
-@@ -3945,7 +4008,8 @@ static int cmd_setea(void)
+@@ -3881,7 +3944,8 @@ static int cmd_setea(void)
  		return 1;
  	}
  
@@ -7540,7 +7540,7 @@ index 35bc3a7c5c3..23de5befee3 100644
  			cli, src, &targetcli, &targetname);
  	if (!NT_STATUS_IS_OK(status)) {
  		d_printf("stat %s: %s\n", src, nt_errstr(status));
-@@ -3977,6 +4041,8 @@ static int cmd_stat(void)
+@@ -3913,6 +3977,8 @@ static int cmd_stat(void)
  	SMB_STRUCT_STAT sbuf;
  	struct tm *lt;
  	time_t tmp_time;
@@ -7549,7 +7549,7 @@ index 35bc3a7c5c3..23de5befee3 100644
          NTSTATUS status;
  
  	if (!next_token_talloc(ctx, &cmd_ptr,&name,NULL)) {
-@@ -3995,7 +4061,8 @@ static int cmd_stat(void)
+@@ -3931,7 +3997,8 @@ static int cmd_stat(void)
  		return 1;
  	}
  
@@ -7559,7 +7559,7 @@ index 35bc3a7c5c3..23de5befee3 100644
  			cli, src, &targetcli, &targetname);
  	if (!NT_STATUS_IS_OK(status)) {
  		d_printf("stat %s: %s\n", src, nt_errstr(status));
-@@ -4084,6 +4151,8 @@ static int cmd_chown(void)
+@@ -4020,6 +4087,8 @@ static int cmd_chown(void)
  	char *buf, *buf2, *buf3;
  	struct cli_state *targetcli;
  	char *targetname = NULL;
@@ -7568,7 +7568,7 @@ index 35bc3a7c5c3..23de5befee3 100644
          NTSTATUS status;
  
  	if (!next_token_talloc(ctx, &cmd_ptr,&buf,NULL) ||
-@@ -4107,7 +4176,8 @@ static int cmd_chown(void)
+@@ -4043,7 +4112,8 @@ static int cmd_chown(void)
  	if (src == NULL) {
  		return 1;
  	}
@@ -7578,7 +7578,7 @@ index 35bc3a7c5c3..23de5befee3 100644
  			cli, src, &targetcli, &targetname);
  	if (!NT_STATUS_IS_OK(status)) {
  		d_printf("chown %s: %s\n", src, nt_errstr(status));
-@@ -4141,6 +4211,8 @@ static int cmd_rename(void)
+@@ -4077,6 +4147,8 @@ static int cmd_rename(void)
  	struct cli_state *targetcli;
  	char *targetsrc;
  	char *targetdest;
@@ -7587,7 +7587,7 @@ index 35bc3a7c5c3..23de5befee3 100644
          NTSTATUS status;
  	bool replace = false;
  
-@@ -4179,14 +4251,16 @@ static int cmd_rename(void)
+@@ -4115,14 +4187,16 @@ static int cmd_rename(void)
  		replace = true;
  	}
  
@@ -7606,7 +7606,7 @@ index 35bc3a7c5c3..23de5befee3 100644
  			cli, dest, &targetcli, &targetdest);
  	if (!NT_STATUS_IS_OK(status)) {
  		d_printf("rename %s: %s\n", dest, nt_errstr(status));
-@@ -4243,6 +4317,8 @@ static int cmd_scopy(void)
+@@ -4179,6 +4253,8 @@ static int cmd_scopy(void)
  	off_t written = 0;
  	struct scopy_timing st;
  	int rc = 0;
@@ -7615,7 +7615,7 @@ index 35bc3a7c5c3..23de5befee3 100644
  	NTSTATUS status;
  
  	if (!next_token_talloc(ctx, &cmd_ptr,&buf,NULL) ||
-@@ -4275,14 +4351,16 @@ static int cmd_scopy(void)
+@@ -4211,14 +4287,16 @@ static int cmd_scopy(void)
  		return 1;
  	}
  
@@ -7634,7 +7634,7 @@ index 35bc3a7c5c3..23de5befee3 100644
  			cli, dest, &targetcli, &targetdest);
  	if (!NT_STATUS_IS_OK(status)) {
  		d_printf("scopy %s: %s\n", dest, nt_errstr(status));
-@@ -4381,6 +4459,8 @@ static int cmd_hardlink(void)
+@@ -4317,6 +4395,8 @@ static int cmd_hardlink(void)
  	char *buf, *buf2;
  	struct cli_state *targetcli;
  	char *targetname;
@@ -7643,7 +7643,7 @@ index 35bc3a7c5c3..23de5befee3 100644
          NTSTATUS status;
  
  	if (!next_token_talloc(ctx, &cmd_ptr,&buf,NULL) ||
-@@ -4413,7 +4493,8 @@ static int cmd_hardlink(void)
+@@ -4349,7 +4429,8 @@ static int cmd_hardlink(void)
  		return 1;
  	}
  
@@ -7653,7 +7653,7 @@ index 35bc3a7c5c3..23de5befee3 100644
  				cli, src, &targetcli, &targetname);
  	if (!NT_STATUS_IS_OK(status)) {
  		d_printf("hardlink %s: %s\n", src, nt_errstr(status));
-@@ -5087,9 +5168,13 @@ static int cmd_show_connect( void )
+@@ -5023,9 +5104,13 @@ static int cmd_show_connect( void )
  	TALLOC_CTX *ctx = talloc_tos();
  	struct cli_state *targetcli;
  	char *targetpath;
@@ -7668,7 +7668,7 @@ index 35bc3a7c5c3..23de5befee3 100644
  				  client_get_cur_dir(), &targetcli,
  				  &targetpath);
  	if (!NT_STATUS_IS_OK(status)) {
-@@ -5749,6 +5834,8 @@ static char **remote_completion(const char *text, int len)
+@@ -5685,6 +5770,8 @@ static char **remote_completion(const char *text, int len)
  	struct cli_state *targetcli = NULL;
  	int i;
  	struct completion_remote info = { NULL, NULL, 1, 0, NULL, 0 };
@@ -7677,7 +7677,7 @@ index 35bc3a7c5c3..23de5befee3 100644
  	NTSTATUS status;
  
  	/* can't have non-static initialisation on Sun CC, so do it
-@@ -5809,7 +5896,8 @@ static char **remote_completion(const char *text, int len)
+@@ -5745,7 +5832,8 @@ static char **remote_completion(const char *text, int len)
  		goto cleanup;
  	}
  
@@ -8015,13 +8015,13 @@ index 8fd9fcc5780..4989ec633c3 100644
  				  filename,
  				  &targetcli,
 -- 
-2.28.0
+2.29.2
 
 
-From 100dad122572d927889f4c03b19f169a3bf61df4 Mon Sep 17 00:00:00 2001
+From 915516d0e2f817a6e0169b6c2578c17cd8d9d1fc Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Thu, 27 Aug 2020 16:40:49 +0200
-Subject: [PATCH 070/107] s3:client: Remove global max_protocol
+Subject: [PATCH 070/104] s3:client: Remove global max_protocol
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
 Reviewed-by: Jeremy Allison <jra@samba.org>
@@ -8031,7 +8031,7 @@ Reviewed-by: Jeremy Allison <jra@samba.org>
  1 file changed, 5 insertions(+), 8 deletions(-)
 
 diff --git a/source3/client/client.c b/source3/client/client.c
-index 23de5befee3..329463795e0 100644
+index 13e48f80a01..902cdec8b64 100644
 --- a/source3/client/client.c
 +++ b/source3/client/client.c
 @@ -61,7 +61,6 @@ static int io_bufsize = 0; /* we use the default size */
@@ -8042,7 +8042,7 @@ index 23de5befee3..329463795e0 100644
  
  static int process_tok(char *tok);
  static int cmd_help(void);
-@@ -5710,7 +5709,7 @@ static int process_command_string(const char *cmd_in)
+@@ -5646,7 +5645,7 @@ static int process_command_string(const char *cmd_in)
  				     desthost,
  				     service,
  				     creds,
@@ -8051,7 +8051,7 @@ index 23de5befee3..329463795e0 100644
  				     have_ip ? &dest_ss : NULL, port,
  				     name_type,
  				     &cli);
-@@ -6160,7 +6159,7 @@ static int process(const char *base_directory)
+@@ -6096,7 +6095,7 @@ static int process(const char *base_directory)
  			     desthost,
  			     service,
  			     creds,
@@ -8060,7 +8060,7 @@ index 23de5befee3..329463795e0 100644
  			     have_ip ? &dest_ss : NULL, port,
  			     name_type, &cli);
  	if (!NT_STATUS_IS_OK(status)) {
-@@ -6201,7 +6200,7 @@ static int do_host_query(const char *query_host)
+@@ -6137,7 +6136,7 @@ static int do_host_query(const char *query_host)
  			     query_host,
  			     "IPC$",
  			     creds,
@@ -8069,7 +8069,7 @@ index 23de5befee3..329463795e0 100644
  			     have_ip ? &dest_ss : NULL, port,
  			     name_type, &cli);
  	if (!NT_STATUS_IS_OK(status)) {
-@@ -6236,7 +6235,7 @@ static int do_host_query(const char *query_host)
+@@ -6172,7 +6171,7 @@ static int do_host_query(const char *query_host)
  	if (port != NBT_SMB_PORT ||
  	    smbXcli_conn_protocol(cli->conn) > PROTOCOL_NT1)
  	{
@@ -8078,7 +8078,7 @@ index 23de5befee3..329463795e0 100644
  
  		/*
  		 * Workgroups simply don't make sense over anything
-@@ -6286,7 +6285,7 @@ static int do_tar_op(const char *base_directory)
+@@ -6222,7 +6221,7 @@ static int do_tar_op(const char *base_directory)
  				     desthost,
  				     service,
  				     creds,
@@ -8087,7 +8087,7 @@ index 23de5befee3..329463795e0 100644
  				     have_ip ? &dest_ss : NULL, port,
  				     name_type, &cli);
  		if (!NT_STATUS_IS_OK(status)) {
-@@ -6693,8 +6692,6 @@ int main(int argc,char *argv[])
+@@ -6629,8 +6628,6 @@ int main(int argc,char *argv[])
  	/* Ensure we have a password (or equivalent). */
  	popt_common_credentials_post();
  
@@ -8097,13 +8097,13 @@ index 23de5befee3..329463795e0 100644
  		if (cmdstr)
  			process_command_string(cmdstr);
 -- 
-2.28.0
+2.29.2
 
 
-From fecf06bd00bc8ff23634bded86d649e432431957 Mon Sep 17 00:00:00 2001
+From ac116f4a319a28453416fa30e66d8aa9a608ecc9 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Thu, 27 Aug 2020 16:43:46 +0200
-Subject: [PATCH 071/107] s3:libsmb: Remove max_protocol from cli_cm_open()
+Subject: [PATCH 071/104] s3:libsmb: Remove max_protocol from cli_cm_open()
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
 Reviewed-by: Jeremy Allison <jra@samba.org>
@@ -8116,10 +8116,10 @@ Reviewed-by: Jeremy Allison <jra@samba.org>
  4 files changed, 1 insertion(+), 12 deletions(-)
 
 diff --git a/source3/client/client.c b/source3/client/client.c
-index 329463795e0..e9e6cb1ac2c 100644
+index 902cdec8b64..82764c5ca16 100644
 --- a/source3/client/client.c
 +++ b/source3/client/client.c
-@@ -5709,7 +5709,6 @@ static int process_command_string(const char *cmd_in)
+@@ -5645,7 +5645,6 @@ static int process_command_string(const char *cmd_in)
  				     desthost,
  				     service,
  				     creds,
@@ -8127,7 +8127,7 @@ index 329463795e0..e9e6cb1ac2c 100644
  				     have_ip ? &dest_ss : NULL, port,
  				     name_type,
  				     &cli);
-@@ -6159,7 +6158,6 @@ static int process(const char *base_directory)
+@@ -6095,7 +6094,6 @@ static int process(const char *base_directory)
  			     desthost,
  			     service,
  			     creds,
@@ -8135,7 +8135,7 @@ index 329463795e0..e9e6cb1ac2c 100644
  			     have_ip ? &dest_ss : NULL, port,
  			     name_type, &cli);
  	if (!NT_STATUS_IS_OK(status)) {
-@@ -6200,7 +6198,6 @@ static int do_host_query(const char *query_host)
+@@ -6136,7 +6134,6 @@ static int do_host_query(const char *query_host)
  			     query_host,
  			     "IPC$",
  			     creds,
@@ -8143,7 +8143,7 @@ index 329463795e0..e9e6cb1ac2c 100644
  			     have_ip ? &dest_ss : NULL, port,
  			     name_type, &cli);
  	if (!NT_STATUS_IS_OK(status)) {
-@@ -6235,8 +6232,6 @@ static int do_host_query(const char *query_host)
+@@ -6171,8 +6168,6 @@ static int do_host_query(const char *query_host)
  	if (port != NBT_SMB_PORT ||
  	    smbXcli_conn_protocol(cli->conn) > PROTOCOL_NT1)
  	{
@@ -8152,7 +8152,7 @@ index 329463795e0..e9e6cb1ac2c 100644
  		/*
  		 * Workgroups simply don't make sense over anything
  		 * else but port 139 and SMB1.
-@@ -6248,7 +6243,6 @@ static int do_host_query(const char *query_host)
+@@ -6184,7 +6179,6 @@ static int do_host_query(const char *query_host)
  				     query_host,
  				     "IPC$",
  				     creds,
@@ -8160,7 +8160,7 @@ index 329463795e0..e9e6cb1ac2c 100644
  				     have_ip ? &dest_ss : NULL, NBT_SMB_PORT,
  				     name_type, &cli);
  		if (!NT_STATUS_IS_OK(status)) {
-@@ -6285,7 +6279,6 @@ static int do_tar_op(const char *base_directory)
+@@ -6221,7 +6215,6 @@ static int do_tar_op(const char *base_directory)
  				     desthost,
  				     service,
  				     creds,
@@ -8222,13 +8222,13 @@ index 517738dbcd7..8aaaff2cb1e 100644
  		     int port,
  		     int name_type,
 -- 
-2.28.0
+2.29.2
 
 
-From 2af136fd7c1ecae9cc06bc2cf26a7feac16cb279 Mon Sep 17 00:00:00 2001
+From 70e2b7c9bd556f5d8762e86960864f71be357d60 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Thu, 27 Aug 2020 16:45:12 +0200
-Subject: [PATCH 072/107] s3:libcmb: Remove max_protocol from cli_cm_connect()
+Subject: [PATCH 072/104] s3:libcmb: Remove max_protocol from cli_cm_connect()
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
 Reviewed-by: Jeremy Allison <jra@samba.org>
@@ -8275,13 +8275,13 @@ index fb1a0c72e6d..023dd4d2757 100644
  				0, /* port */
  				0x20,
 -- 
-2.28.0
+2.29.2
 
 
-From dc8cfd9551afa10b0610c6663cb28bfb1ec5888a Mon Sep 17 00:00:00 2001
+From 68bb1153c9b2f3566f7558adb144f99d0dbbae64 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Thu, 27 Aug 2020 16:46:29 +0200
-Subject: [PATCH 073/107] s3:libsmb: Remove max_protocol from clidfs
+Subject: [PATCH 073/104] s3:libsmb: Remove max_protocol from clidfs
  do_connect()
 
 The if check for max_protocol == 0 is part of lp_client_max_protocol().
@@ -8338,13 +8338,13 @@ index 023dd4d2757..ee5becf76a6 100644
  
  	if (!NT_STATUS_IS_OK(status)) {
 -- 
-2.28.0
+2.29.2
 
 
-From 3a99225868e079e108968552f43b937b5b9b702f Mon Sep 17 00:00:00 2001
+From e11dbff10f7e05de3e0886bb89f97d80f421a7cf Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Mon, 10 Aug 2020 15:47:35 +0200
-Subject: [PATCH 074/107] s3:include: Move loadparm prototypes to own header
+Subject: [PATCH 074/104] s3:include: Move loadparm prototypes to own header
  file
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
@@ -8756,13 +8756,13 @@ index 00000000000..7686877ccf1
 +
 +#endif /* _S3_LOADPARM_H */
 -- 
-2.28.0
+2.29.2
 
 
-From 076e6929c3c8d1dc161e7dacfc7fb7aeceb588bd Mon Sep 17 00:00:00 2001
+From aac95c28508e0afbd252579e8bdac8d24f3e5de0 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Tue, 11 Aug 2020 10:41:07 +0200
-Subject: [PATCH 075/107] s3:lib: Move interface prototypes to own header file
+Subject: [PATCH 075/104] s3:lib: Move interface prototypes to own header file
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
 Reviewed-by: Jeremy Allison <jra@samba.org>
@@ -8862,13 +8862,13 @@ index 00000000000..f45435b4a81
 +
 +#endif /* _INTERFACE_H */
 -- 
-2.28.0
+2.29.2
 
 
-From b6d36e462fe41f7b88bbf120831c3765c40ef326 Mon Sep 17 00:00:00 2001
+From 8b9b3b04734a2caaf45cf4a4106e20489937dd63 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Fri, 7 Feb 2020 16:48:16 +0100
-Subject: [PATCH 076/107] idl: Add SID_SAMBA_SMB3
+Subject: [PATCH 076/104] idl: Add SID_SAMBA_SMB3
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
 Reviewed-by: Alexander Bokovoy <ab@samba.org>
@@ -8892,13 +8892,13 @@ index a92e8f1518e..06bf7449a70 100644
  	const string NAME_NT_SERVICE            = "NT SERVICE";
  
 -- 
-2.28.0
+2.29.2
 
 
-From 3128ed8c26c13ccc068b5e50ae52604f5ffc9241 Mon Sep 17 00:00:00 2001
+From ea7d7d025cb198d787d219d169e0cf01f8ecb8be Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Fri, 7 Feb 2020 16:48:29 +0100
-Subject: [PATCH 077/107] s3:smbd: Add SMB3 connection information to session
+Subject: [PATCH 077/104] s3:smbd: Add SMB3 connection information to session
  info
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
@@ -9049,13 +9049,13 @@ index cf9de185c1f..cd24b7d2ed5 100644
  	}
  
 -- 
-2.28.0
+2.29.2
 
 
-From 333ae30e7f8238c684d2a1aec2b0516369068a7e Mon Sep 17 00:00:00 2001
+From fd5b1158697117be089d7feb199076a5413239c6 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Thu, 12 Mar 2020 14:11:56 +0100
-Subject: [PATCH 078/107] librpc: Add dcerpc helper
+Subject: [PATCH 078/104] librpc: Add dcerpc helper
  dcerpc_is_transport_encrypted()
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
@@ -9265,13 +9265,13 @@ index 27b180fa63d..109a1834841 100644
  	source='gen_ndr/ndr_winbind.c',
  	public_deps='ndr NDR_LSA'
 -- 
-2.28.0
+2.29.2
 
 
-From 4a2e7909f3a40c6ab82c045a5a54f8604a6f1dd2 Mon Sep 17 00:00:00 2001
+From 671201a82e2590951f9ac7ff92a17662971bf1c6 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Fri, 28 Aug 2020 16:31:17 +0200
-Subject: [PATCH 079/107] s3:smbd: Use defines to set 'srv_smb_encrypt'
+Subject: [PATCH 079/104] s3:smbd: Use defines to set 'srv_smb_encrypt'
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
 Reviewed-by: Alexander Bokovoy <ab@samba.org>
@@ -9302,13 +9302,13 @@ index d51a3de9497..785cbb23b5f 100644
  		char smb3_sid_str[SID_MAX_SIZE];
  		struct dom_sid smb3_dom_sid;
 -- 
-2.28.0
+2.29.2
 
 
-From 69b9e46fa29adcf5a478a240ea6980bf7d97ae4b Mon Sep 17 00:00:00 2001
+From 5d542e9aef4c97cf5747d6580971c64fc81d4853 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Tue, 12 Nov 2019 16:56:45 +0100
-Subject: [PATCH 080/107] s3:rpc_server: Allow to use RC4 for setting passwords
+Subject: [PATCH 080/104] s3:rpc_server: Allow to use RC4 for setting passwords
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
 Reviewed-by: Alexander Bokovoy <ab@samba.org>
@@ -9539,13 +9539,13 @@ index 2af02ad6fa8..eb91ac09384 100644
  bld.SAMBA3_SUBSYSTEM('RPC_SPOOLSS',
                      source='''spoolss/srv_spoolss_nt.c
 -- 
-2.28.0
+2.29.2
 
 
-From 110323b646715aabd4468d70773c2d94968f2e99 Mon Sep 17 00:00:00 2001
+From bd94d3d3a4919616b40cd7306374bee5f244bb71 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Fri, 15 Nov 2019 13:49:40 +0100
-Subject: [PATCH 081/107] s4:rpc_server: Allow to use RC4 for setting passwords
+Subject: [PATCH 081/104] s4:rpc_server: Allow to use RC4 for setting passwords
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
 Reviewed-by: Alexander Bokovoy <ab@samba.org>
@@ -9670,13 +9670,13 @@ index de55ad6239a..c9c1978f223 100644
  
  
 -- 
-2.28.0
+2.29.2
 
 
-From 6353a991bc6d35b9468867c0e809e752b060da9b Mon Sep 17 00:00:00 2001
+From d458644e8800fbb312749ac6e496c0b89429d229 Mon Sep 17 00:00:00 2001
 From: Isaac Boukris <iboukris@gmail.com>
 Date: Thu, 20 Aug 2020 12:45:49 +0200
-Subject: [PATCH 082/107] lib:crypto: Add py binding for set_relax/strict fips
+Subject: [PATCH 082/104] lib:crypto: Add py binding for set_relax/strict fips
  mode
 
 Signed-off-by: Isaac Boukris <iboukris@gmail.com>
@@ -9728,13 +9728,13 @@ index 32b946eee8f..ad18d3ada0f 100644
  };
  
 -- 
-2.28.0
+2.29.2
 
 
-From 525072939b9292a1744f929803a9597b5f725f9a Mon Sep 17 00:00:00 2001
+From 5f742a16dc55bd76443e7b6f5a6910604102c41b Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Wed, 28 Oct 2020 17:05:36 +0100
-Subject: [PATCH 083/107] s4:param: Add 'weak crypto' getter to pyparam
+Subject: [PATCH 083/104] s4:param: Add 'weak crypto' getter to pyparam
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
 Reviewed-by: Alexander Bokovoy <ab@samba.org>
@@ -9784,13 +9784,13 @@ index 4023fac4dd6..e15592b5743 100644
  };
  
 -- 
-2.28.0
+2.29.2
 
 
-From c7dfaf75a8f8bdb18c42325c470bdee8e600d930 Mon Sep 17 00:00:00 2001
+From 0851add217d1c5f3c5038fa68b2704fc7f3a073f Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Wed, 21 Oct 2020 10:09:22 +0200
-Subject: [PATCH 084/107] python:tests: Add SAMR password change tests for fips
+Subject: [PATCH 084/104] python:tests: Add SAMR password change tests for fips
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
 Reviewed-by: Alexander Bokovoy <ab@samba.org>
@@ -10009,13 +10009,13 @@ index adcb5b53189..86cab3f8046 100644
  
  def cmdline(script, *args):
 -- 
-2.28.0
+2.29.2
 
 
-From 9dfef9d7129babedfdc0fddd60f76859f44fe7c1 Mon Sep 17 00:00:00 2001
+From d9d570cd7dcd4d8a4fef6b098e7163d6dfe0a85b Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Wed, 21 Oct 2020 10:09:22 +0200
-Subject: [PATCH 085/107] python:tests: Add SAMR password change tests for fips
+Subject: [PATCH 085/104] python:tests: Add SAMR password change tests for fips
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
 Reviewed-by: Alexander Bokovoy <ab@samba.org>
@@ -10042,13 +10042,13 @@ index 649e923ff9a..1ebdf2a5484 100755
  		warn("Unable to add '$testallowed_account' user to 'Allowed RODC Password Replication Group': \n$samba_tool_cmd\n");
  		return undef;
 -- 
-2.28.0
+2.29.2
 
 
-From 8e8b9d33f25c7ef89fdf4af90821ea4de77525e1 Mon Sep 17 00:00:00 2001
+From f23b2e38a9169b074ca12a24cc91a12bfc582ad9 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Thu, 20 Aug 2020 09:40:41 +0200
-Subject: [PATCH 086/107] auth:creds: Rename CRED_USE_KERBEROS values
+Subject: [PATCH 086/104] auth:creds: Rename CRED_USE_KERBEROS values
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
 Reviewed-by: Alexander Bokovoy <ab@samba.org>
@@ -10784,13 +10784,13 @@ index 07c6faebb15..701dfc10a07 100644
  		torture_skip(tctx, "smb2.session.expire1 requires -k yes!");
  	}
 -- 
-2.28.0
+2.29.2
 
 
-From 6a356a6e79fa76de18a4ca0760ac4f053d70137f Mon Sep 17 00:00:00 2001
+From 7f21cee87046f219f0b3cc9874e816f8b7812278 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Tue, 1 Sep 2020 12:32:28 +0200
-Subject: [PATCH 087/107] auth:creds:tests: Migrate test to a cmocka unit test
+Subject: [PATCH 087/104] auth:creds:tests: Migrate test to a cmocka unit test
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
 Reviewed-by: Alexander Bokovoy <ab@samba.org>
@@ -11081,106 +11081,13 @@ index 38b6c8f4b6e..f0ab0357986 100644
  	../../dsdb/schema/tests/schema_syntax.c
  	../../../lib/util/tests/anonymous_shared.c
 -- 
-2.28.0
+2.29.2
 
 
-From f6a4f70007e5c5ad1df3ddb018bde8568fc63f57 Mon Sep 17 00:00:00 2001
-From: =?UTF-8?q?G=C3=BCnther=20Deschner?= <gd@samba.org>
-Date: Mon, 2 Nov 2020 16:10:44 +0100
-Subject: [PATCH 088/107] s3-vfs_glusterfs: always disable write-behind
- translator
-
-The "pass-through" option has now been merged upstream as of:
-https://github.com/gluster/glusterfs/pull/1640
-
-BUG: https://bugzilla.samba.org/show_bug.cgi?id=14486
-
-Guenther
-
-Signed-off-by: Guenther Deschner <gd@samba.org>
-Pair-Programmed-With: Anoop C S <anoopcs@samba.org>
-Pair-Programmed-With: Sachin Prabhu <sprabhu@redhat.com>
-Reviewed-by: Jeremy Allison <jra@samba.org>
-
-Autobuild-User(master): Jeremy Allison <jra@samba.org>
-Autobuild-Date(master): Wed Nov  4 22:53:49 UTC 2020 on sn-devel-184
-
-(cherry picked from commit a51cda69ec6a017ad04b5690a3ae67a5478deee9)
-
-Autobuild-User(v4-13-test): Karolin Seeger <kseeger@samba.org>
-Autobuild-Date(v4-13-test): Thu Nov  5 13:54:25 UTC 2020 on sn-devel-184
----
- source3/modules/vfs_glusterfs.c | 20 +++++++++++++++++---
- source3/wscript                 |  3 +++
- 2 files changed, 20 insertions(+), 3 deletions(-)
-
-diff --git a/source3/modules/vfs_glusterfs.c b/source3/modules/vfs_glusterfs.c
-index 3cbb1ab6cb6..bdfe35ced82 100644
---- a/source3/modules/vfs_glusterfs.c
-+++ b/source3/modules/vfs_glusterfs.c
-@@ -363,6 +363,7 @@ static int vfs_gluster_connect(struct vfs_handle_struct *handle,
- 	glfs_t *fs = NULL;
- 	TALLOC_CTX *tmp_ctx;
- 	int ret = 0;
-+	bool write_behind_pass_through_set = false;
- 
- 	tmp_ctx = talloc_new(NULL);
- 	if (tmp_ctx == NULL) {
-@@ -435,6 +436,17 @@ static int vfs_gluster_connect(struct vfs_handle_struct *handle,
- 		goto done;
- 	}
- 
-+#ifdef HAVE_GFAPI_VER_7_9
-+	ret = glfs_set_xlator_option(fs, "*-write-behind", "pass-through",
-+				     "true");
-+	if (ret < 0) {
-+		DBG_ERR("%s: Failed to set xlator option: pass-through\n",
-+			volume);
-+		goto done;
-+	}
-+	write_behind_pass_through_set = true;
-+#endif
-+
- 	ret = glfs_set_logging(fs, logfile, loglevel);
- 	if (ret < 0) {
- 		DEBUG(0, ("%s: Failed to set logfile %s loglevel %d\n",
-@@ -449,9 +461,11 @@ static int vfs_gluster_connect(struct vfs_handle_struct *handle,
- 		goto done;
- 	}
- 
--	ret = check_for_write_behind_translator(tmp_ctx, fs, volume);
--	if (ret < 0) {
--		goto done;
-+	if (!write_behind_pass_through_set) {
-+		ret = check_for_write_behind_translator(tmp_ctx, fs, volume);
-+		if (ret < 0) {
-+			goto done;
-+		}
- 	}
- 
- 	ret = glfs_set_preopened(volume, handle->conn->connectpath, fs);
-diff --git a/source3/wscript b/source3/wscript
-index 335cfd797f1..9920432a360 100644
---- a/source3/wscript
-+++ b/source3/wscript
-@@ -1766,6 +1766,9 @@ main() {
-         conf.CHECK_CFG(package='glusterfs-api', args='"glusterfs-api >= 7.6" --cflags --libs',
-                        msg='Checking for glusterfs-api >= 7.6',
-                        uselib_store="GFAPI_VER_7_6")
-+        conf.CHECK_CFG(package='glusterfs-api', args='"glusterfs-api >= 7.9" --cflags --libs',
-+                       msg='Checking for glusterfs-api >= 7.9',
-+                       uselib_store="GFAPI_VER_7_9")
-     else:
-         conf.SET_TARGET_TYPE('gfapi', 'EMPTY')
-         conf.undefine('HAVE_GLUSTERFS')
--- 
-2.28.0
-
-
-From 0d6268ff0a055e8fb418da761eeb820a8e11e2ad Mon Sep 17 00:00:00 2001
+From 286d1baff05b7c1a899ad9d73a41ed4d5b69e0d5 Mon Sep 17 00:00:00 2001
 From: Isaac Boukris <iboukris@gmail.com>
 Date: Thu, 20 Aug 2020 12:09:05 +0200
-Subject: [PATCH 089/107] Add smb2cli_session_get_encryption_cipher()
+Subject: [PATCH 088/104] Add smb2cli_session_get_encryption_cipher()
 
 When 'session->smb2->should_encrypt' is true, the client MUST encrypt
 all transport messages (see also MS-SMB2 3.2.4.1.8).
@@ -11231,13 +11138,13 @@ index 2afc7165cd9..db5f5d58799 100644
  struct smbXcli_tcon *smbXcli_tcon_create(TALLOC_CTX *mem_ctx);
  struct smbXcli_tcon *smbXcli_tcon_copy(TALLOC_CTX *mem_ctx,
 -- 
-2.28.0
+2.29.2
 
 
-From 3f77e6cb6220d50b75ceb197e26813e9e5244cc0 Mon Sep 17 00:00:00 2001
+From 34242b72abc65a100f6d19e98369b926ffdd17b9 Mon Sep 17 00:00:00 2001
 From: Isaac Boukris <iboukris@gmail.com>
 Date: Thu, 20 Aug 2020 12:18:21 +0200
-Subject: [PATCH 090/107] Add dcerpc_transport_encrypted()
+Subject: [PATCH 089/104] Add dcerpc_transport_encrypted()
 
 Signed-off-by: Isaac Boukris <iboukris@samba.org>
 Reviewed-by: Stefan Metzmacher <metze@samba.org>
@@ -11323,13 +11230,13 @@ index bd79a072bc8..6ea27a8d9a3 100644
    create a secondary context from a primary connection
  
 -- 
-2.28.0
+2.29.2
 
 
-From 4045c677a3ea3c44e5509025c1c7d03936ba9d82 Mon Sep 17 00:00:00 2001
+From 3aea4bbd34849aedca16a4a6baf0bdf914ddde81 Mon Sep 17 00:00:00 2001
 From: Isaac Boukris <iboukris@gmail.com>
 Date: Thu, 20 Aug 2020 12:35:01 +0200
-Subject: [PATCH 091/107] Add py binding for dcerpc_transport_encrypted
+Subject: [PATCH 090/104] Add py binding for dcerpc_transport_encrypted
 
 Signed-off-by: Isaac Boukris <iboukris@samba.org>
 Reviewed-by: Stefan Metzmacher <metze@samba.org>
@@ -11370,13 +11277,13 @@ index be914ed5f14..309a6d72e26 100644
  };
  
 -- 
-2.28.0
+2.29.2
 
 
-From 07a87eaff7e2e18c2d462f4caff95cace92a0130 Mon Sep 17 00:00:00 2001
+From 0f6af3877dd1f84f2813e491fa3508f5378400cd Mon Sep 17 00:00:00 2001
 From: Isaac Boukris <iboukris@gmail.com>
 Date: Thu, 20 Aug 2020 12:44:08 +0200
-Subject: [PATCH 092/107] selftest: add a test for py dce transport_encrypted
+Subject: [PATCH 091/104] selftest: add a test for py dce transport_encrypted
 
 Signed-off-by: Isaac Boukris <iboukris@samba.org>
 Reviewed-by: Stefan Metzmacher <metze@samba.org>
@@ -11435,13 +11342,13 @@ index 8e0d6a5ef0a..24e4ac77d89 100644
          objectAttr = lsa.ObjectAttribute()
          objectAttr.sec_qos = lsa.QosInfo()
 -- 
-2.28.0
+2.29.2
 
 
-From 1c74d87e4dfe78d6e884c9bb4e57ec383d632a88 Mon Sep 17 00:00:00 2001
+From 204dbcb972e85497960fffa68b8309f7d28b1c00 Mon Sep 17 00:00:00 2001
 From: Isaac Boukris <iboukris@gmail.com>
 Date: Thu, 20 Aug 2020 12:47:12 +0200
-Subject: [PATCH 093/107] Add CreateTrustedDomainRelax wrapper for fips mode
+Subject: [PATCH 092/104] Add CreateTrustedDomainRelax wrapper for fips mode
 
 Signed-off-by: Isaac Boukris <iboukris@samba.org>
 Reviewed-by: Stefan Metzmacher <metze@samba.org>
@@ -11521,13 +11428,13 @@ index 00000000000..b4df0fa5bb8
 +
 +    return lsaconn.CreateTrustedDomainEx2(policy, trust_info, auth_info, mask)
 -- 
-2.28.0
+2.29.2
 
 
-From 067c8d73800b928b02bcb1095c13083d9e0e368d Mon Sep 17 00:00:00 2001
+From 7240d19414330b3cebc0b9633b60b3e07a41110a Mon Sep 17 00:00:00 2001
 From: Isaac Boukris <iboukris@gmail.com>
 Date: Thu, 20 Aug 2020 12:49:17 +0200
-Subject: [PATCH 094/107] Use the new CreateTrustedDomainRelax()
+Subject: [PATCH 093/104] Use the new CreateTrustedDomainRelax()
 
 Signed-off-by: Isaac Boukris <iboukris@samba.org>
 Reviewed-by: Stefan Metzmacher <metze@samba.org>
@@ -11628,13 +11535,13 @@ index 1d12c362911..93a3258d28d 100644
              if enc_types:
                  self.outf.write("Setting supported encryption types on local TDO.\n")
 -- 
-2.28.0
+2.29.2
 
 
-From 72dfcc923d0cf8054cb0f011e8405fa96b9ec6e0 Mon Sep 17 00:00:00 2001
+From 6d8e8f07766fd6b43baff3b9495b927b28c142e6 Mon Sep 17 00:00:00 2001
 From: Isaac Boukris <iboukris@gmail.com>
 Date: Tue, 1 Sep 2020 20:14:29 +0300
-Subject: [PATCH 095/107] selftest: add a test for the CreateTrustedDomainRelax
+Subject: [PATCH 094/104] selftest: add a test for the CreateTrustedDomainRelax
  wrapper
 
 Originally copied from 'source4/scripting/devel/createtrust'
@@ -11813,13 +11720,13 @@ index 3a903a7eee0..96f51b68cfc 100755
  # Right now ad_dc has mdb and ad_dc_ntvfs has tdb
  mdb_testenv = "ad_dc"
 -- 
-2.28.0
+2.29.2
 
 
-From 341cc046bf816ad5818932c6c5d170a2a9a38783 Mon Sep 17 00:00:00 2001
+From e4290d0a47d020a726051e67d18f6a5378001bb3 Mon Sep 17 00:00:00 2001
 From: Isaac Boukris <iboukris@gmail.com>
 Date: Thu, 5 Nov 2020 15:38:19 +0200
-Subject: [PATCH 096/107] Remove source4/scripting/devel/createtrust script
+Subject: [PATCH 095/104] Remove source4/scripting/devel/createtrust script
 
 We now have the 'samba-tool domain trust' command.
 
@@ -11968,13 +11875,13 @@ index 26b0d0dcb68..00000000000
 -                                                     auth_info,
 -                                                     security.SEC_STD_DELETE)
 -- 
-2.28.0
+2.29.2
 
 
-From f51b23a9b8ad22d4cd4d7dea3ed8f0150974a209 Mon Sep 17 00:00:00 2001
+From 840be1b927ac2600f548d9c1e504f77de6c84f96 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Fri, 6 Nov 2020 14:30:26 +0100
-Subject: [PATCH 097/107] s3:rpc_server: Use gnutls_cipher_decrypt() in
+Subject: [PATCH 096/104] s3:rpc_server: Use gnutls_cipher_decrypt() in
  get_trustdom_auth_blob()
 
 It doesn't matter for RC4, but just to be correct.
@@ -12000,13 +11907,13 @@ index 198387424e6..e749caf2551 100644
  				   auth_blob->length);
  	gnutls_cipher_deinit(cipher_hnd);
 -- 
-2.28.0
+2.29.2
 
 
-From 7b24fdcb4a797b1daa97750f8a2c4f2c603115f3 Mon Sep 17 00:00:00 2001
+From e7b7b3f4aec8fb6d37375934f0f193fea6649f18 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Fri, 6 Nov 2020 14:33:38 +0100
-Subject: [PATCH 098/107] s4:rpc_server: Use gnutls_cipher_decrypt() in
+Subject: [PATCH 097/104] s4:rpc_server: Use gnutls_cipher_decrypt() in
  get_trustdom_auth_blob()
 
 It doesn't matter for RC4, but just to be correct.
@@ -12032,13 +11939,13 @@ index 8333cb149b6..4bb8aaa9592 100644
  				   auth_blob->length);
  	gnutls_cipher_deinit(cipher_hnd);
 -- 
-2.28.0
+2.29.2
 
 
-From acbb59f45cb2b4c35df678ba774425180e9cf8c6 Mon Sep 17 00:00:00 2001
+From 3c57cdaa7013bc01ac6b3d65dade151526cacc5b Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Thu, 20 Aug 2020 13:40:21 +0200
-Subject: [PATCH 099/107] s3:rpc_server: Allow to use RC4 for creating trusts
+Subject: [PATCH 098/104] s3:rpc_server: Allow to use RC4 for creating trusts
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
 Reviewed-by: Alexander Bokovoy <ab@samba.org>
@@ -12099,13 +12006,13 @@ index e749caf2551..d6d606ddeca 100644
  		status = gnutls_error_to_ntstatus(rc, NT_STATUS_CRYPTO_SYSTEM_INVALID);
  		goto out;
 -- 
-2.28.0
+2.29.2
 
 
-From a4d0e69eb7a429a13e456cff7f96870e87791694 Mon Sep 17 00:00:00 2001
+From 2f22b25cb718c70383ed3ba8ebd91d9f317c455e Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Thu, 20 Aug 2020 13:51:39 +0200
-Subject: [PATCH 100/107] s4:rpc_server: Allow to use RC4 for creating trusts
+Subject: [PATCH 099/104] s4:rpc_server: Allow to use RC4 for creating trusts
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
 Reviewed-by: Alexander Bokovoy <ab@samba.org>
@@ -12171,13 +12078,13 @@ index 4bb8aaa9592..5b3ef71d458 100644
  		nt_status = gnutls_error_to_ntstatus(rc, NT_STATUS_CRYPTO_SYSTEM_INVALID);
  		goto out;
 -- 
-2.28.0
+2.29.2
 
 
-From f327133ced90a52d1ff9e104b1722876b21b7a78 Mon Sep 17 00:00:00 2001
+From 32a6dbc4bca9f104d7d88eaea2afce20416256d1 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Fri, 6 Nov 2020 10:13:48 +0100
-Subject: [PATCH 101/107] sefltest: Enable the dcerpc.createtrustrelax test
+Subject: [PATCH 100/104] sefltest: Enable the dcerpc.createtrustrelax test
  against ad_dc_fips
 
 Signed-off-by: Andreas Schneider <asn@samba.org>
@@ -12201,53 +12108,13 @@ index 80effda8343..00000000000
 @@ -1 +0,0 @@
 -^samba.tests.dcerpc.createtrustrelax.samba.tests.dcerpc.createtrustrelax.CreateTrustedDomainRelaxTest.test_create_trust_relax_encrypt\(ad_dc_fips\)
 -- 
-2.28.0
+2.29.2
 
 
-From 721f97817de2d1e14d99459f9e6af9fccf11b621 Mon Sep 17 00:00:00 2001
-From: Jeremy Allison <jra@samba.org>
-Date: Thu, 5 Nov 2020 15:48:08 -0800
-Subject: [PATCH 102/107] s3: spoolss: Make parameters in call to
- user_ok_token() match all other uses.
-
-We already have p->session_info->unix_info->unix_name, we don't
-need to go through a legacy call to uidtoname(p->session_info->unix_token->uid).
-
-BUG: https://bugzilla.samba.org/show_bug.cgi?id=14568
-
-Signed-off-by: Jeremy Allison <jra@samba.org>
-Reviewed-by: Andrew Bartlett <abartlet@samba.org>
-
-Autobuild-User(master): Andrew Bartlett <abartlet@samba.org>
-Autobuild-Date(master): Mon Nov  9 04:10:45 UTC 2020 on sn-devel-184
-
-(cherry picked from commit e5e1759057a767f517bf480a2172a36623df2799)
----
- source3/rpc_server/spoolss/srv_spoolss_nt.c | 3 ++-
- 1 file changed, 2 insertions(+), 1 deletion(-)
-
-diff --git a/source3/rpc_server/spoolss/srv_spoolss_nt.c b/source3/rpc_server/spoolss/srv_spoolss_nt.c
-index e98401a4365..906fab2adb5 100644
---- a/source3/rpc_server/spoolss/srv_spoolss_nt.c
-+++ b/source3/rpc_server/spoolss/srv_spoolss_nt.c
-@@ -1880,7 +1880,8 @@ WERROR _spoolss_OpenPrinterEx(struct pipes_struct *p,
- 			return WERR_ACCESS_DENIED;
- 		}
- 
--		if (!user_ok_token(uidtoname(p->session_info->unix_token->uid), NULL,
-+		if (!user_ok_token(p->session_info->unix_info->unix_name,
-+				   p->session_info->info->domain_name,
- 				   p->session_info->security_token, snum) ||
- 		    !W_ERROR_IS_OK(print_access_check(p->session_info,
- 						      p->msg_ctx,
--- 
-2.28.0
-
-
-From a078205ce3816c175cd16dc22875dc147a5da645 Mon Sep 17 00:00:00 2001
+From ce72237a2ac40da4b78afbcceab13d5e58e4fe5e Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Wed, 11 Nov 2020 13:42:06 +0100
-Subject: [PATCH 103/107] s3:smbd: Fix possible null pointer dereference in
+Subject: [PATCH 101/104] s3:smbd: Fix possible null pointer dereference in
  token_contains_name()
 
 BUG: https://bugzilla.samba.org/show_bug.cgi?id=14572
@@ -12277,13 +12144,13 @@ index 57754a0f766..694c0c290e8 100644
  		/* Check if username starts with domain name */
  		if (domain_len > 0) {
 -- 
-2.28.0
+2.29.2
 
 
-From 5654101584b7742e684d12e6aea43e5004142dcb Mon Sep 17 00:00:00 2001
+From 08cd57786058ba735931a166c13375ce8a02e0e9 Mon Sep 17 00:00:00 2001
 From: Alexander Bokovoy <ab@samba.org>
 Date: Tue, 10 Nov 2020 17:35:24 +0200
-Subject: [PATCH 104/107] lookup_name: allow lookup names prefixed with DNS
+Subject: [PATCH 102/104] lookup_name: allow lookup names prefixed with DNS
  forest root for FreeIPA DC
 
 In FreeIPA deployment with active Global Catalog service, when a two-way
@@ -12387,13 +12254,13 @@ index 82c47b3145b..864246da56e 100644
  
  	if ((flags & LOOKUP_NAME_BUILTIN) &&
 -- 
-2.28.0
+2.29.2
 
 
-From efa59aa4b2455ea3bc4d0fd0358b160858626585 Mon Sep 17 00:00:00 2001
+From 0f694e82b7504bc902b08cfa1575099963cccd51 Mon Sep 17 00:00:00 2001
 From: Alexander Bokovoy <ab@samba.org>
 Date: Wed, 11 Nov 2020 14:42:55 +0200
-Subject: [PATCH 105/107] auth_sam: use pdb_get_domain_info to look up DNS
+Subject: [PATCH 103/104] auth_sam: use pdb_get_domain_info to look up DNS
  forest information
 
 When Samba is used as a part of FreeIPA domain controller, Windows
@@ -12610,13 +12477,13 @@ index 3c12f959faf..e8e0d543f8c 100644
  		DBG_INFO("%s is not our domain name (DC for %s)\n",
  			 effective_domain, lp_workgroup());
 -- 
-2.28.0
+2.29.2
 
 
-From b79d352f075faab806cc4daf5ed03a0fc3266158 Mon Sep 17 00:00:00 2001
+From d1de17ecd572d827f38042d7a17536900b55b889 Mon Sep 17 00:00:00 2001
 From: Andreas Schneider <asn@samba.org>
 Date: Fri, 27 Nov 2020 11:22:15 +0100
-Subject: [PATCH 106/107] docs-xml: Add a section about weak crypto in testparm
+Subject: [PATCH 104/104] docs-xml: Add a section about weak crypto in testparm
  manpage
 
 BUG: https://bugzilla.samba.org/show_bug.cgi?id=14583
@@ -12653,44 +12520,5 @@ index 9099cda010f..7c7abf50e8b 100644
  
  
 -- 
-2.28.0
-
-
-From e7c5dc98f988afc5377390369f6094474e39e09d Mon Sep 17 00:00:00 2001
-From: Isaac Boukris <iboukris@gmail.com>
-Date: Tue, 14 Jul 2020 22:38:06 +0200
-Subject: [PATCH 107/107] s3-libads: Pass timeout to open_socket_out in ms
-
-BUG: https://bugzilla.samba.org/show_bug.cgi?id=13124
-
-Signed-off-by: Isaac Boukris <iboukris@samba.org>
-Reviewed-by: Andreas Schneider <asn@samba.org>
-
-Autobuild-User(master): Andreas Schneider <asn@cryptomilk.org>
-Autobuild-Date(master): Thu Jul 16 10:41:40 UTC 2020 on sn-devel-184
-
-(cherry picked from commit d67e9149a612044e247e7a4d78913ecf396c69fc)
----
- source3/libads/ldap.c | 4 +++-
- 1 file changed, 3 insertions(+), 1 deletion(-)
-
-diff --git a/source3/libads/ldap.c b/source3/libads/ldap.c
-index 10ab043f721..ee4628a09a2 100755
---- a/source3/libads/ldap.c
-+++ b/source3/libads/ldap.c
-@@ -96,9 +96,11 @@ static void gotalarm_sig(int signum)
- 	{
- 		int fd = -1;
- 		NTSTATUS status = NT_STATUS_UNSUCCESSFUL;
-+		unsigned timeout_ms = 1000 * to;
- 
--		status = open_socket_out(ss, port, to, &fd);
-+		status = open_socket_out(ss, port, timeout_ms, &fd);
- 		if (!NT_STATUS_IS_OK(status)) {
-+			DEBUG(3, ("open_socket_out: failed to open socket\n"));
- 			return NULL;
- 		}
- 
--- 
-2.28.0
+2.29.2
 

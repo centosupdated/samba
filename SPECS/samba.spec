@@ -96,9 +96,9 @@
 
 %define samba_requires_eq()  %(LC_ALL="C" echo '%*' | xargs -r rpm -q --qf 'Requires: %%{name} = %%{epoch}:%%{version}\\n' | sed -e 's/ (none):/ /' -e 's/ 0:/ /' | grep -v "is not")
 
-%global main_release 5
+%global main_release 1
 
-%global samba_version 4.13.2
+%global samba_version 4.13.3
 %global talloc_version 2.3.1
 %global tdb_version 1.4.3
 %global tevent_version 0.10.2
@@ -3776,6 +3776,9 @@ fi
 %endif
 
 %changelog
+* Wed Dec 16 2020 Andreas Schneider <asn@redhat.com> - 4.13.3-1
+- related: #1878109 - Rebase Samba to version 4.13.3
+
 * Fri Dec 04 2020 Andreas Schneider <asn@redhat.com> - 4.13.2-5
 - resolves: #1904174 - Fix ldap timeout with 'net ads join'
 
