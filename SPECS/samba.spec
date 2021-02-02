@@ -96,7 +96,7 @@
 
 %define samba_requires_eq()  %(LC_ALL="C" echo '%*' | xargs -r rpm -q --qf 'Requires: %%{name} = %%{epoch}:%%{version}\\n' | sed -e 's/ (none):/ /' -e 's/ 0:/ /' | grep -v "is not")
 
-%global main_release 1
+%global main_release 2
 
 %global samba_version 4.13.3
 %global talloc_version 2.3.1
@@ -3776,6 +3776,9 @@ fi
 %endif
 
 %changelog
+* Fri Jan 29 2021 Andreas Schneider <asn@redhat.com> - 4.13.3-2
+- resolves: #1909647 - Fix winbind in trust scenarios with connection issues
+
 * Wed Dec 16 2020 Andreas Schneider <asn@redhat.com> - 4.13.3-1
 - related: #1878109 - Rebase Samba to version 4.13.3
 
