@@ -8,7 +8,7 @@
 
 %define samba_requires_eq()  %(LC_ALL="C" echo '%*' | xargs -r rpm -q --qf 'Requires: %%{name} = %%{epoch}:%%{version}\\n' | sed -e 's/ (none):/ /' -e 's/ 0:/ /' | grep -v "is not")
 
-%define main_release 12
+%define main_release 14
 
 %define samba_version 4.12.3
 %define talloc_version 2.3.1
@@ -101,7 +101,7 @@
 
 Name:           samba
 Version:        %{samba_version}
-Release:        %{samba_release}.3
+Release:        %{samba_release}
 
 %if 0%{?rhel}
 Epoch:          0
@@ -136,10 +136,11 @@ Source201:      README.downgrade
 Patch0:         samba-4.12-gnutls-priority-list.patch
 Patch1:         dnshostname_all.patch
 Patch2:         samba-4.12-fix_pam_winbind_manpage.patch
-Patch3:	        ldapsslads-v4-12.patch
+Patch3:         ldapsslads-v4-12.patch
 Patch4:         samba-4.12-fix_winbind_lookuprids.patch
 Patch5:         samba-4.12-user-gencache.patch
 Patch6:         samba-4.12-vfs_ChDir.patch
+Patch7:         samba-4.12-fix-dfs-links.patch
 
 Requires(pre): /usr/sbin/groupadd
 Requires(post): systemd
@@ -3582,6 +3583,9 @@ fi
 %endif
 
 %changelog
+* Fri Dec 04 2020 Andreas Schneider <asn@redhat.com> - 4.12.3-13
+- resolves: #1903555 - Fix dfs link in smbd
+
 * Wed Aug 12 2020 Alexander Bokovoy <abokovoy@redhat.com> - 4.12.3-12
 - resolves: #1868558 - cannot create a directory in home over SMB2, mkdirat returns EBADF
 
