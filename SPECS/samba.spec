@@ -8,7 +8,7 @@
 
 %define main_release 1
 
-%define samba_version 4.12.11
+%define samba_version 4.12.12
 %define talloc_version 2.3.1
 %define tdb_version 1.4.3
 %define tevent_version 0.10.2
@@ -109,7 +109,7 @@ URL:       https://www.samba.org
 # This is a xz recompressed file of https://ftp.samba.org/pub/samba/samba-%%{version}%%{pre_release}.tar.gz
 Source0:        https://ftp.samba.org/pub/samba/samba-%{version}%{pre_release}.tar.gz#/samba-%{version}%{pre_release}.tar.xz
 Source1:        https://ftp.samba.org/pub/samba/samba-%{version}%{pre_release}.tar.asc
-Source2:        gpgkey-52FBC0B86D954B0843324CDC6F33915B6568B7EA.gpg
+Source2:        gpgkey-AA99442FB680B620.gpg
 
 Source10:  samba.logrotate
 Source11:  smb.conf.vendor
@@ -1710,7 +1710,6 @@ rm -rf %{buildroot}
 %{_libdir}/samba/libsmb-transport-samba4.so
 %{_libdir}/samba/libsmbclient-raw-samba4.so
 %{_libdir}/samba/libsmbd-base-samba4.so
-%{_libdir}/samba/libsmbd-conn-samba4.so
 %{_libdir}/samba/libsmbd-shim-samba4.so
 %{_libdir}/samba/libsmbldaphelper-samba4.so
 %{_libdir}/samba/libsys-rw-samba4.so
@@ -3809,6 +3808,9 @@ rm -rf %{buildroot}
 %endif
 
 %changelog
+* Fri Mar 12 2021 - Anoop C S <anoopcs@samba.org> - 4.12.12-1
+- v4.12.12 GA
+
 * Mon Jan 18 2021 - Anoop C S <anoopcs@samba.org> - 4.12.11-1
 - v4.12.11 GA
 
