@@ -6,7 +6,7 @@
 # ctdb is enabled by default, you can disable it with: --without clustering
 %bcond_without clustering
 
-%define main_release 9
+%define main_release 13
 
 %define samba_version 4.10.16
 %define talloc_version 2.1.16
@@ -3299,6 +3299,15 @@ rm -rf %{buildroot}
 %endif # with_clustering_support
 
 %changelog
+* Wed Feb 03 2021 Andreas Schneider <asn@redhat.com> - 4.10.17-13
+- related: #1876839 - Fix double crash when requesting share mode lock
+
+* Wed Jan 20 2021 Andreas Schneider <asn@redhat.com> - 4.10.17-11
+- resolves: #1876839 - Fix double crash when requesting share mode lock
+
+* Tue Dec 22 2020 Andreas Schneider <asn@redhat.com> - 4.10.17-10
+- resolves: #1868327 - Fix winbind in trust scenaries with connection issues
+
 * Fri Nov 06 2020 Andreas Schneider <asn@redhat.com> - 4.10.17-9
 - related: #1853272 - Add back missing patch hunks
 
