@@ -8,11 +8,7 @@
 
 %define main_release 1
 
-%define samba_version 4.12.12
-%define talloc_version 2.3.1
-%define tdb_version 1.4.3
-%define tevent_version 0.10.2
-%define ldb_version 2.1.4
+%define samba_version 4.12.13
 # This should be rc1 or nil
 %define pre_release %nil
 
@@ -3808,6 +3804,9 @@ rm -rf %{buildroot}
 %endif
 
 %changelog
+* Thu Mar 25 2021 - Anoop C S <anoopcs@samba.org> - 4.12.13-1
+- v4.12.13 GA
+
 * Fri Mar 12 2021 - Anoop C S <anoopcs@samba.org> - 4.12.12-1
 - v4.12.12 GA
 
