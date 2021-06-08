@@ -6,7 +6,7 @@
 # ctdb is enabled by default, you can disable it with: --without clustering
 %bcond_without clustering
 
-%define main_release 13
+%define main_release 15
 
 %define samba_version 4.10.16
 %define talloc_version 2.1.16
@@ -150,6 +150,7 @@ Requires: %{name}-common-tools = %{samba_depver}
 Requires: %{name}-client-libs = %{samba_depver}
 Requires: %{name}-libs = %{samba_depver}
 %if %with_libwbclient
+Requires(post): libwbclient = %{samba_depver}
 Requires: libwbclient = %{samba_depver}
 %endif
 
@@ -373,6 +374,10 @@ Requires: %{name} = %{samba_depver}
 Requires: %{name}-libs = %{samba_depver}
 Requires: %{name}-dc-libs = %{samba_depver}
 Requires: %{name}-winbind = %{samba_depver}
+%if %{with_libwbclient}
+Requires(post): libwbclient = %{samba_depver}
+Requires: libwbclient = %{samba_depver}
+%endif
 %if %{with_dc}
 # samba-tool requirements, explicitly require python2 right now
 Requires: python2
@@ -652,6 +657,7 @@ Requires: %{name}-client-libs = %{samba_depver}
 Requires: %{name}-libs = %{samba_depver}
 Requires: %{name}-winbind-modules = %{samba_depver}
 %if %with_libwbclient
+Requires(post): libwbclient = %{samba_depver}
 Requires: libwbclient = %{samba_depver}
 %endif
 
@@ -3299,16 +3305,24 @@ rm -rf %{buildroot}
 %endif # with_clustering_support
 
 %changelog
-* Wed Feb 03 2021 Andreas Schneider <asn@redhat.com> - 4.10.17-13
+* Mon Apr 26 2021 Andreas Schneider <asn@redhat.com> - 4.10.16-15
+- resolves: #1949444 - Fix CVE-2021-20254
+
+* Mon Apr 12 2021 Andreas Schneider <asn@redhat.com> - 4.10.16-14
+- resolves: #1937867 - Fix possible core dump with printing support
+- resolves: #1930747 - Ensure that libwbclient has been updated before
+                       restarting services
+
+* Wed Feb 03 2021 Andreas Schneider <asn@redhat.com> - 4.10.16-13
 - related: #1876839 - Fix double crash when requesting share mode lock
 
-* Wed Jan 20 2021 Andreas Schneider <asn@redhat.com> - 4.10.17-11
+* Wed Jan 20 2021 Andreas Schneider <asn@redhat.com> - 4.10.16-11
 - resolves: #1876839 - Fix double crash when requesting share mode lock
 
-* Tue Dec 22 2020 Andreas Schneider <asn@redhat.com> - 4.10.17-10
+* Tue Dec 22 2020 Andreas Schneider <asn@redhat.com> - 4.10.16-10
 - resolves: #1868327 - Fix winbind in trust scenaries with connection issues
 
-* Fri Nov 06 2020 Andreas Schneider <asn@redhat.com> - 4.10.17-9
+* Fri Nov 06 2020 Andreas Schneider <asn@redhat.com> - 4.10.16-9
 - related: #1853272 - Add back missing patch hunks
 
 * Mon Nov 02 2020 Andreas Schneider <asn@redhat.com> - 4.10.16-8
