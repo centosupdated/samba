@@ -103,14 +103,14 @@
 
 %else
 %bcond_with vfs_io_uring
-#endif fedora || rhel8
+#endif fedora || rhel >= 8
 %endif
 
 %define samba_requires_eq()  %(LC_ALL="C" echo '%*' | xargs -r rpm -q --qf 'Requires: %%{name} = %%{epoch}:%%{version}\\n' | sed -e 's/ (none):/ /' -e 's/ 0:/ /' | grep -v "is not")
 
-%global main_release 4
+%global baserelease 0
 
-%global samba_version 4.14.4
+%global samba_version 4.14.5
 %global talloc_version 2.3.2
 %global tdb_version 1.4.3
 %global tevent_version 0.10.2
@@ -118,9 +118,9 @@
 # This should be rc1 or nil
 %global pre_release %nil
 
-%global samba_release %{main_release}
+%global samba_release %{baserelease}
 %if "x%{?pre_release}" != "x"
-%global samba_release 0.%{main_release}.%{pre_release}
+%global samba_release 0.%{baserelease}.%{pre_release}
 %endif
 
 # This is a network daemon, do a hardened build
@@ -389,31 +389,6 @@ Recommends:     logrotate
 Provides: samba4-common = %{samba_depver}
 Obsoletes: samba4-common < %{samba_depver}
 
-%if %{without dc} && %{without testsuite}
-Obsoletes: samba-dc < %{samba_depver}
-Obsoletes: samba-dc-libs < %{samba_depver}
-Obsoletes: samba-dc-bind-dlz < %{samba_depver}
-%endif
-
-# If only build glusterfs for RHGS and Fedora, so obsolete it on other version
-# of the distro
-%if %{without vfs_glusterfs}
-Obsoletes: samba-vfs-glusterfs < %{samba_depver}
-# endif without vfs_glusterfs
-%endif
-
-# ctdb-tests package has been dropped if we do not build the testsuite
-%if %{with clustering}
-%if %{without testsuite}
-Obsoletes: ctdb-tests < %{samba_depver}
-Obsoletes: ctdb-tests-debuginfo < %{samba_depver}
-# endif without testsuite
-%endif
-# endif with clustering
-%endif
-
-Provides: bundled(libreplace)
-
 %description common
 samba-common provides files necessary for both the server and client
 packages of Samba.
@@ -429,6 +404,29 @@ Requires: libwbclient = %{samba_depver}
 %endif
 
 Provides: bundled(libreplace)
+
+%if %{without dc} && %{without testsuite}
+Obsoletes: samba-dc < %{samba_depver}
+Obsoletes: samba-dc-libs < %{samba_depver}
+Obsoletes: samba-dc-bind-dlz < %{samba_depver}
+%endif
+
+# ctdb-tests package has been dropped if we do not build the testsuite
+%if %{with clustering}
+%if %{without testsuite}
+Obsoletes: ctdb-tests < %{samba_depver}
+Obsoletes: ctdb-tests-debuginfo < %{samba_depver}
+# endif without testsuite
+%endif
+# endif with clustering
+%endif
+
+# If only build glusterfs for RHGS and Fedora, so obsolete it on other version
+# of the distro
+%if %{without vfs_glusterfs}
+Obsoletes: samba-vfs-glusterfs < %{samba_depver}
+# endif without vfs_glusterfs
+%endif
 
 %description common-libs
 The samba-common-libs package contains internal libraries needed by the
@@ -945,7 +943,7 @@ projects to store temporary data. If an application is already using TDB for
 temporary data it is very easy to convert that application to be cluster aware
 and use CTDB instead.
 
-#endif with selftest
+#endif with testsuite
 %endif
 #endif with clustering
 %endif
@@ -3893,6 +3891,14 @@ fi
 %endif
 
 %changelog
+* Thu Jun 10 2021 Andreas Schneider <asn@redhat.com> - 4.14.4-0
+- related: rhbz#1944657 - Update to version 4.14.5
+- resolves: rhbz#1969787 - Fix memory leak in RPC server
+- resolves: rhbz#1954974 - Validate smb.conf option for domain members with testparm
+- resolves: rhbz#1963298 - Fix smbd trying to delete files with wrong permissions
+- resolves: rhbz#1890008 - Update rpcclient manpage to list all available commands
+- resolves: rhbz#1857254 - Update smbcacls manpage to document inhertance flags
+
 * Wed May 12 2021 Andreas Schneider <asn@redhat.com> - 4.14.4-4
 - related: rhbz#1944657 - Fix possible upgrade issues
 
