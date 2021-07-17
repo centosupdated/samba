@@ -108,7 +108,7 @@
 
 %define samba_requires_eq()  %(LC_ALL="C" echo '%*' | xargs -r rpm -q --qf 'Requires: %%{name} = %%{epoch}:%%{version}\\n' | sed -e 's/ (none):/ /' -e 's/ 0:/ /' | grep -v "is not")
 
-%global baserelease 0
+%global baserelease 2
 
 %global samba_version 4.14.5
 %global talloc_version 2.3.2
@@ -176,6 +176,8 @@ Source13:       pam_winbind.conf
 Source14:       samba.pamd
 
 Source201:      README.downgrade
+
+Patch0:         samba-4.14-raise-dfs-enoent-debug-level.patch
 
 Requires(pre): /usr/sbin/groupadd
 Requires(post): systemd
@@ -551,6 +553,20 @@ Provides: bundled(libreplace)
 %description vfs-cephfs
 Samba VFS module for Ceph distributed storage system integration.
 #endif with vfs_cephfs
+%endif
+
+### IOURING
+%if %{with vfs_io_uring}
+%package vfs-iouring
+Summary: Samba VFS module for io_uring
+Requires: %{name} = %{samba_depver}
+Requires: %{name}-libs = %{samba_depver}
+
+Provides: bundled(libreplace)
+
+%description vfs-iouring
+Samba VFS module for io_uring instance integration.
+#endif with vfs_io_uring
 %endif
 
 ### GLUSTER
@@ -1473,9 +1489,6 @@ fi
 %{_libdir}/samba/vfs/full_audit.so
 %{_libdir}/samba/vfs/gpfs.so
 %{_libdir}/samba/vfs/glusterfs_fuse.so
-%if %{with vfs_io_uring}
-%{_libdir}/samba/vfs/io_uring.so
-%endif
 %{_libdir}/samba/vfs/linux_xfs_sgid.so
 %{_libdir}/samba/vfs/media_harmony.so
 %{_libdir}/samba/vfs/offline.so
@@ -1533,9 +1546,6 @@ fi
 %{_mandir}/man8/vfs_full_audit.8*
 %{_mandir}/man8/vfs_gpfs.8*
 %{_mandir}/man8/vfs_glusterfs_fuse.8*
-%if %{with vfs_io_uring}
-%{_mandir}/man8/vfs_io_uring.8*
-%endif
 %{_mandir}/man8/vfs_linux_xfs_sgid.8*
 %{_mandir}/man8/vfs_media_harmony.8*
 %{_mandir}/man8/vfs_offline.8*
@@ -2093,6 +2103,13 @@ fi
 %{_libdir}/samba/vfs/ceph_snapshots.so
 %{_mandir}/man8/vfs_ceph.8*
 %{_mandir}/man8/vfs_ceph_snapshots.8*
+%endif
+
+### VFS-IOURING
+%if %{with vfs_io_uring}
+%files vfs-iouring
+%{_libdir}/samba/vfs/io_uring.so
+%{_mandir}/man8/vfs_io_uring.8*
 %endif
 
 ### VFS-GLUSTERFS
@@ -3891,6 +3908,13 @@ fi
 %endif
 
 %changelog
+* Tue Jul 13 2021 Andreas Schneider <asn@redhat.com> -  4.14.4-2
+- related: rhbz#1980346 - Rebuild for libtalloc 0.11.0
+
+* Thu Jun 24 2021 Andreas Schneider <asn@redhat.com> - 4.14.4-1
+- resolves: rhbz#1974792 - Create a subpackage for vfs-io-uring
+- resolves: rhbz#1965397 - Raise log level for dfs ENOENT debug message
+
 * Thu Jun 10 2021 Andreas Schneider <asn@redhat.com> - 4.14.4-0
 - related: rhbz#1944657 - Update to version 4.14.5
 - resolves: rhbz#1969787 - Fix memory leak in RPC server
