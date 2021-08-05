@@ -6,7 +6,7 @@
 # ctdb is enabled by default, you can disable it with: --without clustering
 %bcond_without clustering
 
-%define main_release 1
+%define main_release 100
 
 %define samba_version 4.13.10
 # This should be rc1 or nil
@@ -3842,6 +3842,9 @@ rm -rf %{buildroot}
 %endif
 
 %changelog
+* Thu Aug 05 2021 - Anoop C S <anoopcs@samba.org> - 4.13.10-100
+- Initial CentOS 8 Stream release
+
 * Wed Jul 14 2021 - Anoop C S <anoopcs@samba.org> - 4.13.10-1
 - v4.13.10 GA
 
