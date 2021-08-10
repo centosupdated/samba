@@ -96,7 +96,7 @@
 
 %define samba_requires_eq()  %(LC_ALL="C" echo '%*' | xargs -r rpm -q --qf 'Requires: %%{name} = %%{epoch}:%%{version}\\n' | sed -e 's/ (none):/ /' -e 's/ 0:/ /' | grep -v "is not")
 
-%global main_release 3
+%global main_release 4
 
 %global samba_version 4.13.3
 %global talloc_version 2.3.1
@@ -3784,6 +3784,11 @@ fi
 %endif
 
 %changelog
+* Thu Jun 10 2021 Andreas Schneider <asn@redhat.com> - 4.13.3-4
+- resolves: #1964314 - Fix ldconfig warning about libsmbldap.so.2
+- resolves: #1964398 - Fix smbd trying to delete files with wrong permissions
+- resolves: #1969831 - Fix memory leak in RPC server
+
 * Thu Feb 04 2021 Andreas Schneider <asn@redhat.com> - 4.13.3-3
 - resolves: #1924615 - Fix a memcache bug when cache is full
 - resolves: #1924571 - Ensure that libwbclient has been updated before
