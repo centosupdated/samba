@@ -8,7 +8,7 @@
 
 %define main_release 100
 
-i%define samba_version 4.14.7
+%define samba_version 4.14.7
 # This should be rc1 or nil
 %define pre_release %nil
 
