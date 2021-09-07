@@ -8,7 +8,7 @@
 
 %define main_release 100
 
-%define samba_version 4.13.10
+%define samba_version 4.13.11
 # This should be rc1 or nil
 %define pre_release %nil
 
@@ -3842,6 +3842,9 @@ rm -rf %{buildroot}
 %endif
 
 %changelog
+* Tue Sep 07 2021 - Anoop C S <anoopcs@samba.org> - 4.13.11-100
+- v4.13.11 GA
+
 * Thu Aug 05 2021 - Anoop C S <anoopcs@samba.org> - 4.13.10-100
 - Initial CentOS 8 Stream release
 
