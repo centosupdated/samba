@@ -8,7 +8,7 @@
 
 %define main_release 1
 
-%define samba_version 4.14.8
+%define samba_version 4.14.9
 # This should be rc1 or nil
 %define pre_release %nil
 
@@ -2755,6 +2755,8 @@ rm -rf %{buildroot}
 %{python3_sitearch}/samba/tests/krb5/__pycache__/raw_testcase.*.pyc
 %{python3_sitearch}/samba/tests/krb5/__pycache__/rfc4120_constants.*.pyc
 %{python3_sitearch}/samba/tests/krb5/__pycache__/rfc4120_pyasn1.*.pyc
+%{python3_sitearch}/samba/tests/krb5/__pycache__/rodc_tests.*.pyc
+%{python3_sitearch}/samba/tests/krb5/__pycache__/salt_tests.*.pyc
 %{python3_sitearch}/samba/tests/krb5/__pycache__/test_ccache.*.pyc
 %{python3_sitearch}/samba/tests/krb5/__pycache__/test_ldap.*.pyc
 %{python3_sitearch}/samba/tests/krb5/__pycache__/test_rpc.*.pyc
@@ -2774,6 +2776,8 @@ rm -rf %{buildroot}
 %{python3_sitearch}/samba/tests/krb5/raw_testcase.py
 %{python3_sitearch}/samba/tests/krb5/rfc4120_constants.py
 %{python3_sitearch}/samba/tests/krb5/rfc4120_pyasn1.py
+%{python3_sitearch}/samba/tests/krb5/rodc_tests.py
+%{python3_sitearch}/samba/tests/krb5/salt_tests.py
 %{python3_sitearch}/samba/tests/krb5/test_ccache.py
 %{python3_sitearch}/samba/tests/krb5/test_ldap.py
 %{python3_sitearch}/samba/tests/krb5/test_rpc.py
@@ -3893,6 +3897,9 @@ rm -rf %{buildroot}
 %endif
 
 %changelog
+* Thu Oct 28 2021 - Anoop C S <anoopcs@samba.org> - 4.14.9-1
+- v4.14.9 GA
+
 * Wed Oct 06 2021 - Anoop C S <anoopcs@samba.org> - 4.14.8-1
 - v4.14.8 GA
 
