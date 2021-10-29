@@ -8,7 +8,7 @@
 
 %define main_release 100
 
-%define samba_version 4.13.12
+%define samba_version 4.13.13
 # This should be rc1 or nil
 %define pre_release %nil
 
@@ -2737,6 +2737,8 @@ rm -rf %{buildroot}
 %{python3_sitearch}/samba/tests/krb5/__pycache__/raw_testcase.*.pyc
 %{python3_sitearch}/samba/tests/krb5/__pycache__/rfc4120_constants.*.pyc
 %{python3_sitearch}/samba/tests/krb5/__pycache__/rfc4120_pyasn1.*.pyc
+%{python3_sitearch}/samba/tests/krb5/__pycache__/rodc_tests.*.pyc
+%{python3_sitearch}/samba/tests/krb5/__pycache__/salt_tests.*.pyc
 %{python3_sitearch}/samba/tests/krb5/__pycache__/simple_tests.*.pyc
 %{python3_sitearch}/samba/tests/krb5/__pycache__/s4u_tests.*.pyc
 %{python3_sitearch}/samba/tests/krb5/__pycache__/test_ccache.*.pyc
@@ -2756,6 +2758,8 @@ rm -rf %{buildroot}
 %{python3_sitearch}/samba/tests/krb5/raw_testcase.py
 %{python3_sitearch}/samba/tests/krb5/rfc4120_constants.py
 %{python3_sitearch}/samba/tests/krb5/rfc4120_pyasn1.py
+%{python3_sitearch}/samba/tests/krb5/rodc_tests.py
+%{python3_sitearch}/samba/tests/krb5/salt_tests.py
 %{python3_sitearch}/samba/tests/krb5/simple_tests.py
 %{python3_sitearch}/samba/tests/krb5/s4u_tests.py
 %{python3_sitearch}/samba/tests/krb5/test_ccache.py
@@ -3871,6 +3875,9 @@ rm -rf %{buildroot}
 %endif
 
 %changelog
+* Fri Oct 29 2021 - Anoop C S <anoopcs@samba.org> - 4.13.13-100
+- v4.13.13 GA
+
 * Thu Sep 23 2021 - Anoop C S <anoopcs@samba.org> - 4.13.12-100
 - v4.13.12 GA
 
@@ -3879,40 +3886,3 @@ rm -rf %{buildroot}
 
 * Thu Aug 05 2021 - Anoop C S <anoopcs@samba.org> - 4.13.10-100
 - Initial CentOS 8 Stream release
-
-* Wed Jul 14 2021 - Anoop C S <anoopcs@samba.org> - 4.13.10-1
-- v4.13.10 GA
-
-* Tue May 11 2021 - Anoop C S <anoopcs@samba.org> - 4.13.9-1
-- v4.13.9 GA
-
-* Thu Apr 29 2021 - Anoop C S <anoopcs@samba.org> - 4.13.8-1
-- v4.13.8 GA
-
-* Fri Mar 26 2021 - Anoop C S <anoopcs@samba.org> - 4.13.7-1
-- v4.13.7 GA
-
-* Thu Mar 25 2021 - Anoop C S <anoopcs@samba.org> - 4.13.6-1
-- v4.13.6 GA
-
-* Wed Mar 10 2021 - Anoop C S <anoopcs@samba.org> - 4.13.5-1
-- v4.13.5 GA
-
-* Thu Jan 28 2021 - Anoop C S <anoopcs@samba.org> - 4.13.4-1
-- v4.13.4 GA
-
-* Tue Dec 15 2020 - Anoop C S <anoopcs@samba.org> - 4.13.3-1
-- v4.13.3 GA
-
-* Tue Dec 08 2020 - Anoop C S <anoopcs@samba.org> - 4.13.2-2
-- Fix crash in GlusterFS VFS module
-- resolves: https://bugzilla.samba.org/show_bug.cgi?id=14486
-
-* Thu Nov 05 2020 - Anoop C S <anoopcs@samba.org> - 4.13.2-1
-- v4.13.2 GA
-
-* Sun Nov 01 2020 - Anoop C S <anoopcs@samba.org> - 4.13.1-1
-- v4.13.1 GA
-
-* Mon Sep 28 2020 - Anoop C S <anoopcs@samba.org> - 4.13.0-1
-- Initial version
