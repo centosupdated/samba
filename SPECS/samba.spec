@@ -96,7 +96,7 @@
 
 %define samba_requires_eq()  %(LC_ALL="C" echo '%*' | xargs -r rpm -q --qf 'Requires: %%{name} = %%{epoch}:%%{version}\\n' | sed -e 's/ (none):/ /' -e 's/ 0:/ /' | grep -v "is not")
 
-%global main_release 4
+%global main_release 5
 
 %global samba_version 4.13.3
 %global talloc_version 2.3.1
@@ -170,6 +170,7 @@ Source201:      README.downgrade
 #
 # Generate the patchset using: git format-patch -l1 --stdout -N > samba-4.13-redhat.patch
 Patch0:        samba-4.13-redhat.patch
+Patch1:        CVE-2021-20254-samba-4.13.patch
 
 Requires(pre): /usr/sbin/groupadd
 Requires(post): systemd
@@ -3784,6 +3785,9 @@ fi
 %endif
 
 %changelog
+* Thu Sep 23 2021 Pavel Filipenský <pfilipen@redhat.com> - 4.13.3-5
+- resolves: #2003507 - Fix CVE-2021-20254
+
 * Thu Jun 10 2021 Andreas Schneider <asn@redhat.com> - 4.13.3-4
 - resolves: #1964314 - Fix ldconfig warning about libsmbldap.so.2
 - resolves: #1964398 - Fix smbd trying to delete files with wrong permissions
