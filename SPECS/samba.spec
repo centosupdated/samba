@@ -108,7 +108,7 @@
 
 %define samba_requires_eq()  %(LC_ALL="C" echo '%*' | xargs -r rpm -q --qf 'Requires: %%{name} = %%{epoch}:%%{version}\\n' | sed -e 's/ (none):/ /' -e 's/ 0:/ /' | grep -v "is not")
 
-%global baserelease 2
+%global baserelease 7
 
 %global samba_version 4.14.5
 %global talloc_version 2.3.2
@@ -178,6 +178,12 @@ Source14:       samba.pamd
 Source201:      README.downgrade
 
 Patch0:         samba-4.14-raise-dfs-enoent-debug-level.patch
+Patch1:         CVE-2016-2124.patch
+Patch2:         CVE-2021-23192.patch
+Patch3:         CVE-2020-25717.patch
+Patch4:         samba-4.14-krb5pac.patch
+Patch5:         samba-4.14-fix-winbind-no-trusted-domain.patch
+Patch6:         samba-4.14-IPA-DC-add-missing-checks.patch
 
 Requires(pre): /usr/sbin/groupadd
 Requires(post): systemd
@@ -1692,6 +1698,7 @@ fi
 %{_libdir}/samba/libctdb-event-client-samba4.so
 %{_libdir}/samba/libdbwrap-samba4.so
 %{_libdir}/samba/libdcerpc-samba-samba4.so
+%{_libdir}/samba/libdcerpc-pkt-auth-samba4.so
 %{_libdir}/samba/libevents-samba4.so
 %{_libdir}/samba/libflag-mapping-samba4.so
 %{_libdir}/samba/libgenrand-samba4.so
@@ -3908,6 +3915,26 @@ fi
 %endif
 
 %changelog
+* Mon Nov 22 2021 Andreas Schneider <asn@redhat.com> - 4.14.5-7
+- related: rhbz#2021171 - Fix CVE-2020-25717
+- Fix running ktest (selftest)
+
+* Sat Nov 13 2021 Alexander Bokovoy <abokovoy@redhat.com> - 4.14.5-6
+- related: rhbz#2021171 - Fix CVE-2020-25717
+- Add missing checks for IPA DC server role
+
+* Tue Nov 09 2021 Andreas Schneider <asn@redhat.com> - 4.14.5-5
+- resolves: rhbz#2021493 - Add missing PAC buffer types to krb5pac.idl
+- related: rbhz#2021171 - Fix regression with 'allow trusted domains = no'
+
+* Fri Nov 05 2021 Andreas Schneider <asn@redhat.com> - 4.14.4-4
+- resolves: rhbz#2021163
+  Fix CVE-2016-2124
+- resolves: rhbz#2021167
+  Fix CVE-2021-23192
+- resolves: rhbz#2021171
+  Fix CVE-2020-25717
+
 * Tue Jul 13 2021 Andreas Schneider <asn@redhat.com> -  4.14.4-2
 - related: rhbz#1980346 - Rebuild for libtalloc 0.11.0
 
