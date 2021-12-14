@@ -169,7 +169,7 @@
 
 Name:           samba
 Version:        %{samba_version}
-Release:        %{samba_release}%{?dist}
+Release:        %{samba_release}%{?dist}.0.1
 
 %if 0%{?rhel}
 Epoch:          0
