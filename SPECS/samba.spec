@@ -6,7 +6,7 @@
 # ctdb is enabled by default, you can disable it with: --without clustering
 %bcond_without clustering
 
-%define main_release 15
+%define main_release 17
 
 %define samba_version 4.10.16
 %define talloc_version 2.1.16
@@ -3305,6 +3305,14 @@ rm -rf %{buildroot}
 %endif # with_clustering_support
 
 %changelog
+* Mon Nov 15 2021 Andreas Schneider <asn@redhat.com> - 4.10.16-17
+- related: #2019673 - Add missing checks for IPA DC server role
+
+* Mon Nov 08 2021 Andreas Schneider <asn@redhat.com> - 4.10.16-16
+- resolves: #2019661 - Fix CVE-2016-2124
+- resolves: #2019673 - Fix CVE-2020-25717
+- resolves: #2021428 - Add missing PAC buffer types to krb5pac.idl
+
 * Mon Apr 26 2021 Andreas Schneider <asn@redhat.com> - 4.10.16-15
 - resolves: #1949444 - Fix CVE-2021-20254
 
