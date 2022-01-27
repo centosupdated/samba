@@ -1,6 +1,3 @@
-# Define _make_verbose if it doesn't exist (RHEL8)
-%{!?_make_verbose:%define _make_verbose V=1 VERBOSE=1}
-
 # The testsuite is disabled by default.
 #
 # To build and run the tests use:
@@ -21,6 +18,9 @@
 
 # ctdb is enabled by default, you can disable it with: --without clustering
 %bcond_without clustering
+
+# Define _make_verbose if it doesn't exist (RHEL8)
+%{!?_make_verbose:%define _make_verbose V=1 VERBOSE=1}
 
 # Build with Active Directory Domain Controller support by default on Fedora
 %if 0%{?fedora}
@@ -134,7 +134,7 @@
 
 %global baserelease 0
 
-%global samba_version 4.15.3
+%global samba_version 4.15.4
 %global talloc_version 2.3.3
 %global tdb_version 1.4.4
 %global tevent_version 0.11.0
@@ -4102,6 +4102,21 @@ fi
 %endif
 
 %changelog
+* Fri Jan 21 2022 Pavel Filipenský <pfilipen@redhat.com> - 4.15.4-0
+- Update to Samba 4.15.4
+- related: rhbz#2013596 - Rebase Samba to the the latest 4.15.x release
+- resolves: rhbz#2039153 - Fix CVE-2021-20316
+- resolves: rhbz#1912549 - Winexe: Kerberos flag not invoking Kerberos Auth
+- resolves: rhbz#2039157 - Fix CVE-2021-43566
+- resolves: rhbz#2038148 - Failed to authenticate users after upgrade samba package to release samba-4.14.5-7
+- resolves: rhbz#2035528 - [smb] Segmentation fault when joining the domain
+- resolves: rhbz#2038796 - filename_convert_internal: open_pathref_fsp [xxx] failed: NT_STATUS_ACCESS_DENIED 
+
+* Thu Dec 16 2021 Pavel Filipenský <pfilipen@redhat.com> - 4.15.3-1
+- related: rhbz#2013596 - Rebase to version 4.15.3
+- resolves: rhbz#2028029 - Fix possible null pointer dereference in winbind
+- resolves: rhbz#1912549 - Winexe: Kerberos Auth is respected via --use-kerberos=desired
+
 * Fri Dec 03 2021 Andreas Schneider <asn@redhat.com> - 4.15.2-2
 - related: rhbz#2013596 - Remove unneeded lmdb dependency
 
