@@ -6,7 +6,7 @@
 # ctdb is enabled by default, you can disable it with: --without clustering
 %bcond_without clustering
 
-%define main_release 17
+%define main_release 18
 
 %define samba_version 4.10.16
 %define talloc_version 2.1.16
@@ -3305,6 +3305,11 @@ rm -rf %{buildroot}
 %endif # with_clustering_support
 
 %changelog
+* Tue Jan 25 2022 Andreas Schneider <asn@redhat.com> - 4.10.16-18
+- resolves: #2034800 - Fix usermap script regression caused by CVE-2020-25717
+- resolves: #2036595 - Fix MIT realm regression caused by CVE-2020-25717
+- resolves: #2046148 - Fix CVE-2021-44142
+
 * Mon Nov 15 2021 Andreas Schneider <asn@redhat.com> - 4.10.16-17
 - related: #2019673 - Add missing checks for IPA DC server role
 
