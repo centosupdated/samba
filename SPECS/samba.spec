@@ -108,7 +108,7 @@
 
 %define samba_requires_eq()  %(LC_ALL="C" echo '%*' | xargs -r rpm -q --qf 'Requires: %%{name} = %%{epoch}:%%{version}\\n' | sed -e 's/ (none):/ /' -e 's/ 0:/ /' | grep -v "is not")
 
-%global baserelease 7
+%global baserelease 9
 
 %global samba_version 4.14.5
 %global talloc_version 2.3.2
@@ -184,6 +184,11 @@ Patch3:         CVE-2020-25717.patch
 Patch4:         samba-4.14-krb5pac.patch
 Patch5:         samba-4.14-fix-winbind-no-trusted-domain.patch
 Patch6:         samba-4.14-IPA-DC-add-missing-checks.patch
+Patch7:         samba-4.14-recursive-delete-of-veto-files.patch
+Patch8:         samba-4.14-del-dir-with-dangling-symlinks.patch
+Patch9:         samba-4.14-fix-username-map-script.patch
+Patch10:        samba-4.14-fix-domain-join-segfault.patch
+Patch11:        CVE-2021-44142-v4.14.patch
 
 Requires(pre): /usr/sbin/groupadd
 Requires(post): systemd
@@ -3915,6 +3920,14 @@ fi
 %endif
 
 %changelog
+* Thu Jan 27 2022 Andreas Schneider <asn@redhat.com> - 4.14.5-9
+- resolves: rhbz#2046174 - Fix username map script regression of CVE-2020-25717
+- resolves: rhbz#2046160 - Fix possible segfault while joining a domain
+- resolves: rhbz#2046152 - Fix CVE-2021-44142
+
+* Thu Dec 02 2021 Pavel Filipenský <pfilipen@redhat.com> - 4.14.5-8
+- resolves: rhbz#2026717 - Dir containing dangling symlinks cannot be deleted
+
 * Mon Nov 22 2021 Andreas Schneider <asn@redhat.com> - 4.14.5-7
 - related: rhbz#2021171 - Fix CVE-2020-25717
 - Fix running ktest (selftest)
