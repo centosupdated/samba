@@ -134,7 +134,7 @@
 
 %global baserelease 0
 
-%global samba_version 4.15.4
+%global samba_version 4.15.5
 %global talloc_version 2.3.3
 %global tdb_version 1.4.4
 %global tevent_version 0.11.0
@@ -204,6 +204,9 @@ Source201:      README.downgrade
 Patch0:         samba-s4u.patch
 Patch1:         samba-ctdb-etcd-reclock.patch
 Patch2:         samba-glibc-dns.patch
+Patch3:         samba-printing-win7.patch
+Patch4:         samba-disable-systemd-notifications.patch
+Patch5:         samba-disable-ntlmssp.patch
 
 Requires(pre): /usr/sbin/groupadd
 Requires(post): systemd
@@ -4102,6 +4105,15 @@ fi
 %endif
 
 %changelog
+* Wed Feb 02 2022 Pavel Filipenský <pfilipen@redhat.com> - 4.15.5-0
+- Update to Samba 4.15.5
+- related: rhbz#2013596 - Rebase Samba to the the latest 4.15.x release
+- resolves: rhbz#2046127 - Fix CVE-2021-44141
+- resolves: rhbz#2046153 - Fix CVE-2021-44142
+- resolves: rhbz#2044404 - Printing no longer works on Windows 7
+- resolves: rhbz#2043154 - Fix systemd notifications
+- resolves: rhbz#2049602 - Disable NTLMSSP for ldap client connections (e.g. libads)
+
 * Fri Jan 21 2022 Pavel Filipenský <pfilipen@redhat.com> - 4.15.4-0
 - Update to Samba 4.15.4
 - related: rhbz#2013596 - Rebase Samba to the the latest 4.15.x release
