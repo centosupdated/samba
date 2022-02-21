@@ -132,7 +132,7 @@
 
 %define samba_requires_eq()  %(LC_ALL="C" echo '%*' | xargs -r rpm -q --qf 'Requires: %%{name} = %%{epoch}:%%{version}\\n' | sed -e 's/ (none):/ /' -e 's/ 0:/ /' | grep -v "is not")
 
-%global baserelease 0
+%global baserelease 1
 
 %global samba_version 4.15.5
 %global talloc_version 2.3.3
@@ -207,6 +207,8 @@ Patch2:         samba-glibc-dns.patch
 Patch3:         samba-printing-win7.patch
 Patch4:         samba-disable-systemd-notifications.patch
 Patch5:         samba-disable-ntlmssp.patch
+Patch6:         samba-password-change-prompt.patch
+Patch7:         samba-virus_scanner.patch
 
 Requires(pre): /usr/sbin/groupadd
 Requires(post): systemd
@@ -4105,6 +4107,10 @@ fi
 %endif
 
 %changelog
+* Mon Feb 14 2022 Pavel Filipenský <pfilipen@redhat.com> - 4.15.5-1
+- resolves: #1995849 - [RFE] Change change password change prompt phrasing
+- resolves: #2029417 - virusfilter_vfs_openat: Not scanned: Directory or special file 
+
 * Wed Feb 02 2022 Pavel Filipenský <pfilipen@redhat.com> - 4.15.5-0
 - Update to Samba 4.15.5
 - related: rhbz#2013596 - Rebase Samba to the the latest 4.15.x release
