@@ -132,7 +132,7 @@
 
 %define samba_requires_eq()  %(LC_ALL="C" echo '%*' | xargs -r rpm -q --qf 'Requires: %%{name} = %%{epoch}:%%{version}\\n' | sed -e 's/ (none):/ /' -e 's/ 0:/ /' | grep -v "is not")
 
-%global baserelease 1
+%global baserelease 3
 
 %global samba_version 4.15.5
 %global talloc_version 2.3.3
@@ -209,6 +209,7 @@ Patch4:         samba-disable-systemd-notifications.patch
 Patch5:         samba-disable-ntlmssp.patch
 Patch6:         samba-password-change-prompt.patch
 Patch7:         samba-virus_scanner.patch
+Patch8:         samba-4-15-fix-autorid.patch
 
 Requires(pre): /usr/sbin/groupadd
 Requires(post): systemd
@@ -4107,6 +4108,12 @@ fi
 %endif
 
 %changelog
+* Mon Feb 21 2022 Andreas Schneider <asn@redhat.com> - 4.15.2-3
+- related: rhbz#1979959 - Fix typo in testparm output
+
+* Thu Feb 17 2022 Andreas Schneider <asn@redhat.com> - 4.15.2-2
+- resolves: rhbz#1979959 - Improve idmap autorid sanity checks and documentation
+
 * Mon Feb 14 2022 Pavel Filipenský <pfilipen@redhat.com> - 4.15.5-1
 - resolves: #1995849 - [RFE] Change change password change prompt phrasing
 - resolves: #2029417 - virusfilter_vfs_openat: Not scanned: Directory or special file 
