@@ -108,7 +108,7 @@
 
 %define samba_requires_eq()  %(LC_ALL="C" echo '%*' | xargs -r rpm -q --qf 'Requires: %%{name} = %%{epoch}:%%{version}\\n' | sed -e 's/ (none):/ /' -e 's/ 0:/ /' | grep -v "is not")
 
-%global baserelease 9
+%global baserelease 10
 
 %global samba_version 4.14.5
 %global talloc_version 2.3.2
@@ -189,6 +189,7 @@ Patch8:         samba-4.14-del-dir-with-dangling-symlinks.patch
 Patch9:         samba-4.14-fix-username-map-script.patch
 Patch10:        samba-4.14-fix-domain-join-segfault.patch
 Patch11:        CVE-2021-44142-v4.14.patch
+Patch12:        samba-4.14-fix-virus-scanner.patch
 
 Requires(pre): /usr/sbin/groupadd
 Requires(post): systemd
@@ -3920,6 +3921,9 @@ fi
 %endif
 
 %changelog
+* Tue Feb 22 2022 Pavel Filipenský <pfilipen@redhat.com> - 4.14.5-10
+- resolves: rhbz#2029417 - Fix virusfilter_vfs_openat: Not scanned: Directory or special file
+
 * Thu Jan 27 2022 Andreas Schneider <asn@redhat.com> - 4.14.5-9
 - resolves: rhbz#2046174 - Fix username map script regression of CVE-2020-25717
 - resolves: rhbz#2046160 - Fix possible segfault while joining a domain
