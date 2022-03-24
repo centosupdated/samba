@@ -132,7 +132,7 @@
 
 %define samba_requires_eq()  %(LC_ALL="C" echo '%*' | xargs -r rpm -q --qf 'Requires: %%{name} = %%{epoch}:%%{version}\\n' | sed -e 's/ (none):/ /' -e 's/ 0:/ /' | grep -v "is not")
 
-%global baserelease 4
+%global baserelease 5
 
 %global samba_version 4.15.5
 %global talloc_version 2.3.3
@@ -211,6 +211,7 @@ Patch6:         samba-password-change-prompt.patch
 Patch7:         samba-virus_scanner.patch
 Patch8:         samba-4-15-fix-autorid.patch
 Patch9:         samba-4-15-fix-winbind-refresh-tickets.patch
+Patch10:        samba-4-15-fix-create-local-krb5-conf.patch
 
 Requires(pre): /usr/sbin/groupadd
 Requires(post): systemd
@@ -4109,6 +4110,10 @@ fi
 %endif
 
 %changelog
+* Wed Mar 16 2022 Andreas Schneider <asn@redhat.com> - 4.15.5-5
+- resolves: rhbz#2064325 - Fix 'create krb5 conf = yes` when a KDC has a
+                           single IP address.
+
 * Thu Feb 24 2022 Andreas Schneider <asn@redhat.com> - 4.15.5-4
 - resolves: rhbz#2057503 - Fix winbind kerberos ticket refresh
 
