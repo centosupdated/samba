@@ -132,7 +132,7 @@
 
 %define samba_requires_eq()  %(LC_ALL="C" echo '%*' | xargs -r rpm -q --qf 'Requires: %%{name} = %%{epoch}:%%{version}\\n' | sed -e 's/ (none):/ /' -e 's/ 0:/ /' | grep -v "is not")
 
-%global baserelease 101
+%global baserelease 105
 
 %global samba_version 4.15.5
 %global talloc_version 2.3.3
@@ -209,6 +209,9 @@ Patch4:         samba-disable-systemd-notifications.patch
 Patch5:         samba-disable-ntlmssp.patch
 Patch6:         samba-password-change-prompt.patch
 Patch7:         samba-virus_scanner.patch
+Patch8:         samba-4-15-fix-autorid.patch
+Patch9:         samba-4-15-fix-winbind-refresh-tickets.patch
+Patch10:        samba-4-15-fix-create-local-krb5-conf.patch
 
 Requires(pre): /usr/sbin/groupadd
 Requires(post): systemd
@@ -4107,6 +4110,19 @@ fi
 %endif
 
 %changelog
+* Fri Mar 18 2022 Andreas Schneider <asn@redhat.com> - 4.15.5-105
+- resolves: rhbz#2064765 - Fix 'create krb5 conf = yes` when a KDC has a single
+                          IP address.
+
+* Thu Feb 24 2022 Andreas Schneider <asn@redhat.com> - 4.15.5-104
+- resolves: rhbz#2057500 - Fix winbind kerberos ticket refresh
+
+* Mon Feb 21 2022 Andreas Schneider <asn@redhat.com> - 4.15.5-103
+- related: rhbz#2044231 - Fix typo in testparm output
+
+* Thu Feb 17 2022 Andreas Schneider <asn@redhat.com> - 4.15.5-102
+- resolves: rhbz#2044231 - Improve idmap autorid sanity checks and documentation
+
 * Mon Feb 14 2022 Pavel Filipenský <pfilipen@redhat.com> - 4.15.5-101
 - resolves: #2050111 - [RFE] Change change password change prompt phrasing
 - resolves: #2054110 - virusfilter_vfs_openat: Not scanned: Directory or special file
