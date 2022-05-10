@@ -1,7 +1,41 @@
-From e4baa05c6f73b364843f0ddd5394bf4298aca0d7 Mon Sep 17 00:00:00 2001
+From 1b14752bebbdecbb7c89c7fe03853bdf4dff6f64 Mon Sep 17 00:00:00 2001
+From: Andreas Schneider <asn@samba.org>
+Date: Wed, 9 Feb 2022 16:33:10 +0100
+Subject: [PATCH 1/6] selftest: Do not force -d0 for smbd/nmbd/winbindd
+
+We have the env variable SERVER_LOG_LEVEL which allows you to change
+the log level on the command line. If we force -d0 this will not work.
+
+make test TESTS="samba" SERVER_LOG_LEVEL=10
+
+Signed-off-by: Andreas Schneider <asn@samba.org>
+Reviewed-by: Jeremy Allison <jra@samba.org>
+(cherry picked from commit 9693f7ea7383c6a51ab58b7c8255b30206f18a3b)
+---
+ selftest/target/Samba3.pm | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/selftest/target/Samba3.pm b/selftest/target/Samba3.pm
+index b901fd2677a..64a9a791a61 100755
+--- a/selftest/target/Samba3.pm
++++ b/selftest/target/Samba3.pm
+@@ -2153,7 +2153,7 @@ sub make_bin_cmd
+ {
+ 	my ($self, $binary, $env_vars, $options, $valgrind, $dont_log_stdout) = @_;
+ 
+-	my @optargs = ("-d0");
++	my @optargs = ();
+ 	if (defined($options)) {
+ 		@optargs = split(/ /, $options);
+ 	}
+-- 
+2.34.1
+
+
+From 22c2899dfc787736c19857997291c151886b7ac0 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Pavel=20Filipensk=C3=BD?= <pfilipen@redhat.com>
 Date: Tue, 8 Feb 2022 12:07:03 +0100
-Subject: [PATCH 1/5] s3:modules: Implement dummy virus scanner that uses
+Subject: [PATCH 2/6] s3:modules: Implement dummy virus scanner that uses
  filename matching
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -22,7 +56,7 @@ Reviewed-by: Andreas Schneider <asn@samba.org>
  create mode 100644 source3/modules/vfs_virusfilter_dummy.c
 
 diff --git a/source3/modules/vfs_virusfilter.c b/source3/modules/vfs_virusfilter.c
-index 524e7dfbad9..5ae8a02a369 100644
+index 9fafe4e5d41..e6cbee7cd45 100644
 --- a/source3/modules/vfs_virusfilter.c
 +++ b/source3/modules/vfs_virusfilter.c
 @@ -35,12 +35,14 @@
@@ -61,7 +95,7 @@ index 524e7dfbad9..5ae8a02a369 100644
  	config->cache_entry_limit = lp_parm_int(
  		snum, "virusfilter", "cache entry limit", 100);
  
-@@ -532,6 +541,9 @@ static int virusfilter_vfs_connect(
+@@ -537,6 +546,9 @@ static int virusfilter_vfs_connect(
  	case VIRUSFILTER_SCANNER_CLAMAV:
  		ret = virusfilter_clamav_init(config);
  		break;
@@ -157,10 +191,10 @@ index 00000000000..03405cd6629
 +	return 0;
 +}
 diff --git a/source3/modules/wscript_build b/source3/modules/wscript_build
-index 36b047ef79b..444a16f2cc0 100644
+index 40df4539392..ff318c3fa06 100644
 --- a/source3/modules/wscript_build
 +++ b/source3/modules/wscript_build
-@@ -598,6 +598,7 @@ bld.SAMBA3_MODULE('vfs_virusfilter',
+@@ -591,6 +591,7 @@ bld.SAMBA3_MODULE('vfs_virusfilter',
                   vfs_virusfilter_sophos.c
                   vfs_virusfilter_fsav.c
                   vfs_virusfilter_clamav.c
@@ -172,10 +206,10 @@ index 36b047ef79b..444a16f2cc0 100644
 2.34.1
 
 
-From f3c9a2e7c524b25558550ed7fb1b7778975a3f2b Mon Sep 17 00:00:00 2001
+From a813dc2adec352a85ec526ac9a3ec67139b730d3 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Pavel=20Filipensk=C3=BD?= <pfilipen@redhat.com>
 Date: Tue, 8 Feb 2022 22:35:29 +0100
-Subject: [PATCH 2/5] docs-xml:manpages: Document 'dummy' virusfilter and
+Subject: [PATCH 3/6] docs-xml:manpages: Document 'dummy' virusfilter and
  'virusfilter:infected files'
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -225,10 +259,10 @@ index 329a35af68a..88f91d73a42 100644
 2.34.1
 
 
-From 3758a9612862c88a17ed20787b60346859c03eea Mon Sep 17 00:00:00 2001
+From b67c6fe07a506627439c6ffd07e687befbc122ba Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Pavel=20Filipensk=C3=BD?= <pfilipen@redhat.com>
 Date: Tue, 8 Feb 2022 15:34:56 +0100
-Subject: [PATCH 3/5] selftest: Fix trailing whitespace in Samba3.pm
+Subject: [PATCH 4/6] selftest: Fix trailing whitespace in Samba3.pm
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -244,7 +278,7 @@ Reviewed-by: Andreas Schneider <asn@samba.org>
  1 file changed, 3 insertions(+), 3 deletions(-)
 
 diff --git a/selftest/target/Samba3.pm b/selftest/target/Samba3.pm
-index 9a8c9ee2604..306783931e0 100755
+index 64a9a791a61..7584a0e7ba9 100755
 --- a/selftest/target/Samba3.pm
 +++ b/selftest/target/Samba3.pm
 @@ -188,7 +188,7 @@ sub getlog_env_app($$$)
@@ -256,7 +290,7 @@ index 9a8c9ee2604..306783931e0 100755
  	return $out;
  }
  
-@@ -2205,7 +2205,7 @@ sub provision($$)
+@@ -2426,7 +2426,7 @@ sub provision($$)
  	my $nmbdsockdir="$prefix_abs/nmbd";
  	unlink($nmbdsockdir);
  
@@ -265,7 +299,7 @@ index 9a8c9ee2604..306783931e0 100755
  	## create the test directory layout
  	##
  	die ("prefix_abs = ''") if $prefix_abs eq "";
-@@ -3057,7 +3057,7 @@ sub provision($$)
+@@ -3290,7 +3290,7 @@ sub provision($$)
  	unless (open(PASSWD, ">$nss_wrapper_passwd")) {
             warn("Unable to open $nss_wrapper_passwd");
             return undef;
@@ -278,10 +312,10 @@ index 9a8c9ee2604..306783931e0 100755
 2.34.1
 
 
-From e92fbd282c584cadcd0ed513c414b5377282ed64 Mon Sep 17 00:00:00 2001
+From b558d8f8be4459fa9e588486984c4cadf65ede12 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Pavel=20Filipensk=C3=BD?= <pfilipen@redhat.com>
 Date: Tue, 8 Feb 2022 15:35:48 +0100
-Subject: [PATCH 4/5] s3:selftest: Add test for virus scanner
+Subject: [PATCH 5/6] s3:selftest: Add test for virus scanner
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -312,10 +346,10 @@ index 00000000000..6df3fd20627
 +^samba3.blackbox.virus_scanner.check_infected_read  # test download infected file ('vfs objects = virusfilter')
 +^samba3.blackbox.virus_scanner.check_infected_write # test upload infected file ('vfs objects = virusfilter')
 diff --git a/selftest/target/Samba3.pm b/selftest/target/Samba3.pm
-index 306783931e0..baec3347c7d 100755
+index 7584a0e7ba9..c1d0c60d96a 100755
 --- a/selftest/target/Samba3.pm
 +++ b/selftest/target/Samba3.pm
-@@ -1463,6 +1463,9 @@ sub setup_fileserver
+@@ -1688,6 +1688,9 @@ sub setup_fileserver
  	my $veto_sharedir="$share_dir/veto";
  	push(@dirs,$veto_sharedir);
  
@@ -325,7 +359,7 @@ index 306783931e0..baec3347c7d 100755
  	my $ip4 = Samba::get_ipv4_addr("FILESERVER");
  	my $fileserver_options = "
  	kernel change notify = yes
-@@ -1588,6 +1591,15 @@ sub setup_fileserver
+@@ -1813,6 +1816,15 @@ sub setup_fileserver
  	path = $veto_sharedir
  	delete veto files = yes
  
@@ -472,12 +506,12 @@ index 00000000000..2234ea6ca89
 +
 +testok "$0" "$failed"
 diff --git a/source3/selftest/tests.py b/source3/selftest/tests.py
-index c78c9ea4ab8..3c8976874e6 100755
+index 701be011f70..6b146c76381 100755
 --- a/source3/selftest/tests.py
 +++ b/source3/selftest/tests.py
-@@ -1113,6 +1113,15 @@ plantestsuite("samba3.blackbox.smbclient.encryption_off", "simpleserver",
-                "$USERNAME", "$PASSWORD", "$SERVER",
-                smbclient3])
+@@ -1240,6 +1240,15 @@ plantestsuite("samba3.blackbox.smbXsrv_client_dead_rec", "fileserver:local",
+                '$SERVER_IP',
+                "tmp"])
  
 +env = 'fileserver'
 +plantestsuite("samba3.blackbox.virus_scanner", "%s:local" % (env),
@@ -495,10 +529,10 @@ index c78c9ea4ab8..3c8976874e6 100755
 2.34.1
 
 
-From 3e1a57b6d8528d7aa4c46b8ac76bff034523b273 Mon Sep 17 00:00:00 2001
+From 275139352e854c7b01a53014b16673c8c7254fa9 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Pavel=20Filipensk=C3=BD?= <pfilipen@redhat.com>
 Date: Mon, 7 Feb 2022 23:06:10 +0100
-Subject: [PATCH 5/5] s3:modules: Fix virusfilter_vfs_openat
+Subject: [PATCH 6/6] s3:modules: Fix virusfilter_vfs_openat
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -530,10 +564,10 @@ index 6df3fd20627..00000000000
 -^samba3.blackbox.virus_scanner.check_infected_read  # test download infected file ('vfs objects = virusfilter')
 -^samba3.blackbox.virus_scanner.check_infected_write # test upload infected file ('vfs objects = virusfilter')
 diff --git a/source3/modules/vfs_virusfilter.c b/source3/modules/vfs_virusfilter.c
-index 5ae8a02a369..8c7e5323341 100644
+index e6cbee7cd45..d1554967ad1 100644
 --- a/source3/modules/vfs_virusfilter.c
 +++ b/source3/modules/vfs_virusfilter.c
-@@ -1304,21 +1304,21 @@ static int virusfilter_vfs_openat(struct vfs_handle_struct *handle,
+@@ -1309,21 +1309,21 @@ static int virusfilter_vfs_openat(struct vfs_handle_struct *handle,
  		 */
  		goto virusfilter_vfs_open_next;
  	}
