@@ -132,7 +132,7 @@
 
 %define samba_requires_eq()  %(LC_ALL="C" echo '%*' | xargs -r rpm -q --qf 'Requires: %%{name} = %%{epoch}:%%{version}\\n' | sed -e 's/ (none):/ /' -e 's/ 0:/ /' | grep -v "is not")
 
-%global baserelease 105
+%global baserelease 108
 
 %global samba_version 4.15.5
 %global talloc_version 2.3.3
@@ -212,6 +212,9 @@ Patch7:         samba-virus_scanner.patch
 Patch8:         samba-4-15-fix-autorid.patch
 Patch9:         samba-4-15-fix-winbind-refresh-tickets.patch
 Patch10:        samba-4-15-fix-create-local-krb5-conf.patch
+Patch11:        samba-4-15-username-map.patch
+Patch12:        samba-4-15-kerberos-clock-skew.patch
+Patch13:        samba-4-15-smbd-upn.patch
 
 Requires(pre): /usr/sbin/groupadd
 Requires(post): systemd
@@ -4110,6 +4113,11 @@ fi
 %endif
 
 %changelog
+* Wed Apr 27 2022 Pavel Filipenský <pfilipen@redhat.com> - 4.15.5-108
+- resolves: rhbz#2079302 - Fix username map for unix groups
+- resolves: rhbz#2079301 - PAM Kerberos authentication fails with a clock skew error
+- resolves: rhbz#2079305 - Fix UPNs handling in lookup_name*() calls
+
 * Fri Mar 18 2022 Andreas Schneider <asn@redhat.com> - 4.15.5-105
 - resolves: rhbz#2064765 - Fix 'create krb5 conf = yes` when a KDC has a single
                           IP address.
