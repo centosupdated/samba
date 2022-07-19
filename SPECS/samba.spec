@@ -8,7 +8,7 @@
 
 %define main_release 100
 
-%define samba_version 4.16.2
+%define samba_version 4.16.3
 # This should be rc1 or nil
 %define pre_release %nil
 
@@ -939,7 +939,8 @@ xzcat %{SOURCE0} | gpgv2 --quiet --keyring %{SOURCE2} %{SOURCE1} -
 export python_LDFLAGS="$(echo %{__global_ldflags} | sed -e 's/-Wl,-z,defs//g')"
 
 # Use the gold linker
-export LDFLAGS="%{__global_ldflags} -fuse-ld=gold"
+# See https://bugzilla.redhat.com/show_bug.cgi?id=2043178 for ld.gold issues
+#export LDFLAGS="%{__global_ldflags} -fuse-ld=gold"
 
 %configure \
         --enable-fhs \
@@ -3974,6 +3975,9 @@ rm -rf %{buildroot}
 %endif
 
 %changelog
+* Tue Jul 19 2022 - Anoop C S <anoopcs@samba.org> - 4.16.3-100
+- v4.16.3 GA
+
 * Mon Jun 13 2022 - Anoop C S <anoopcs@samba.org> - 4.16.2-100
 - v4.16.2 GA
 
