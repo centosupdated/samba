@@ -134,7 +134,7 @@
 
 %define samba_requires_eq()  %(LC_ALL="C" echo '%*' | xargs -r rpm -q --qf 'Requires: %%{name} = %%{epoch}:%%{version}\\n' | sed -e 's/ (none):/ /' -e 's/ 0:/ /' | grep -v "is not")
 
-%global baserelease 1
+%global baserelease 2
 
 %global samba_version 4.16.4
 %global talloc_version 2.3.3
@@ -746,7 +746,6 @@ library.
 ### PYTHON3
 %package -n python3-%{name}
 Summary: Samba Python3 libraries
-Requires: %{name} = %{samba_depver}
 Requires: %{name}-client-libs = %{samba_depver}
 Requires: %{name}-common-libs = %{samba_depver}
 Requires: %{name}-libs = %{samba_depver}
@@ -4164,6 +4163,9 @@ fi
 %endif
 
 %changelog
+* Thu Aug 25 2022 Andreas Schneider <asn@redhat.com> - 4.16.4-2
+- resolves: rhbz#2120956 - Do not require samba package in python3-samba
+
 * Thu Jul 28 2022 Andreas Schneider <asn@redhat.com> - 4.16.4-1
 - Rebase to version 4.16.4
 - resolves: rhbz#2108331 - Fix CVE-2022-32742
