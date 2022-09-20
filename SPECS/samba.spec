@@ -6,7 +6,7 @@
 # ctdb is enabled by default, you can disable it with: --without clustering
 %bcond_without clustering
 
-%define main_release 19
+%define main_release 20
 
 %define samba_version 4.10.16
 %define talloc_version 2.1.16
@@ -3305,6 +3305,9 @@ rm -rf %{buildroot}
 %endif # with_clustering_support
 
 %changelog
+* Tue Aug 30 2022 Andreas Schneider <asn@redhat.com> - 4.10.16-20
+- resolves: #2119058 - Fix possible segfault in winbind
+
 * Tue May 10 2022 Andreas Schneider <asn@redhat.com> - 4.10.16-19
 - resolves: #2081649 - Fix idmap_rfc2307 and idmap_nss returning wrong
                        mapping for uid/gid conflict
