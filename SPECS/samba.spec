@@ -8,7 +8,7 @@
 
 %define main_release 1
 
-%define samba_version 4.15.9
+%define samba_version 4.15.10
 # This should be rc1 or nil
 %define pre_release %nil
 
@@ -421,8 +421,12 @@ Requires: libwbclient = %{samba_depver}
 Requires: python3-%{name} = %{samba_depver}
 # samba-tool needs tdbbackup
 Requires: tdb-tools
-# samba-tool needs mdb_copy
+%if %{with_dc}
+# samba-tool needs python3-samba-dc on a full build
+Requires: python3-%{name}-dc = %{samba_depver}
+# samba-tool needs mdb_copy for domain backup or upgrade provision
 Requires: lmdb
+%endif
 
 %description common-tools
 The samba-common-tools package contains tools for Samba servers and
@@ -3949,6 +3953,10 @@ rm -rf %{buildroot}
 %endif
 
 %changelog
+* Thu Sep 29 2022 - Anoop C S <anoopcs@samba.org> - 4.15.10-1
+- v4.15.10 GA
+- Remove lmdb requirement for non DC build
+
 * Fri Jul 29 2022 - Anoop C S <anoopcs@samba.org> - 4.15.9-1
 - v4.15.9 GA
 
