@@ -132,7 +132,7 @@
 
 %define samba_requires_eq()  %(LC_ALL="C" echo '%*' | xargs -r rpm -q --qf 'Requires: %%{name} = %%{epoch}:%%{version}\\n' | sed -e 's/ (none):/ /' -e 's/ 0:/ /' | grep -v "is not")
 
-%global baserelease 8
+%global baserelease 10
 
 %global samba_version 4.15.5
 %global talloc_version 2.3.3
@@ -198,6 +198,7 @@ Source11:       smb.conf.vendor
 Source12:       smb.conf.example
 Source13:       pam_winbind.conf
 Source14:       samba.pamd
+Source15:       samba.abignore
 
 Source201:      README.downgrade
 
@@ -215,6 +216,7 @@ Patch10:        samba-4-15-fix-create-local-krb5-conf.patch
 Patch11:        samba-4-15-username-map.patch
 Patch12:        samba-4-15-kerberos-clock-skew.patch
 Patch13:        samba-4-15-smbd-upn.patch
+Patch14:        CVE-2022-32742-v4-15.patch
 
 Requires(pre): /usr/sbin/groupadd
 Requires(post): systemd
@@ -735,7 +737,6 @@ library.
 ### PYTHON3
 %package -n python3-%{name}
 Summary: Samba Python3 libraries
-Requires: %{name} = %{samba_depver}
 Requires: %{name}-client-libs = %{samba_depver}
 Requires: %{name}-common-libs = %{samba_depver}
 Requires: %{name}-libs = %{samba_depver}
@@ -4113,6 +4114,13 @@ fi
 %endif
 
 %changelog
+* Mon Sep 12 2022 Andreas Schneider <asn@redhat.com> - 4.15.5-10
+- resolves: rhbz#2126041 - Do not require samba package in python3-samba
+
+* Fri Sep 09 2022 Andreas Schneider <asn@redhat.com> - 4.15.5-9
+- Fix CVE-2022-32742
+- resolves: rhbz#2125552
+
 * Wed Apr 27 2022 Pavel Filipenský <pfilipen@redhat.com> - 4.15.5-8
 - resolves: rhbz#2079303 - Fix username map for unix groups
 - resolves: rhbz#2079299 - PAM Kerberos authentication fails with a clock skew error
