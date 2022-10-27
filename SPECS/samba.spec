@@ -8,7 +8,7 @@
 
 %define main_release 100
 
-%define samba_version 4.17.0
+%define samba_version 4.17.1
 # This should be rc1 or nil
 %define pre_release %nil
 
@@ -2824,6 +2824,7 @@ rm -rf %{buildroot}
 %{python3_sitearch}/samba/tests/krb5/__pycache__/kdc_tests.*.pyc
 %{python3_sitearch}/samba/tests/krb5/__pycache__/kdc_tgs_tests.*.pyc
 %{python3_sitearch}/samba/tests/krb5/__pycache__/kpasswd_tests.*.pyc
+%{python3_sitearch}/samba/tests/krb5/__pycache__/lockout_tests.*.pyc
 %{python3_sitearch}/samba/tests/krb5/__pycache__/ms_kile_client_principal_lookup_tests.*.pyc
 %{python3_sitearch}/samba/tests/krb5/__pycache__/nt_hash_tests.*.pyc
 %{python3_sitearch}/samba/tests/krb5/__pycache__/pac_align_tests.*.pyc
@@ -2853,6 +2854,7 @@ rm -rf %{buildroot}
 %{python3_sitearch}/samba/tests/krb5/kdc_tests.py
 %{python3_sitearch}/samba/tests/krb5/kdc_tgs_tests.py
 %{python3_sitearch}/samba/tests/krb5/kpasswd_tests.py
+%{python3_sitearch}/samba/tests/krb5/lockout_tests.py
 %{python3_sitearch}/samba/tests/krb5/ms_kile_client_principal_lookup_tests.py
 %{python3_sitearch}/samba/tests/krb5/nt_hash_tests.py
 %{python3_sitearch}/samba/tests/krb5/pac_align_tests.py
@@ -3997,5 +3999,8 @@ rm -rf %{buildroot}
 %endif
 
 %changelog
+* Thu Oct 27 2022 - Anoop C S <anoopcs@samba.org> - 4.17.1-100
+- v4.17.1 GA
+
 * Wed Sep 14 2022 - Anoop C S <anoopcs@samba.org> - 4.17.0-100
 - Initial version
