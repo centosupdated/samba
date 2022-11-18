@@ -8,7 +8,7 @@
 
 %define main_release 100
 
-%define samba_version 4.15.10
+%define samba_version 4.15.11
 # This should be rc1 or nil
 %define pre_release %nil
 
@@ -3953,6 +3953,9 @@ rm -rf %{buildroot}
 %endif
 
 %changelog
+* Fri Nov 18 2022 - Anoop C S <anoopcs@samba.org> - 4.15.11-100
+- v4.15.11 GA
+
 * Thu Sep 29 2022 - Anoop C S <anoopcs@samba.org> - 4.15.10-100
 - v4.15.10 GA
 - Remove lmdb requirement for non DC build
