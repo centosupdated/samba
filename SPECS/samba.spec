@@ -8,7 +8,7 @@
 
 %define main_release 100
 
-%define samba_version 4.16.7
+%define samba_version 4.16.8
 # This should be rc1 or nil
 %define pre_release %nil
 
@@ -2802,6 +2802,7 @@ rm -rf %{buildroot}
 %{python3_sitearch}/samba/tests/krb5/__pycache__/as_canonicalization_tests.*.pyc
 %{python3_sitearch}/samba/tests/krb5/__pycache__/as_req_tests.*.pyc
 %{python3_sitearch}/samba/tests/krb5/__pycache__/compatability_tests.*.pyc
+%{python3_sitearch}/samba/tests/krb5/__pycache__/etype_tests.*.pyc
 %{python3_sitearch}/samba/tests/krb5/__pycache__/fast_tests.*.pyc
 %{python3_sitearch}/samba/tests/krb5/__pycache__/kcrypto.*.pyc
 %{python3_sitearch}/samba/tests/krb5/__pycache__/kdc_base_test.*.pyc
@@ -2829,6 +2830,7 @@ rm -rf %{buildroot}
 %{python3_sitearch}/samba/tests/krb5/as_canonicalization_tests.py
 %{python3_sitearch}/samba/tests/krb5/as_req_tests.py
 %{python3_sitearch}/samba/tests/krb5/compatability_tests.py
+%{python3_sitearch}/samba/tests/krb5/etype_tests.py
 %{python3_sitearch}/samba/tests/krb5/fast_tests.py
 %{python3_sitearch}/samba/tests/krb5/kcrypto.py
 %{python3_sitearch}/samba/tests/krb5/kdc_base_test.py
@@ -3976,6 +3978,9 @@ rm -rf %{buildroot}
 %endif
 
 %changelog
+* Fri Dec 16 2022 - Anoop C S <anoopcs@samba.org> - 4.16.8-100
+- v4.16.8 GA
+
 * Thu Nov 17 2022 - Anoop C S <anoopcs@samba.org> - 4.16.7-100
 - v4.16.7 GA
 
