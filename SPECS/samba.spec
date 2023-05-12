@@ -8,7 +8,7 @@
 
 %define main_release 100
 
-%define samba_version 4.17.7
+%define samba_version 4.17.8
 # This should be rc1 or nil
 %define pre_release %nil
 
@@ -4001,8 +4001,11 @@ rm -rf %{buildroot}
 %endif
 
 %changelog
+* Fri May 12 2023 - Anoop C S <anoopcs@samba.org> - 4.17.8-100
+- v4.17.8 GA
+
 * Mon Apr 03 2023 - Anoop C S <anoopcs@samba.org> - 4.17.7-100
-- v4.17. GA
+- v4.17.7 GA
 
 * Fri Mar 10 2023 - Anoop C S <anoopcs@samba.org> - 4.17.6-100
 - v4.17.6 GA
