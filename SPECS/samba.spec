@@ -87,7 +87,7 @@
 
 %define samba_requires_eq()  %(LC_ALL="C" echo '%*' | xargs -r rpm -q --qf 'Requires: %%{name} = %%{epoch}:%%{version}\\n' | sed -e 's/ (none):/ /' -e 's/ 0:/ /' | grep -v "is not")
 
-%global baserelease 100
+%global baserelease 101
 
 %global samba_version 4.18.3
 # This should be rc1 or nil
@@ -278,8 +278,7 @@ BuildRequires: mold
 %endif
 
 %if %{with vfs_glusterfs}
-BuildRequires: glusterfs-api-devel >= 3.4.0.16
-BuildRequires: glusterfs-devel >= 3.4.0.16
+BuildRequires: glusterfs-api-devel >= 6.0
 %endif
 
 %if %{with vfs_cephfs}
@@ -643,8 +642,7 @@ Samba VFS module for io_uring instance integration.
 %if %{with vfs_glusterfs}
 %package vfs-glusterfs
 Summary: Samba VFS module for GlusterFS
-Requires: glusterfs-api >= 3.4.0.16
-Requires: glusterfs >= 3.4.0.16
+Requires: glusterfs-api >= 6.0
 Requires: %{name} = %{samba_depver}
 Requires: %{name}-common-libs = %{samba_depver}
 Requires: %{name}-client-libs = %{samba_depver}
@@ -4299,6 +4297,9 @@ fi
 %endif
 
 %changelog
+* Mon Jun 12 2023 - Anoop C S <anoopcs@samba.org> - 4.18.3-101
+- Rebuild with updated GlusterFS API dependency
+
 * Thu Jun 01 2023 - Anoop C S <anoopcs@samba.org> - 4.18.3-100
 - v4.18.3 GA
 
