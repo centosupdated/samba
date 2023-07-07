@@ -87,9 +87,9 @@
 
 %define samba_requires_eq()  %(LC_ALL="C" echo '%*' | xargs -r rpm -q --qf 'Requires: %%{name} = %%{epoch}:%%{version}\\n' | sed -e 's/ (none):/ /' -e 's/ 0:/ /' | grep -v "is not")
 
-%global baserelease 101
+%global baserelease 100
 
-%global samba_version 4.18.3
+%global samba_version 4.18.4
 # This should be rc1 or nil
 %define pre_release %nil
 
@@ -4297,6 +4297,9 @@ fi
 %endif
 
 %changelog
+* Fri Jul 07 2023 - Anoop C S <anoopcs@samba.org> - 4.18.4-100
+- v4.18.4 GA
+
 * Mon Jun 12 2023 - Anoop C S <anoopcs@samba.org> - 4.18.3-101
 - Rebuild with updated GlusterFS API dependency
 
