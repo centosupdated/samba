@@ -6,9 +6,9 @@
 # ctdb is enabled by default, you can disable it with: --without clustering
 %bcond_without clustering
 
-%define main_release 101
+%define main_release 100
 
-%define samba_version 4.17.8
+%define samba_version 4.17.9
 # This should be rc1 or nil
 %define pre_release %nil
 
@@ -3996,6 +3996,9 @@ rm -rf %{buildroot}
 %endif
 
 %changelog
+* Fri Jul 07 2023 - Anoop C S <anoopcs@samba.org> - 4.17.9-100
+- v4.17.9 GA
+
 * Mon Jun 12 2023 - Anoop C S <anoopcs@samba.org> - 4.17.8-101
 - Rebuild with updated GlusterFS API dependency
 
