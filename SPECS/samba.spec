@@ -6,7 +6,7 @@
 # ctdb is enabled by default, you can disable it with: --without clustering
 %bcond_without clustering
 
-%define main_release 24
+%define main_release 25
 
 %define samba_version 4.10.16
 %define talloc_version 2.1.16
@@ -3305,6 +3305,9 @@ rm -rf %{buildroot}
 %endif # with_clustering_support
 
 %changelog
+* Tue Jul 25 2023 Andreas Schneider <asn@redhat.com> - 4.10.16-25
+- resolves: #2222250 - Fix netlogon capabilities level 2
+
 * Fri Jan 20 2023 Andreas Schneider <asn@redhat.com> - 4.10.16-24
 - related: #2154364 - Add additional patches for CVE-2022-38023
 
