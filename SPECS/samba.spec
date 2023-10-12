@@ -89,7 +89,7 @@
 
 %global baserelease 100
 
-%global samba_version 4.18.7
+%global samba_version 4.18.8
 # This should be rc1 or nil
 %define pre_release %nil
 
@@ -2133,7 +2133,9 @@ fi
 %{_libexecdir}/samba/rpcd_fsrvp
 %{_libexecdir}/samba/rpcd_lsad
 %{_libexecdir}/samba/rpcd_mdssvc
+%if %{with testsuite}
 %{_libexecdir}/samba/rpcd_rpcecho
+%endif
 %{_libexecdir}/samba/rpcd_spoolss
 %{_libexecdir}/samba/rpcd_winreg
 %{_libexecdir}/samba/samba-dcerpcd
@@ -4297,6 +4299,9 @@ fi
 %endif
 
 %changelog
+* Thu Oct 12 2023 - Anoop C S <anoopcs@samba.org> - 4.18.8-100
+- v4.18.8 GA
+
 * Tue Oct 03 2023 - Anoop C S <anoopcs@samba.org> - 4.18.7-100
 - v4.18.7 GA
 
