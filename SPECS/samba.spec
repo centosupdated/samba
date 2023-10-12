@@ -8,7 +8,7 @@
 
 %define main_release 100
 
-%define samba_version 4.17.11
+%define samba_version 4.17.12
 # This should be rc1 or nil
 %define pre_release %nil
 
@@ -1459,7 +1459,9 @@ rm -rf %{buildroot}
 %{_libexecdir}/samba/rpcd_fsrvp
 %{_libexecdir}/samba/rpcd_lsad
 %{_libexecdir}/samba/rpcd_mdssvc
+%if %{with testsuite}
 %{_libexecdir}/samba/rpcd_rpcecho
+%endif
 %{_libexecdir}/samba/rpcd_spoolss
 %{_libexecdir}/samba/rpcd_winreg
 
@@ -3996,6 +3998,9 @@ rm -rf %{buildroot}
 %endif
 
 %changelog
+* Thu Oct 12 2023 - Anoop C S <anoopcs@samba.org> - 4.17.12-100
+- v4.17.12 GA
+
 * Tue Sep 19 2023 - Anoop C S <anoopcs@samba.org> - 4.17.11-100
 - v4.17.11 GA
 
