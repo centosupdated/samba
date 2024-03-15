@@ -89,7 +89,7 @@
 
 %global baserelease 100
 
-%global samba_version 4.18.10
+%global samba_version 4.18.11
 # This should be rc1 or nil
 %define pre_release %nil
 
@@ -4299,6 +4299,9 @@ fi
 %endif
 
 %changelog
+* Fri Mar 15 2024 - Anoop C S <anoopcs@samba.org> - 4.18.11-100
+- v4.18.11 GA
+
 * Thu Feb 01 2024 - Anoop C S <anoopcs@samba.org> - 4.18.10-100
 - v4.18.10 GA
 
