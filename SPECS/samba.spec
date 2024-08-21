@@ -89,7 +89,7 @@
 
 %global baserelease 100
 
-%global samba_version 4.19.7
+%global samba_version 4.19.8
 # This should be rc1 or nil
 %define pre_release %nil
 
@@ -3011,6 +3011,7 @@ fi
 %{python3_sitearch}/samba/tests/blackbox/__pycache__/http_chunk.*.pyc
 %{python3_sitearch}/samba/tests/blackbox/__pycache__/http_content.*.pyc
 %{python3_sitearch}/samba/tests/blackbox/__pycache__/mdsearch.*.pyc
+%{python3_sitearch}/samba/tests/blackbox/__pycache__/misc_dfs_widelink.*.pyc
 %{python3_sitearch}/samba/tests/blackbox/__pycache__/ndrdump.*.pyc
 %{python3_sitearch}/samba/tests/blackbox/__pycache__/netads_dns.*.pyc
 %{python3_sitearch}/samba/tests/blackbox/__pycache__/netads_json.*.pyc
@@ -3030,6 +3031,7 @@ fi
 %{python3_sitearch}/samba/tests/blackbox/http_chunk.py
 %{python3_sitearch}/samba/tests/blackbox/http_content.py
 %{python3_sitearch}/samba/tests/blackbox/mdsearch.py
+%{python3_sitearch}/samba/tests/blackbox/misc_dfs_widelink.py
 %{python3_sitearch}/samba/tests/blackbox/ndrdump.py
 %{python3_sitearch}/samba/tests/blackbox/netads_dns.py
 %{python3_sitearch}/samba/tests/blackbox/netads_json.py
@@ -4416,6 +4418,9 @@ fi
 %endif
 
 %changelog
+* Tue Aug 20 2024 - Anoop C S <anoopcs@samba.org> - 4.19.8-100
+- v4.19.8 GA
+
 * Thu Jun 13 2024 - Anoop C S <anoopcs@samba.org> - 4.19.7-100
 - v4.19.7 GA
 
