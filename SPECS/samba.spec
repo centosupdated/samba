@@ -110,7 +110,7 @@
 
 %define samba_requires_eq()  %(LC_ALL="C" echo '%*' | xargs -r rpm -q --qf 'Requires: %%{name} = %%{epoch}:%%{version}\\n' | sed -e 's/ (none):/ /' -e 's/ 0:/ /' | grep -v "is not")
 
-%global samba_version 4.21.0
+%global samba_version 4.21.1
 %global baserelease 100
 # This should be rc1 or %%nil
 %global pre_release %nil
@@ -1885,9 +1885,7 @@ fi
 
 %{_libdir}/samba/ldb/asq.so
 %{_libdir}/samba/ldb/ldb.so
-%if %{with dc} || %{with testsuite}
 %{_libdir}/samba/ldb/mdb.so
-%endif
 %{_libdir}/samba/ldb/paged_searches.so
 %{_libdir}/samba/ldb/rdn_name.so
 %{_libdir}/samba/ldb/sample.so
@@ -3609,5 +3607,8 @@ fi
 %endif
 
 %changelog
+* Wed Oct 16 2024 - Anoop C S <anoopcs@samba.org> - 4.21.1-100
+- v4.21.1 GA
+
 * Tue Sep 03 2024 - Anoop C S <anoopcs@samba.org> - 4.21.0-100
 - Initial version
