@@ -110,7 +110,7 @@
 
 %define samba_requires_eq()  %(LC_ALL="C" echo '%*' | xargs -r rpm -q --qf 'Requires: %%{name} = %%{epoch}:%%{version}\\n' | sed -e 's/ (none):/ /' -e 's/ 0:/ /' | grep -v "is not")
 
-%global samba_version 4.20.5
+%global samba_version 4.20.6
 %global baserelease 100
 # This should be rc1 or %%nil
 %global pre_release %nil
@@ -2477,6 +2477,7 @@ fi
 %{python3_sitearch}/samba/dcerpc/ntlmssp.*.so
 %{python3_sitearch}/samba/dcerpc/preg.*.so
 %{python3_sitearch}/samba/dcerpc/samr.*.so
+%{python3_sitearch}/samba/dcerpc/schannel.*.so
 %{python3_sitearch}/samba/dcerpc/security.*.so
 %{python3_sitearch}/samba/dcerpc/server_id.*.so
 %{python3_sitearch}/samba/dcerpc/smb_acl.*.so
@@ -4528,6 +4529,9 @@ fi
 %endif
 
 %changelog
+* Wed Nov 20 2024 - Anoop C S <anoopcs@samba.org> - 4.20.6-100
+- v4.20.6 GA
+
 * Fri Sep 20 2024 - Anoop C S <anoopcs@samba.org> - 4.20.5-100
 - v4.20.5 GA
 
