@@ -110,7 +110,7 @@
 
 %define samba_requires_eq()  %(LC_ALL="C" echo '%*' | xargs -r rpm -q --qf 'Requires: %%{name} = %%{epoch}:%%{version}\\n' | sed -e 's/ (none):/ /' -e 's/ 0:/ /' | grep -v "is not")
 
-%global samba_version 4.20.6
+%global samba_version 4.20.7
 %global baserelease 100
 # This should be rc1 or %%nil
 %global pre_release %nil
@@ -4529,6 +4529,9 @@ fi
 %endif
 
 %changelog
+* Wed Jan 22 2025 - Anoop C S <anoopcs@samba.org> - 4.20.7-100
+- v4.20.7 GA
+
 * Wed Nov 20 2024 - Anoop C S <anoopcs@samba.org> - 4.20.6-100
 - v4.20.6 GA
 
