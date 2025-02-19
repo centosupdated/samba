@@ -110,7 +110,7 @@
 
 %define samba_requires_eq()  %(LC_ALL="C" echo '%*' | xargs -r rpm -q --qf 'Requires: %%{name} = %%{epoch}:%%{version}\\n' | sed -e 's/ (none):/ /' -e 's/ 0:/ /' | grep -v "is not")
 
-%global samba_version 4.21.3
+%global samba_version 4.21.4
 %global baserelease 100
 # This should be rc1 or %%nil
 %global pre_release %nil
@@ -1863,6 +1863,7 @@ fi
 %{_libdir}/samba/libsocket-blocking-private-samba.so
 %{_libdir}/samba/libtime-basic-private-samba.so
 %{_libdir}/samba/libtorture-private-samba.so
+%{_libdir}/samba/libutil-crypt-private-samba.so
 %{_libdir}/samba/libutil-reg-private-samba.so
 %{_libdir}/samba/libutil-setid-private-samba.so
 %{_libdir}/samba/libutil-tdb-private-samba.so
@@ -3607,6 +3608,9 @@ fi
 %endif
 
 %changelog
+* Wed Feb 19 2025 - Anoop C S <anoopcs@samba.org> - 4.21.4-100
+- v4.21.4 GA
+
 * Tue Jan 07 2025 - Anoop C S <anoopcs@samba.org> - 4.21.3-100
 - v4.21.3 GA
 
